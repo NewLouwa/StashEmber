@@ -5,3 +5,9 @@ Stash 0.32.1 on Windows with a disposable library and synthetic images. Verified
 ## 0.5.1
 
 Stash 0.32.1 with Python 3.12. Verified file upload, reload, display in a separate mobile browser context and reset for studio, performer and category artwork in a disposable library.
+
+## 0.6.0 preview
+
+Isolated Stash 0.32.1 with Discovery 0.9.4. At 1440 and 390 px, ten synthetic scenes yielded five similar and four personalized links with no overlap or current scene. Checked native layout, stacking, details, timeline and legacy script fallback.
+
+Release check passed with Better Tag expansion, built-in category fallback, Discovery 0.9.4, legacy 0.9.3 and disabled Discovery script.

@@ -1,8 +1,14 @@
-# Stash Ember 0.5.1
+# Stash Ember 0.6.0
 
 [English](../README.md)
 
 Thème noir et orange avec recherche de scènes, catégories au format large, suggestions à côté du lecteur et barre d’actions défilable. Les couvertures partagées nécessitent python3 avec SQLite sur le serveur Stash. La recherche ouvre /scenes et suppose que Stash est à la racine du site.
+
+## Page de lecture
+
+Les actions Partager, Chronologie et Détails accompagnent le studio. Les catégories sous les actions utilisent Better Tag si disponible. Le bouton + affiche les catégories restantes.
+
+Discovery 0.9.4 classe les scènes similaires et les recommandations du profil. Activer « Deux sections Discovery sous le lecteur » pour déplacer la colonne de droite. Le mode lecteur natif laisse Discovery gérer sa grille. Sans Discovery, Ember propose des scènes du même studio ou du même artiste.
 
 ## Apparence
 
@@ -46,7 +52,7 @@ Avec Discovery, **À la une** reprend la sélection mixte de l’accueil. Le lec
 ## Installer
 
 - **Stash-Plugins.** Ajouter une seule fois [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) dans Paramètres → Plugins si la source manque. Installer Stash Ember depuis les plugins disponibles, puis utiliser cette même source pour les mises à jour. Retirer toute copie manuelle avant de passer au catalogue.
-- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.5.1.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
+- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.6.0.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
 
 ## Migrer depuis le thème personnalisé
 

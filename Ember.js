@@ -134,11 +134,105 @@ function discoverySelection(scene) {
   const api = window.PluginApi;
   if (!api?.GQL?.useFindScenesQuery || !api.patch?.after) return;
   const { React } = api, h = React.createElement;
+    function card(s) {
+      const seconds = Math.floor(s.files?.[0]?.duration || 0);
+      return h('a',{href:'/scenes/'+s.id,key:s.id,'data-ember-scene':s.id},
+        h('div',null,h('img',{src:s.paths?.screenshot,alt:'',loading:'lazy'}),
+          seconds>0 && h('time',null,Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'))),
+        h('small',null,[s.studio?.name,s.date].filter(Boolean).join(' · ')),
+        h('span',null,s.title || s.files?.[0]?.basename || '#'+s.id));
+    }
+  function WatchTools({scene,fr}){
+    const [expanded,toggle]=React.useState(false);
+    const [timeline,scrub]=React.useState(false);
+    const [status,message]=React.useState('');
+    const [all,showAll]=React.useState(false);
+    const tags=scene.tags||[];
+    const icon=path=>h('svg',{width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:path}));
+    const studio=scene.studio;
+    const share=async()=>{
+      const url=new URL('/scenes/'+scene.id,location.origin).href;
+      try{
+        if(navigator.share)await navigator.share({title:scene.title,url});
+        else {await navigator.clipboard.writeText(url);message(fr?'Lien copié':'Link copied')}
+      }catch(e){if(e.name!=='AbortError')window.prompt(fr?'Copier le lien':'Copy link',url)}
+    };
+    return h(React.Fragment,null,h('div',{className:'ember-watch-actions','data-expanded':expanded,'data-timeline':timeline},
+      studio&&h('a',{href:'/studios/'+studio.id},
+        studio.image_path&&h('img',{src:studio.image_path,alt:''}),h('span',null,studio.name),h('b',null,fr?'Voir le studio ›':'Visit studio ›')),
+      h('button',{type:'button',onClick:share},icon('M4 13v7h16v-7 M12 15V3 M6 9l6-6 6 6'),status||(fr?'Partager':'Share')),
+      h('button',{type:'button',className:'ember-scrub','aria-pressed':timeline,onClick:()=>scrub(!timeline)},icon('M3 12h18 M6 8v8 M12 4v16 M18 9v6'),fr?'Chronologie':'Timeline'),
+      h('button',{type:'button','aria-expanded':expanded,onClick:()=>toggle(!expanded)},icon(expanded?'M5 15l7-7 7 7':'M5 9l7 7 7-7'),expanded?(fr?'Réduire':'Less'):(fr?'Détails':'Details'))),
+      tags.length>0&&h('div',{className:'ember-category-list'},
+        (all?tags:tags.slice(0,5)).map(tag=>h('a',{href:api.utils?.NavUtils?.makeTagScenesUrl?.(tag)||'/tags/'+tag.id,key:tag.id},tag.name)),
+        tags.length>5&&h('button',{type:'button','aria-expanded':all,onClick:()=>showAll(!all)},all?(fr?'Moins':'Less'):'+'+(tags.length-5))));
+  }
+
+  function ConnectedShelf({scene}) {
+    const { data: config }=api.GQL.useConfigurationQuery({fetchPolicy:'cache-only'});
+    const native=config?.configuration?.plugins?.['stash-ember']?.nativeWatch;
+    const fr=config?.configuration?.interface?.language?.startsWith('fr');
+    const [service,setService]=React.useState(()=>window.StashDiscovery);
+    const [result,setResult]=React.useState(null);
+    const [revision,refresh]=React.useReducer(n=>n+1,0);
+    React.useEffect(()=>{
+      const ready=()=>setService(window.StashDiscovery);
+      const sync=()=>refresh();
+      window.addEventListener('stash-discovery:ready',ready);
+      window.addEventListener('stash-discovery:profile',sync);
+      ready();
+      return ()=>{
+        window.removeEventListener('stash-discovery:ready',ready);
+        window.removeEventListener('stash-discovery:profile',sync);
+      };
+    },[]);
+    const stacked=config?.configuration?.plugins?.['stash-ember']?.stackRecommendations;
+    const enabled=!native&&service?.version===1;
+    React.useLayoutEffect(()=>{
+      setResult(null);
+      if(!enabled)return;
+      const c=new AbortController();
+      let release;
+      try{release=service.claimScenePage(scene.id)}catch{setResult(false);return}
+      service.getSceneRecommendations(scene.id,{limit:12,signal:c.signal})
+        .then(value=>{if(!c.signal.aborted)setResult(value)})
+        .catch(()=>{if(!c.signal.aborted){release();setResult(false)}});
+      return ()=>{c.abort();release()};
+    },[enabled,scene.id,service,revision]);
+    const choices=result?.sceneId===String(scene.id)?result:null;
+    const ids=choices?[...choices.similar,...choices.forYou].map(x=>Number(x.id)):[];
+    const {data,error,loading}=api.GQL.useFindScenesQuery({
+      variables:{scene_ids:ids,filter:{per_page:ids.length||1}},
+      skip:!enabled||!ids.length,fetchPolicy:'cache-first'
+    });
+    if(native)return null;
+    if(!enabled||result===false)return h(Shelf,{scene});
+    if(error)return h('button',{className:'btn btn-secondary order-last',onClick:refresh},fr?'Réessayer':'Retry');
+    if(!choices||loading||!ids.length)return null;
+    const found=new Map((data?.findScenes?.scenes||[]).map(s=>[String(s.id),s]));
+    const section=(key,title)=>{
+      const items=choices[key].map(x=>found.get(x.id)).filter(Boolean);
+      return items.length?h('section',{key,'data-discovery-section':key,className:'ember-shelf '+(key==='forYou'?(stacked?'ember-rail ember-below':'ember-rail'):'ember-more')},
+        h('h5',null,title),items.map(card)):null;
+    };
+    return h(React.Fragment,null,choices.forYou.length>0&&h(WatchTools,{scene,fr}),section('similar',fr?'Vidéos similaires':'Similar videos'),
+      section('forYou',fr?'Recommandées pour toi':'Recommended for you'));
+  }
+
+
   function Shelf({scene}) {
     const { data: config } = api.GQL.useConfigurationQuery({fetchPolicy:'cache-only'});
     const native = config?.configuration?.plugins?.['stash-ember']?.nativeWatch;
     const fr = config?.configuration?.interface?.language?.startsWith('fr');
-    const chosen=React.useMemo(()=>native?[]:discoverySelection(scene),[scene.id,native]);
+    const [related,setRelated]=React.useState(false);
+    React.useEffect(()=>{
+      const check=()=>setRelated(!!document.querySelector('.sd-scene-related[data-scene="'+scene.id+'"]'));
+      check();
+      const observer=new MutationObserver(check);
+      observer.observe(document.querySelector('#root')||document.body,{childList:true,subtree:true});
+      return ()=>observer.disconnect();
+    },[scene.id]);
+    const chosen=React.useMemo(()=>native||related?[]:discoverySelection(scene),[scene.id,native,related]);
     const studio = scene.studio?.id;
     const artist = scene.performers?.[0]?.id;
     const field = studio ? 'studios' : 'performers';
@@ -153,20 +247,12 @@ function discoverySelection(scene) {
     const items = chosen.length ? chosen.map(id=>found.find(s=>Number(s.id)===id)).filter(Boolean) : data?.findScenes?.scenes?.filter(s=>s.id!==scene.id).slice(0,8);
     if (!items?.length) return null;
     const heading = chosen.length ? (fr?'Pour toi · Discovery':'For you · Discovery') : studio ? (fr?'Du même studio':'Same studio') : (fr?'Avec cet artiste':'Same performer');
-    function card(s) {
-      const seconds = Math.floor(s.files?.[0]?.duration || 0);
-      return h('a',{href:'/scenes/'+s.id,key:s.id},
-        h('div',null,h('img',{src:s.paths?.screenshot,alt:'',loading:'lazy'}),
-          seconds>0 && h('time',null,Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'))),
-        h('small',null,[s.studio?.name,s.date].filter(Boolean).join(' · ')),
-        h('span',null,s.title || s.files?.[0]?.basename || '#'+s.id));
-    }
     return h(React.Fragment,null,
-      h('aside',{className:'ember-shelf ember-rail'},h('h5',null,heading),items.slice(0,2).map(card)),
-      items.length>2 && h('section',{className:'ember-shelf ember-more'},h('h5',null,chosen.length?h('a',{href:'/plugins/discovery'},fr?'Explorer Discovery ›':'Explore Discovery ›'):heading),items.slice(2).map(card)));
+      h(WatchTools,{scene,fr}),h('aside',{className:'ember-shelf ember-rail'},h('h5',null,heading),items.slice(0,2).map(card)),
+      !related && items.length>2 && h('section',{className:'ember-shelf ember-more'},h('h5',null,chosen.length?h('a',{href:'/plugins/discovery'},fr?'Explorer Discovery ›':'Explore Discovery ›'):heading),items.slice(2).map(card)));
   }
   api.patch.after('ScenePage',(props,...rest)=>props.scene && !props.collapsed
-    ? h(React.Fragment,null,rest.at(-1),h(Shelf,{scene:props.scene,key:props.scene.id})) : rest.at(-1));
+    ? h(React.Fragment,null,rest.at(-1),h(ConnectedShelf,{scene:props.scene,key:props.scene.id})) : rest.at(-1));
 })();
 
 

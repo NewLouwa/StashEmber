@@ -1,6 +1,6 @@
 name: Stash Ember
 description: "Black and orange theme with responsive navigation, widescreen tag covers and scene search. Thème noir et orange avec navigation adaptative et recherche de scènes."
-version: 0.5.1
+version: 0.6.0
 url: https://github.com/NewLouwa/StashEmber
 exec:
   - python3
@@ -36,4 +36,9 @@ settings:
   nativeWatch:
     displayName: "Native player layout / Disposition native du lecteur"
     description: "Use the standard scene page without the extra shelf. / Conserver la page de lecture standard sans suggestions supplémentaires."
+    type: BOOLEAN
+
+  stackRecommendations:
+    displayName: "Both Discovery sections below player / Deux sections Discovery sous le lecteur"
+    description: "Move personal recommendations below the player. / Déplacer les recommandations personnelles sous le lecteur."
     type: BOOLEAN

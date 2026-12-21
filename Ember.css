@@ -576,3 +576,127 @@ body .tag-card .card-section {z-index:2}
 body .tag-card .card-controls {z-index:3}
 
 body .detail-header>.ember-pick {z-index:1010;pointer-events:auto;scroll-margin-top:145px} body .detail-header[data-ember-art]>.detail-container {position:relative;z-index:1}
+
+/* Watch page, Discovery v1 and legacy Discovery cards */
+body .row:has(> .ember-rail) {grid-template-rows:auto auto;align-content:start;row-gap:14px}
+body .row:has(> .ember-rail)>.sd-scene-related {grid-column:1/-1;padding-inline:0}
+body .row:has(> .ember-rail) .sd-related-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+.ember-rail {overflow-y:auto;scrollbar-width:thin;scrollbar-color:#555 transparent}
+.ember-shelf a:hover span {color:var(--ember)}
+.ember-shelf img {border-radius:3px}
+.ember-shelf time {border-radius:3px}
+.ember-shelf small {font-size:14px}
+body .ember-more {border:0;gap:26px 15px;padding-top:8px}
+body .ember-more h5 {border-bottom:1px solid #333;font:700 17px Arial;padding:12px 0}
+body .ember-more h5:after {content:"";display:block;width:145px;border-bottom:3px solid var(--ember);transform:translateY(13px)}
+body .row:has(> .ember-rail)>.scene-tabs .scene-header-container {text-align:left;margin:0}
+body .row:has(> .ember-rail) .studio-logo {float:right;margin-left:12px}
+body .row:has(> .ember-rail) .studio-logo img {width:52px;height:52px;border-radius:50%;object-fit:cover}
+body .row:has(> .ember-rail) .scene-toolbar {display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+body .row:has(> .ember-rail) .scene-toolbar-group {border-radius:30px;background:#191919;padding:4px 9px;max-width:100%;flex-wrap:wrap}
+body .row:has(> .ember-rail) .scene-tabs .nav-tabs {gap:5px;border-bottom:1px solid #333}
+body .row:has(> .ember-rail) .scene-tabs .nav-link {color:#ccc;border:0;border-bottom:3px solid transparent;font-weight:bold}
+body .row:has(> .ember-rail) .scene-tabs .nav-link.active {background:#202020;color:white;border-color:var(--ember)}
+body .row:has(> .ember-rail) .scene-details .tag-link {font:600 14px Arial;padding:7px 13px;border-radius:7px;background:#1b1b1b}
+@media(min-width:1000px){
+ body .ember-rail {height:0;min-height:100%;padding-right:5px}
+}
+@media(max-width:999px){
+ body .ember-rail {display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;position:relative;padding-top:36px}
+ body .ember-rail h5 {position:absolute;top:0;left:0;font:700 18px Arial}
+ body .ember-rail a {flex:0 0 min(80%,340px);scroll-snap-align:start}
+ body .ember-rail span {-webkit-line-clamp:1}
+ body .row:has(> .ember-rail) .sd-related-grid,body .ember-more {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:575px){
+ body .row:has(> .ember-rail) .sd-related-grid,body .ember-more {grid-template-columns:minmax(0,1fr)}
+ body .row:has(> .ember-rail) .scene-header {font-size:19px}
+ body .row:has(> .ember-rail) .scene-tabs .nav-link {padding:9px 10px}
+ body .row:has(> .ember-rail) .scene-toolbar-group {padding:3px}
+ body .ember-more a {font-size:16px}
+}
+
+
+body .row:has(> .ember-watch-actions) {grid-template-rows:auto auto auto}
+body .row:has(> .ember-watch-actions) .ember-rail {grid-row:1/4}
+body .row:has(> .ember-watch-actions) .scene-tabs {margin:0!important;padding-top:0!important}
+body .row:has(> .ember-watch-actions) .scene-tabs>div:first-child {margin:0!important;padding:0!important}
+body .row:has(> .ember-watch-actions) .scene-tabs .scene-header-container {padding:0!important}
+body .row:has(> .ember-watch-actions a) .scene-header-container h1.studio-logo,
+body .row:has(> .ember-watch-actions[data-timeline=false]) .VideoPlayer:not(:fullscreen)>.scrubber-wrapper,
+body .row:has(> .ember-watch-actions[data-expanded=false])>.scene-tabs>div:has(> .nav-tabs),
+body .row:has(> .ember-watch-actions[data-expanded=false])>.scene-tabs>.tab-content {display:none!important}
+body .row:has(> .ember-watch-actions) .scene-toolbar {flex-direction:row!important;justify-content:space-between}
+body .row:has(> .ember-watch-actions) .scene-toolbar-group {flex:0 1 auto!important;width:auto!important;min-width:0}
+.ember-watch-actions {grid-area:3/1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #252525;padding:14px 0}
+.ember-watch-actions a {display:flex;align-items:center;gap:12px;margin-right:auto;font-size:17px;font-weight:bold;color:white;overflow-wrap:anywhere}
+.ember-watch-actions img {width:46px;height:46px;object-fit:cover;border-radius:50%}
+.ember-watch-actions button,.ember-watch-actions b {padding:10px 15px;border:0;border-radius:32px;background:#1d1d1d;font:600 14px Arial;color:#eee}
+.ember-watch-actions b,.ember-watch-actions button:hover,.ember-watch-actions button[aria-pressed=true] {background:var(--ember);color:#080808}
+body .row:not(:has(.scrubber-wrapper))>.ember-watch-actions .ember-scrub {display:none}
+@media(max-width:999px){
+ body .row:has(> .ember-watch-actions) .ember-rail {grid-row:4}
+ .ember-watch-actions a {flex-basis:100%}
+ .ember-watch-actions b {margin-left:auto}
+}
+@media(max-width:575px){
+ .ember-watch-actions {gap:6px}
+ .ember-watch-actions button,.ember-watch-actions b {font-size:13px;padding:9px 11px}
+ body .row:has(> .ember-watch-actions) .scene-tabs .scene-toolbar {gap:4px}
+ body .row:has(> .ember-watch-actions) .scene-tabs .scene-toolbar-group {max-width:100%}
+ body .row:has(> .ember-watch-actions) .scene-tabs .scene-toolbar-group:not(:has(.rating-stars)) .btn {padding:5px 7px}
+}
+
+
+body .row:not(:has(> .ember-rail))>.ember-more {flex:0 0 100%;max-width:100%;order:21}
+body .row:has(> .ember-watch-actions) .scene-header {margin-top:0}
+body .row:has(> .ember-watch-actions) .bt-video-tags {margin-bottom:0}
+body .ember-watch-actions a {min-width:0}
+body .ember-watch-actions b {flex-shrink:0}
+body .ember-rail {overscroll-behavior-x:contain}
+@media(max-width:575px){
+ body .row:has(> .ember-watch-actions)>.scene-player-container {margin-inline:-15px;width:calc(100% + 30px)}
+ body .row:has(> .ember-watch-actions) .bt-video-tags {padding-inline:10px}
+ body .ember-watch-actions a {font-size:15px}
+ body .ember-watch-actions b {padding:8px;font-size:12px}
+}
+
+body .row:has(> .ember-below) {grid-template-columns:minmax(0,1fr)}
+body .row:has(> .ember-watch-actions)>.ember-below {grid-area:4/1;height:auto;min-height:0}
+@media(min-width:1000px){
+ body .row:has(> .ember-below)>.scene-player-container {max-width: min(100%,139vh);justify-self:center}
+ body .row>.ember-below {grid-template-columns:repeat(3,minmax(0,1fr));max-height:430px}
+}
+
+/* Keep Better Tag's interactive links, including its expand control. */
+.ember-watch-actions button {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px}
+.ember-watch-actions button svg {flex:none}
+.ember-watch-actions button:focus-visible,.ember-watch-actions a:focus-visible,
+.ember-category-list :focus-visible {outline:2px solid var(--ember);outline-offset:2px}
+.ember-watch-actions a {flex-wrap:wrap}
+.ember-watch-actions a span {min-width:0;overflow-wrap:anywhere;flex:1}
+body .row:has(> .ember-watch-actions)>.scene-player-container:has(> .bt-video-tags) {display:contents}
+body .row:has(> .ember-watch-actions)>.scene-player-container>.VideoPlayer {grid-area:1/1;min-width:0}
+body .row:has(> .ember-watch-actions)>.scene-player-container>.bt-video-tags,
+body .row>.ember-category-list {grid-area:4/1;display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%;padding:0 0 15px;margin:0}
+body .row:has(> .ember-watch-actions):has(.bt-video-tags)>.ember-category-list {display:none}
+body .row:has(> .ember-watch-actions) :is(.bt-video-tags,.ember-category-list)::before {content:"Categories";flex-basis:100%;font:bold 16px Arial;color:#fff;margin-bottom:3px}
+html[data-ember-locale^="fr"] body .row:has(> .ember-watch-actions) :is(.bt-video-tags,.ember-category-list)::before {content:"Catégories"}
+body .row:has(> .ember-watch-actions) :is(.bt-video-tags,.ember-category-list) :is(a,button) {
+ display:inline-flex;align-items:center;border:1px solid #2b2b2b;border-radius:8px;padding:8px 14px;min-height:36px;
+ background:#191919;font:600 14px/1.2 Arial;color:#eee;max-width:100%;overflow-wrap:anywhere;white-space:normal;text-align:left}
+body .row:has(> .ember-watch-actions) :is(.bt-video-tags,.ember-category-list) button {color:var(--ember);cursor:pointer}
+body .row:has(> .ember-watch-actions) :is(.bt-video-tags,.ember-category-list) :is(a,button):hover {background:#323232;border-color:var(--ember);text-decoration:none}
+body .row:has(> .ember-watch-actions)>.ember-rail:not(.ember-below) {grid-row:1/5}
+body .row:has(> .ember-watch-actions)>.ember-below {grid-area:5/1}
+body .row:has(> .ember-below) .scene-player-container>.VideoPlayer {width:min(100%,139vh);justify-self:center}
+@media(max-width:999px){
+ body .row:has(> .ember-watch-actions)>.ember-rail:not(.ember-below) {grid-row:5}
+}
+@media(max-width:575px){
+ body .row:has(> .ember-watch-actions)>.scene-player-container:has(> .bt-video-tags)>.VideoPlayer {width:calc(100% + 30px);margin-inline:-15px;justify-self:start}
+ body .row:has(> .ember-watch-actions) :is(.bt-video-tags,.ember-category-list) :is(a,button) {font-size:13px;padding:7px 10px}
+ body .ember-watch-actions button {flex:auto;padding-inline:9px}
+ body .ember-watch-actions {padding-bottom:2px;row-gap:12px}
+}
+body .row>.ember-rail.ember-empty {display:none}
