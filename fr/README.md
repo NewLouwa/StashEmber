@@ -4,6 +4,12 @@
 
 Thème noir et orange avec recherche de scènes, catégories au format large, suggestions à côté du lecteur et barre d’actions défilable. Les couvertures partagées nécessitent python3 avec SQLite sur le serveur Stash. La recherche ouvre /scenes et suppose que Stash est à la racine du site.
 
+## Mode film
+
+Avec Movies Toolkit, choisir **Lire le film** sur une fiche de film. Ember affiche les scènes dans l’ordre fourni par Movies Toolkit et indique la scène active. **Quitter le film** rétablit les recommandations habituelles. Le mode lecteur natif conserve l’affichage de Stash.
+
+**Films similaires** ouvre les fiches des autres groupes. Ember compare la distribution, les studios et les catégories dans un échantillon de groupes récents. Le film actuel, les groupes sans scène et ceux qui partagent une de ses scènes sont exclus. Cette section reste masquée si aucun autre film ne correspond.
+
 ## Historique sur l’accueil
 
 **Reprendre la lecture** affiche jusqu’à 12 scènes avec une position de reprise entre le début et 95 % de la vidéo, par dernière lecture. La barre orange indique la progression. **À revoir** propose jusqu’à 12 scènes déjà lues, notées au moins 4/5, sans reprise en cours. Elles redémarrent au début.

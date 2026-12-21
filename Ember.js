@@ -168,10 +168,133 @@ function discoverySelection(scene) {
         tags.length>5&&h('button',{type:'button','aria-expanded':all,onClick:()=>showAll(!all)},all?(fr?'Moins':'Less'):'+'+(tags.length-5))));
   }
 
+  // Movies Toolkit owns the tab-local queue and handles transport.
+  function readMovie(sceneId){
+    try{
+      if(!document.querySelector('script[src*="/plugin/MoviesToolkit/javascript"]'))return null;
+      const raw=sessionStorage.getItem('moviesQueue');
+      const q=JSON.parse(raw);
+      if(!q||!/^\d+$/.test(q.gid)||!Array.isArray(q.ids)||!q.ids.every(id=>/^\d+$/.test(id)))return null;
+      return q.ids.map(String).includes(String(sceneId))?raw:null;
+    }catch{return null}
+  }
+  function useMovie(id){
+    const [raw,set]=React.useState(()=>readMovie(id));
+    React.useEffect(()=>{
+      const sync=()=>set(readMovie(id));
+      window.addEventListener('movies:queue-change',sync);
+      // Older versions update their status chip instead of sending events.
+      const observer=new MutationObserver(records=>{
+        if(records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n.id==='mv-queue')))sync();
+      });
+      observer.observe(document.body,{childList:true});
+      sync();
+      return ()=>{observer.disconnect();window.removeEventListener('movies:queue-change',sync)};
+    },[id]);
+    return React.useMemo(()=>raw?JSON.parse(raw):null,[raw]);
+  }
+  async function filmQuery(query,variables,signal){
+    const r=await fetch('/graphql',{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables})});
+    const result=await r.json();
+    if(!r.ok||result.errors)throw Error('Film query');
+    return result.data;
+  }
+  function filmFeatures(g){
+    const scenes=g.scenes||[],ids=values=>new Set(values.filter(Boolean).map(x=>x.id));
+    return {
+      cast:ids(scenes.flatMap(s=>s.performers)),
+      tags:ids([...g.tags,...scenes.flatMap(s=>s.tags)]),
+      studios:ids([g.studio,...scenes.map(s=>s.studio)])
+    };
+  }
+  const filmFields='id name studio{id} tags{id}';
+  const sceneFields='id performers{id} tags{id} studio{id}';
+  async function relatedFilms(group,q,signal){
+    const ref=filmFeatures(group),excluded=new Set([...q.ids.map(String),...group.scenes.map(s=>s.id)]);
+    const clauses=[],vars={},defs=[];
+    function add(name,set,byScene=false){
+      if(!set.size)return;
+      const key='f'+clauses.length;
+      const rule={[name]:{modifier:'INCLUDES',value:[...set].slice(0,40)}};
+      vars[key]=byScene?{scenes_filter:rule}:rule;
+      defs.push('$'+key+':GroupFilterType!');
+      clauses.push(key+':findGroups(filter:{per_page:20,sort:"date",direction:DESC},group_filter:$'+key+'){groups{...Film}}');
+    }
+    add('performers',ref.cast);
+    add('studios',ref.studios);
+    add('tags',ref.tags);
+    add('tags',ref.tags,true);
+    if(!clauses.length)return [];
+    const result=await filmQuery('query EmberSimilarFilms('+defs.join(',')+'){'+clauses.join(' ')+'} fragment Film on Group{'+filmFields+' front_image_path scene_count scenes{'+sceneFields+'}}',vars,signal);
+    const matches=new Map();
+    const common=(a,b)=>[...a].filter(id=>b.has(id)).length;
+    for(const {groups} of Object.values(result))for(const g of groups){
+      if(g.id===String(q.gid)||matches.has(g.id)||!g.scenes.length||g.scenes.some(s=>excluded.has(s.id)))continue;
+      const f=filmFeatures(g);
+      const score=4*common(f.cast,ref.cast)+2*Number(!!common(f.studios,ref.studios))+
+        5*common(f.tags,ref.tags)/Math.max(1,new Set([...f.tags,...ref.tags]).size);
+      if(score>0)matches.set(g.id,{...g,score});
+    }
+    return [...matches.values()].sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name)).slice(0,12);
+  }
+  function MovieShelf({movie:q,scene,fr}){
+    const [parts,setParts]=React.useState([]);
+    const [films,setFilms]=React.useState([]);
+    const [failed,fail]=React.useState(false);
+    const [attempt,retry]=React.useReducer(n=>n+1,0);
+    const current=React.useRef(null);
+    const ids=q.ids.map(String),at=ids.indexOf(String(scene.id));
+    const modern=Array.isArray(q.items);
+    const command=(action,id)=>window.dispatchEvent(new CustomEvent('movies:queue-command',{detail:{action,id}}));
+    React.useEffect(()=>{
+      const c=new AbortController();
+      fail(false);setParts([]);setFilms([]);
+      filmQuery('query EmberMovie($id:ID!){findGroup(id:$id){'+filmFields+' scenes{'+sceneFields+' title files{duration basename} paths{screenshot}}}}',{id:String(q.gid)},c.signal)
+        .then(async({findGroup:g})=>{
+          if(c.signal.aborted)return;
+          if(!g)throw Error('Missing group');
+          setParts(g.scenes);
+          const items=await relatedFilms(g,q,c.signal);
+          if(!c.signal.aborted)setFilms(items);
+        }).catch(()=>{if(!c.signal.aborted)fail(true)});
+      return ()=>c.abort();
+    },[q,attempt]);
+    React.useLayoutEffect(()=>{
+      const n=current.current;
+      if(n)n.parentElement.scrollTop=Math.max(0,n.offsetTop-n.clientHeight);
+    },[at,parts]);
+    const data=new Map([...(q.items||[]),...parts].map(p=>[String(p.id),p]));
+    const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+    return h(React.Fragment,null,h(WatchTools,{scene,fr}),
+      h('aside',{className:'ember-rail ember-film','data-ember-movie-queue':'','aria-label':fr?'Liste de lecture du film':'Film playlist'},
+        h('header',null,h('a',{href:'/groups/'+q.gid},q.name||(fr?'Film':'Movie')),
+          h('small',null,(fr?'Scène ':'Scene ')+(at+1)+' / '+ids.length),
+          h('button',{type:'button',onClick:()=>{command('stop');if(!modern)document.querySelector('#mv-queue [data-a="stop"]')?.click()}},fr?'Quitter le film':'Exit movie')),
+        h('div',{className:'ember-parts'},ids.map((id,i)=>{
+          const part=data.get(id),active=i===at;
+          const seconds=part?.files?.[0]?.duration||part?.duration;
+          return h('a',{key:id+'-'+i,href:'/scenes/'+id,'aria-current':active?'step':undefined,ref:active?current:null,
+            onClick:e=>{
+              if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+              if(active||modern)e.preventDefault();
+              if(!active&&modern)command('play',id);
+            }},
+            h('b',null,active?'▶':i+1),
+            h('div',null,part?.paths?.screenshot&&h('img',{src:part.paths.screenshot,alt:'',loading:'lazy'}),seconds>0&&h('time',null,clock(seconds))),
+            h('span',null,part?.title||part?.files?.[0]?.basename||(fr?'Scène ':'Scene ')+(i+1)));
+        }))),
+      failed&&h('button',{type:'button',className:'btn btn-secondary ember-films',onClick:retry},fr?'Réessayer les films similaires':'Retry similar movies'),
+      films.length>0&&h('section',{className:'ember-films'},h('h3',null,fr?'Films similaires':'Similar movies'),
+        h('div',null,films.map(g=>h('a',{key:g.id,href:'/groups/'+g.id},
+          h('img',{loading:'lazy',alt:'',src:g.front_image_path,onLoad:e=>{const img=e.currentTarget;img.classList.toggle('ember-wide-cover',img.naturalWidth>img.naturalHeight)}}),
+          h('strong',null,g.name),h('small',null,g.scene_count+(fr?' scène':' scene')+(g.scene_count>1?'s':'')))))));
+  }
+
   function ConnectedShelf({scene}) {
     const { data: config }=api.GQL.useConfigurationQuery({fetchPolicy:'cache-only'});
     const native=config?.configuration?.plugins?.['stash-ember']?.nativeWatch;
     const fr=config?.configuration?.interface?.language?.startsWith('fr');
+    const movie=useMovie(scene.id);
     const [service,setService]=React.useState(()=>window.StashDiscovery);
     const [result,setResult]=React.useState(null);
     const [revision,refresh]=React.useReducer(n=>n+1,0);
@@ -194,18 +317,20 @@ function discoverySelection(scene) {
       const c=new AbortController();
       let release;
       try{release=service.claimScenePage(scene.id)}catch{setResult(false);return}
+      if(movie)return ()=>release();
       service.getSceneRecommendations(scene.id,{limit:12,signal:c.signal})
         .then(value=>{if(!c.signal.aborted)setResult(value)})
         .catch(()=>{if(!c.signal.aborted){release();setResult(false)}});
       return ()=>{c.abort();release()};
-    },[enabled,scene.id,service,revision]);
+    },[enabled,scene.id,service,revision,movie]);
     const choices=result?.sceneId===String(scene.id)?result:null;
     const ids=choices?[...choices.similar,...choices.forYou].map(x=>Number(x.id)):[];
     const {data,error,loading}=api.GQL.useFindScenesQuery({
       variables:{scene_ids:ids,filter:{per_page:ids.length||1}},
-      skip:!enabled||!ids.length,fetchPolicy:'cache-first'
+      skip:!!movie||!enabled||!ids.length,fetchPolicy:'cache-first'
     });
     if(native)return null;
+    if(movie)return h(MovieShelf,{scene,movie,fr});
     if(!enabled||result===false)return h(Shelf,{scene});
     if(error)return h('button',{className:'btn btn-secondary order-last',onClick:refresh},fr?'Réessayer':'Retry');
     if(!choices||loading||!ids.length)return null;

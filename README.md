@@ -4,6 +4,12 @@
 
 A black and orange Stash theme with scene search, wide tag covers, a player with optional recommendations and a scrollable toolbar. Shared covers require python3 with SQLite on the Stash server. The search opens /scenes and assumes Stash is served at the site root.
 
+## Movie mode
+
+Choose **Play movie** on a group page with Movies Toolkit. Ember shows the queue in Movies Toolkit order and highlights the playing scene. **Exit movie** restores normal recommendations. Native player layout keeps the original Stash view.
+
+**Similar movies** opens other group pages. Ember compares performers, studios and tags among recent matching groups. It excludes the current movie, empty groups and groups sharing any of its scenes. The row stays hidden when no other movie matches.
+
 ## Home history
 
 **Continue watching** shows up to 12 recently played scenes with a saved position above zero and below 95% of the video. The orange bar shows progress. **Watch again** starts up to 12 previously played scenes rated at least 4/5 from the beginning. It excludes scenes in progress.
