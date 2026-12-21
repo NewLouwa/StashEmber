@@ -1,6 +1,6 @@
 name: Stash Ember
 description: "Black and orange theme with responsive navigation, widescreen tag covers and scene search. Thème noir et orange avec navigation adaptative et recherche de scènes."
-version: 0.4.0
+version: 0.5.0
 url: https://github.com/NewLouwa/StashEmber
 ui:
   css:
@@ -28,3 +28,8 @@ settings:
     description: "Disable Ember hover transitions. / Désactiver les transitions de survol du thème."
     type: BOOLEAN
 
+
+  nativeWatch:
+    displayName: "Native player layout / Disposition native du lecteur"
+    description: "Use the standard scene page without the extra shelf. / Conserver la page de lecture standard sans suggestions supplémentaires."
+    type: BOOLEAN

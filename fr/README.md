@@ -1,8 +1,8 @@
-# Stash Ember 0.4.0
+# Stash Ember 0.5.0
 
 [English](../README.md)
 
-Thème noir et orange avec recherche de scènes, catégories au format large, détails à droite du lecteur et barre d’actions défilable. Aucune clé API ni dépendance externe. La recherche ouvre /scenes et suppose que Stash est à la racine du site.
+Thème noir et orange avec recherche de scènes, catégories au format large, suggestions à côté du lecteur et barre d’actions défilable. Aucune clé API ni dépendance externe. La recherche ouvre /scenes et suppose que Stash est à la racine du site.
 
 ## Apparence
 
@@ -11,7 +11,7 @@ Ember fonctionne seul. Il réutilise les images, les filtres et les rangées d�
 Dans Paramètres → Plugins → Stash Ember, choisir les options souhaitées puis actualiser la page.
 
 - **Grille compacte** affiche cinq scènes par ligne dès 1 350 px au zoom par défaut.
-- **En-têtes sobres** masque les bannières. Pour les voir, autoriser les arrière-plans des performeurs et des studios dans les réglages natifs de Stash et utiliser des fiches illustrées.
+- **En-têtes sobres** masque les bannières.
 - **Masquer la recherche supplémentaire** conserve la recherche native.
 - **Réduire les animations** désactive les transitions de survol ajoutées par Ember.
 
@@ -29,14 +29,24 @@ Dans Paramètres → Plugins → Stash Ember, choisir les options souhaitées pu
 | Doublons et revue des images | Partial Duplicate Checker ou Photo Review |
 | Envoi de vidéos depuis le navigateur | Video Uploader (en développement, tests isolés uniquement) |
 
-Pour un accueil personnalisé et une barre épurée, commencer par Discovery et Custom Links. Ajouter les autres selon les besoins. Chaque extension s’installe séparément et conserve ses réglages et ses propres dépendances. Les catégories et les épingles sont enregistrées par Custom Links dans le navigateur. Les captures de Discovery utilisent la version locale 0.8.0. Les fonctions disponibles dans le catalogue peuvent différer.
+Pour un accueil personnalisé et une barre épurée, commencer par Discovery et Custom Links. Ajouter les autres selon les besoins. Chaque extension s’installe séparément et conserve ses réglages et ses propres dépendances. Les catégories et les épingles sont enregistrées par Custom Links dans le navigateur.
 
 
+
+## Bannières et catégories
+
+Sur une fiche studio ou artiste, ouvrir **Bannière**. Importer un JPEG, PNG, GIF ou WebP de 8 Mo maximum ou prévisualiser une URL HTTPS directe. Si Stash propose TPDB ou StashDB, cliquer sur la source pour rechercher les images disponibles. Seuls les résultats correspondants sont proposés. Un studio peut fournir uniquement son logo. Choisir **Enregistrer** ou revenir à **Mosaïque de scènes** pour afficher jusqu’à douze vignettes associées. Ce fond peut contenir des images explicites. Activer les en-têtes sobres pour le masquer.
+
+Les tags restent des tags dans Stash. Dans **Catégories**, ouvrir une fiche puis **Choisir la couverture** pour personnaliser son illustration graphique. La protection concerne les cartes et bannières de catégories, pas les scènes de la page. Les choix sont conservés dans IndexedDB sur ce navigateur et ce site. Effacer les données du site supprime les choix. Une URL distante reste un lien et le navigateur contacte son hébergeur à chaque chargement. Utiliser un fichier local pour éviter ce contact. Aucune clé à saisir dans Ember.
+
+## Découverte et lecture
+
+Avec Discovery, **À la une** reprend la sélection mixte de l’accueil. Le lecteur réutilise jusqu’à huit choix du profil actif dans cet onglet. Sans cette sélection, il affiche les scènes du même studio ou du premier artiste. Le cache de Discovery peut changer entre versions. **Disposition native du lecteur** désactive cette extension du lecteur. Les compteurs des fiches viennent de Stash. Les raccourcis ouvrent Discovery filtré et la bibliothèque Insights. Custom Links active la deuxième barre de navigation avec menus illustrés sur ordinateur.
 
 ## Installer
 
 - **Stash-Plugins.** Ajouter une seule fois [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) dans Paramètres → Plugins si la source manque. Installer Stash Ember depuis les plugins disponibles, puis utiliser cette même source pour les mises à jour. Retirer toute copie manuelle avant de passer au catalogue.
-- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.4.0.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
+- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.5.0.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
 
 ## Migrer depuis le thème personnalisé
 

@@ -1,8 +1,8 @@
-# Stash Ember 0.4.0
+# Stash Ember 0.5.0
 
 [Français](fr/README.md)
 
-A black and orange Stash theme with scene search, wide tag covers, a right-hand scene inspector and a scrollable toolbar. No external service, API key or runtime dependency. The search opens /scenes and assumes Stash is served at the site root.
+A black and orange Stash theme with scene search, wide tag covers, a player with optional recommendations and a scrollable toolbar. No external service, API key or runtime dependency. The search opens /scenes and assumes Stash is served at the site root.
 
 ## Appearance
 
@@ -11,7 +11,7 @@ Ember works on its own. It uses existing Stash images, filters and Home rows. It
 Open Settings → Plugins → Stash Ember, choose your preferences and refresh the browser.
 
 - **Compact grid** shows five scenes per row at the default zoom from 1350 px.
-- **Plain headers** hides decorative backdrops. To show banners, enable native performer and studio background images in Stash and use profiles with artwork.
+- **Plain headers** hides decorative backdrops.
 - **Hide extra search** keeps Stash's native search.
 - **Reduce motion** disables Ember hover transitions.
 
@@ -29,14 +29,24 @@ Open Settings → Plugins → Stash Ember, choose your preferences and refresh t
 | Duplicate detection and image review | Partial Duplicate Checker or Photo Review |
 | Uploading videos from the browser | Video Uploader (in development, isolated testing only) |
 
-Start with Discovery and Custom Links for personalized Home rows and a short toolbar. Install other plugins separately as needed. Each manages its own dependencies and settings. Custom Links stores pins and categories in the browser. The Discovery previews use local version 0.8.0. Catalog versions may differ.
+Start with Discovery and Custom Links for personalized Home rows and a short toolbar. Install other plugins separately as needed. Each manages its own dependencies and settings. Custom Links stores pins and categories in the browser.
 
 
+
+## Banners and categories
+
+Open **Banner** on a studio or performer page. Choose a JPEG, PNG, GIF or WebP file up to 8 MB or preview a direct HTTPS image URL. If TPDB or StashDB is configured in Stash, click a source to request matching artwork. A studio may provide just a logo. Choose **Save**, or **Scene mosaic** to return to up to twelve associated thumbnails. These may contain explicit images. Turn on plain headers to hide the backdrop.
+
+Stash tags keep their original metadata. Open a category and select **Choose cover** to replace its default graphic. This covers category tiles and headers only. Scenes on the page remain visible. Choices stay in IndexedDB for this browser and origin. Clearing site data removes them. Remote images remain links and contact the image host when loaded. Use a local file to avoid external requests. Ember needs no API key.
+
+## Discovery and playback
+
+**Featured** reuses the mixed Discovery home shelf. The player reads up to eight recommendations from the current profile in the same tab. Without that selection, it uses the same studio or first performer. Discovery's cache format may change. Enable **Native player layout** to disable the extra shelf. Profile counts come from Stash. Links open filtered Discovery pages and the Insights library. Custom Links enables a second desktop navigation row with illustrated menus.
 
 ## Install
 
 - **Stash-Plugins.** Add [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) once in Settings → Plugins if missing. Install Stash Ember from Available Plugins and use that same source for updates. Remove a manual copy before switching to the catalog.
-- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.4.0.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
+- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.5.0.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
 
 ## Moving from the custom theme
 
