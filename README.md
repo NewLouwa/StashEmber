@@ -1,4 +1,4 @@
-# Stash Ember 0.7.1
+# Stash Ember 0.7.2
 
 [Français](fr/README.md)
 
@@ -64,7 +64,7 @@ Stash tags keep their original metadata. Open a category and select **Choose cov
 ## Install
 
 - **Stash-Plugins.** Add [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) once in Settings → Plugins if missing. Install Stash Ember from Available Plugins and use that same source for updates. Remove a manual copy before switching to the catalog.
-- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.7.1.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
+- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.7.2.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
 
 ## Moving from the custom theme
 

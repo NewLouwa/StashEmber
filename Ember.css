@@ -1,4 +1,4 @@
-/* Stash Ember | 0.7.1 | Stash 0.32 */
+/* Stash Ember | 0.7.2 | Stash 0.32 */
 :root { --ember:#ff9900; --surface:#181818; --muted:#aaa; --primary:var(--ember); }
 body, #root, #root .main { background:#080808; color:#eee; font-family:Arial,Helvetica,sans-serif; }
 body a, .btn-link, .page-link, .nav-tabs .nav-link { color:var(--ember); }
@@ -816,3 +816,21 @@ body .react-select__option--is-selected {background:var(--ember)!important;color
 body :is(.form-control,.custom-select):disabled {background-color:#191919;color:#999}
 body :is(.dropdown-item,.pagination .btn,.modal-content button):focus-visible {outline:2px solid var(--ember);outline-offset:-2px}
 body .grid-card img.group-card-image {aspect-ratio:auto 2/3;object-fit:contain}
+
+/* Keep the action outside the wordmark on narrow studio headers. */
+@media(max-width:767px){
+ body #studio-page .detail-header:has(.ember-pick) .detail-header-image {margin-top:42px!important}
+}
+body :is(.stt-tab,.pt-tab,.gt-tab,.mv-tab,.ta-tab).on {
+ background:#34250f!important;color:var(--ember)!important;border-color:#a66a13!important
+}
+body :is(.stt-tab,.pt-tab,.gt-tab,.mv-tab,.ta-tab):is(:hover,:focus-visible) {
+ border-color:var(--ember)!important;color:var(--ember)!important
+}
+body :is(.giffy,.sd-page,.sd-discovery,.stt,.pt,.gt,.mv,.ta,.btm,.scl-dialog,.ssb-panel,.bp-settings) :is(select,select option) {
+ background-color:#242424!important;color:#eee!important;border-color:#444!important; color-scheme:dark
+}
+body :is(.giffy,.sd-page,.sd-discovery,.stt,.pt,.gt,.mv,.ta,.btm,.scl-dialog,.ssb-panel,.bp-settings) select:focus-visible {
+ outline:2px solid var(--ember);outline-offset:1px
+}
+body :is(.giffy,.sd-page,.sd-discovery,.btm,.ssb-panel) button.btn-secondary:disabled {background:#191919;border-color:#343434;color:#999;opacity:1}
