@@ -2,7 +2,29 @@
 
 [Français](fr/README.md)
 
-A black and orange Stash theme with scene search, wide tag covers, a player with optional recommendations and a scrollable toolbar. Shared covers require python3 with SQLite on the Stash server. The search opens /scenes and assumes Stash is served at the site root.
+Stash Ember brings a black and orange theme to Stash on desktop and mobile. Pick up a video where you left off, browse visual categories and reach playback actions just below the player.
+
+## Previews
+
+[![Home with watch progress and highly rated videos to replay](captures/0.7.2/en-home.png)](captures/0.7.2/en-home.png)
+
+<table>
+<tr><th width="43%">Library</th><th width="43%">Player</th><th width="14%">Mobile</th></tr>
+<tr>
+<td><a href="captures/0.7.2/en-library.png"><img src="captures/0.7.2/en-library.png" alt="Library" width="100%"></a></td>
+<td><a href="captures/0.7.2/en-watch.png"><img src="captures/0.7.2/en-watch.png" alt="Player" width="100%"></a></td>
+<td><a href="captures/0.7.2/en-mobile.png"><img src="captures/0.7.2/en-mobile.png" alt="Mobile" width="100%"></a></td>
+</tr>
+</table>
+
+Select a screenshot to enlarge it. Captured in an isolated Stash 0.32.1 Docker container with Custom Links and Giffy. All artwork and viewing activity are synthetic.
+
+## Install
+
+- **Stash-Plugins.** Add [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) once in Settings → Plugins if missing. Install Stash Ember from Available Plugins and use that same source for updates. Remove a manual copy before switching to the catalog.
+- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.7.2.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
+
+Search opens `/scenes` and expects Stash at the site root. Shared artwork requires Python 3 with SQLite on the Stash server.
 
 ## Movie mode
 
@@ -49,8 +71,6 @@ Open Settings → Plugins → Stash Ember, choose your preferences and refresh t
 
 Start with Discovery and Custom Links for personalized Home rows and a short toolbar. Install other plugins separately as needed. Each manages its own dependencies and settings. Custom Links stores pins and categories in the browser.
 
-
-
 ## Banners and categories
 
 Open **Banner** on a studio or performer page. Choose a JPEG, PNG, GIF or WebP file up to 8 MB or preview a direct HTTPS image URL. If TPDB or StashDB is configured in Stash, click a source to request matching artwork. A studio may provide just a logo. Choose **Save**, or **Scene mosaic** to return to up to twelve associated thumbnails. These may contain explicit images. Turn on plain headers to hide the backdrop.
@@ -59,12 +79,7 @@ Stash tags keep their original metadata. Open a category and select **Choose cov
 
 ## Discovery and playback
 
-**Featured** reuses the mixed Discovery home shelf. The player reads up to eight recommendations from the current profile in the same tab. Without that selection, it uses the same studio or first performer. Discovery's cache format may change. Enable **Native player layout** to disable the extra shelf. Profile counts come from Stash. Links open filtered Discovery pages and the Insights library. Custom Links enables a second desktop navigation row with illustrated menus.
-
-## Install
-
-- **Stash-Plugins.** Add [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) once in Settings → Plugins if missing. Install Stash Ember from Available Plugins and use that same source for updates. Remove a manual copy before switching to the catalog.
-- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.7.2.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
+**Featured** reuses the mixed Discovery home shelf. With Discovery 0.9.4 or later, Ember requests up to 12 entries per section for the active profile. Enable **Native player layout** to disable the extra shelf. Profile counts come from Stash. Links open filtered Discovery pages and the Insights library. Custom Links enables a second desktop navigation row with illustrated menus.
 
 ## Moving from the custom theme
 
@@ -75,7 +90,3 @@ To revert, uninstall through the same source, or remove only the dedicated folde
 ## Validation
 
 [Local test results](TESTS.md)
-
-![Stash Ember 0.1.0](captures/videos.png)
-
-Original 0.1.0 preview with synthetic landscapes.

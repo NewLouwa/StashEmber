@@ -2,7 +2,29 @@
 
 [English](../README.md)
 
-Thème noir et orange avec recherche de scènes, catégories au format large, suggestions à côté du lecteur et barre d’actions défilable. Les couvertures partagées nécessitent python3 avec SQLite sur le serveur Stash. La recherche ouvre /scenes et suppose que Stash est à la racine du site.
+Stash Ember habille Stash en noir et orange sur ordinateur et mobile. Reprenez une vidéo là où vous l’avez laissée, parcourez les catégories en images et retrouvez les commandes du lecteur sous la vidéo.
+
+## Aperçus
+
+[![Accueil avec progression de lecture et vidéos à revoir](../captures/0.7.2/fr-home.png)](../captures/0.7.2/fr-home.png)
+
+<table>
+<tr><th width="43%">Bibliothèque</th><th width="43%">Lecteur</th><th width="14%">Mobile</th></tr>
+<tr>
+<td><a href="../captures/0.7.2/fr-library.png"><img src="../captures/0.7.2/fr-library.png" alt="Bibliothèque" width="100%"></a></td>
+<td><a href="../captures/0.7.2/fr-watch.png"><img src="../captures/0.7.2/fr-watch.png" alt="Lecteur" width="100%"></a></td>
+<td><a href="../captures/0.7.2/fr-mobile.png"><img src="../captures/0.7.2/fr-mobile.png" alt="Mobile" width="100%"></a></td>
+</tr>
+</table>
+
+Cliquez sur une capture pour l’agrandir. Ces vues proviennent de Stash 0.32.1 dans un conteneur Docker isolé avec Custom Links et Giffy. Les paysages et les données de lecture sont fictifs.
+
+## Installer
+
+- **Stash-Plugins.** Ajouter une seule fois [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) dans Paramètres → Plugins si la source manque. Installer Stash Ember depuis les plugins disponibles, puis utiliser cette même source pour les mises à jour. Retirer toute copie manuelle avant de passer au catalogue.
+- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.7.2.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
+
+La recherche ouvre `/scenes` et suppose que Stash est servi à la racine du site. Les couvertures partagées nécessitent Python 3 avec SQLite sur le serveur Stash.
 
 ## Mode film
 
@@ -49,8 +71,6 @@ Dans Paramètres → Plugins → Stash Ember, choisir les options souhaitées pu
 
 Pour un accueil personnalisé et une barre épurée, commencer par Discovery et Custom Links. Ajouter les autres selon les besoins. Chaque extension s’installe séparément et conserve ses réglages et ses propres dépendances. Les catégories et les épingles sont enregistrées par Custom Links dans le navigateur.
 
-
-
 ## Bannières et catégories
 
 Sur une fiche studio ou artiste, ouvrir **Bannière**. Importer un JPEG, PNG, GIF ou WebP de 8 Mo maximum ou prévisualiser une URL HTTPS directe. Si Stash propose TPDB ou StashDB, cliquer sur la source pour rechercher les images disponibles. Seuls les résultats correspondants sont proposés. Un studio peut fournir uniquement son logo. Choisir **Enregistrer** ou revenir à **Mosaïque de scènes** pour afficher jusqu’à douze vignettes associées. Ce fond peut contenir des images explicites. Activer les en-têtes sobres pour le masquer.
@@ -59,12 +79,7 @@ Les tags restent des tags dans Stash. Dans **Catégories**, ouvrir une fiche pui
 
 ## Découverte et lecture
 
-Avec Discovery, **À la une** reprend la sélection mixte de l’accueil. Le lecteur réutilise jusqu’à huit choix du profil actif dans cet onglet. Sans cette sélection, il affiche les scènes du même studio ou du premier artiste. Le cache de Discovery peut changer entre versions. **Disposition native du lecteur** désactive cette extension du lecteur. Les compteurs des fiches viennent de Stash. Les raccourcis ouvrent Discovery filtré et la bibliothèque Insights. Custom Links active la deuxième barre de navigation avec menus illustrés sur ordinateur.
-
-## Installer
-
-- **Stash-Plugins.** Ajouter une seule fois [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) dans Paramètres → Plugins si la source manque. Installer Stash Ember depuis les plugins disponibles, puis utiliser cette même source pour les mises à jour. Retirer toute copie manuelle avant de passer au catalogue.
-- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.7.2.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
+Avec Discovery, **À la une** reprend la sélection mixte de l’accueil. À partir de Discovery 0.9.4, Ember demande jusqu’à 12 suggestions par section pour le profil actif. **Disposition native du lecteur** désactive cette extension du lecteur. Les compteurs des fiches viennent de Stash. Les raccourcis ouvrent Discovery filtré et la bibliothèque Insights. Custom Links active la deuxième barre de navigation avec menus illustrés sur ordinateur.
 
 ## Migrer depuis le thème personnalisé
 
@@ -73,7 +88,3 @@ Sauvegarder les champs CSS et JavaScript personnalisés et noter leurs états. E
 Pour revenir en arrière, désinstaller le plugin depuis sa source ou retirer uniquement le dossier dédié en cas d’installation manuelle. Recharger les plugins et actualiser la page. Restaurer les champs sauvegardés pour retrouver l’ancien thème.
 
 [Tests locaux](../TESTS.md)
-
-![Stash Ember 0.1.0](../captures/videos.png)
-
-Aperçu historique de la version 0.1.0 avec des paysages fictifs.
