@@ -1,0 +1,27 @@
+/* Ember 0.1.1 • Companion for Stash's existing 1800px library menu */
+@media (min-width:1200px) and (max-width:1799.98px) {
+  body {padding-top:68px!important}
+  body .top-nav.navbar-expand-xl {height:68px;align-items:center;align-content:center;padding:0 2%}
+  body .top-nav.navbar-expand-xl .navbar-collapse {
+    position:absolute;top:100%;left:0;right:0;max-height:calc(100dvh - 68px);
+    overflow:auto;box-shadow:0 12px 25px #000a;border-bottom:1px solid #444
+  }
+  body .top-nav .navbar-collapse .nav-link .btn {
+    height:auto;text-transform:none;white-space:normal
+  }
+  body .top-nav .navbar-collapse .nav-link .nav-menu-icon {display:block!important}
+  body .sticky-top, body .sticky.detail-header, body .item-list-container .sidebar,
+  body .item-list-container .filtered-list-toolbar.has-selection {top:68px!important}
+  body .sidebar-toggle-button-container .sidebar-toggle-button {top:76px}
+  body .detail-body .sidebar-pane,body .detail-body .sidebar,body .detail-body .filtered-list-toolbar.has-selection {top:118px!important}
+  body .scene-tabs.order-xl-first {max-height:calc(100vh - 78px)}
+}
+@media(min-width:1800px){
+  body .top-nav .navbar-collapse > .navbar-nav:first-child {justify-content:flex-start;min-width:max-content}
+  body .top-nav .navbar-collapse > .navbar-nav:first-child > .nav-link {flex:1 0 auto}
+  body .top-nav .navbar-collapse > .navbar-nav:first-child .nav-link .nav-menu-icon {display:inline-block!important}
+  body .top-nav .navbar-collapse > .navbar-nav:first-child .nav-link :is(.btn,a) {font-size:13px;text-transform:none}
+}
+body .top-nav .navbar-collapse .nav-link :is(a,button):hover {color:var(--ember)!important}
+@media(max-width:1199.98px){body .top-nav .navbar-collapse .nav-link .btn {height:auto}}
+@media(max-width:1000px){body .ember-search {display:none}}

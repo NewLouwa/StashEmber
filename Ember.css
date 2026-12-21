@@ -1,0 +1,127 @@
+/* Stash Ember | 0.1.2 | Stash 0.32 */
+:root { --ember:#ff9900; --surface:#181818; --muted:#aaa; --primary:var(--ember); }
+body, #root, #root .main { background:#080808; color:#eee; font-family:Arial,Helvetica,sans-serif; }
+body a, .btn-link, .page-link, .nav-tabs .nav-link { color:var(--ember); }
+body a:hover, .btn-link:hover { color:#ffc36a; text-decoration:none; }
+body :focus-visible { outline:2px solid var(--ember); outline-offset:2px; }
+body .bg-dark, body .card, .modal-content, .popover, .dropdown-menu, .list-group-item, .toast, .navbar-collapse, .table-striped tbody tr:nth-of-type(odd) { background-color:var(--surface)!important; color:#eee; border-color:#333; }
+body .text-muted {color:var(--muted)!important}
+body .text-primary {color:var(--ember)!important}
+body .btn-primary:not(.minimal):not(.preview-button *), body .btn-primary:not(.minimal):not(.preview-button *):not(:disabled):not(.disabled).active, body .btn-primary:not(.minimal):not(.preview-button *):hover, .page-item.active .page-link, body .badge-primary, body .bg-primary, .custom-control-input:checked ~ .custom-control-label:before, .dropdown-item.active { background:var(--ember)!important; border-color:var(--ember)!important; color:#111!important; }
+body .btn-primary:not(.minimal):not(.preview-button *):hover {filter:brightness(1.13)}
+body .btn-secondary, body .btn-dark, .page-link, .input-group-text, body .form-control, .custom-select, .btn-group .btn.minimal.active {background:#292929;border-color:#393939;color:#eee}
+body .form-control:focus, .dropdown-item:hover,.page-link:hover,body .btn-secondary:hover {background:#353535;border-color:var(--ember);color:white;box-shadow:none}
+body .btn.minimal:hover, body .btn.minimal.active {color:var(--ember)}
+body .nav-tabs {border-color:#333}
+body .nav-tabs .nav-link.active {background:#202020;color:#fff;border-color:transparent transparent var(--ember);border-bottom-width:3px}
+body h1,body h2,body h3,body h4,body h5 {font-weight:700;letter-spacing:-.02em}
+body .top-nav {padding-inline:3%;border-block:1px solid #252525;box-shadow:none}
+.top-nav .navbar-brand {padding:0;margin:0}
+.top-nav .navbar-brand .brand-link {font:900 28px/1 Arial;letter-spacing:-1.6px;color:white!important;padding:0}
+.top-nav .brand-link::after {content:"Ember";display:inline-block;background:var(--ember);color:black;padding:4px 6px;border-radius:4px;margin-left:3px}
+.ember-search {display:flex;flex:1;max-width:760px;margin:auto;padding-inline:4%;min-width:0}
+.ember-search input {width:100%;min-width:0;background:#333;color:#fff;border:0;border-radius:4px 0 0 4px;padding:8px 14px;font-size:15px}
+.ember-search input::placeholder {color:#bcbcbc}
+.ember-search button {background:var(--ember);border:0;border-radius:0 4px 4px 0;width:68px;color:#080808}
+@media(min-width:1200px){
+  body {padding-top:109px!important}
+  body .top-nav {height:109px;flex-wrap:wrap;align-content:space-between;padding:15px 3% 0}
+  .top-nav .navbar-collapse {order:4!important;flex-basis:100%!important;width:100%;background:#101010!important;overflow-x:auto;scrollbar-width:thin}
+  .top-nav .navbar-collapse .navbar-nav:first-child {flex:1;justify-content:space-between}
+  .top-nav .nav-link {flex:1;max-width:none}
+  .top-nav .navbar-collapse .nav-link .btn {width:100%;height:44px;text-transform:uppercase;font:bold 13px Arial;color:#eee;border-radius:0;border-bottom:3px solid transparent;white-space:nowrap}
+  .top-nav .navbar-collapse .nav-link .btn:is(:hover,.active) {border-bottom-color:var(--ember);background:#242424;color:#fff}
+  .top-nav .nav-menu-icon {display:none!important}
+  .sticky-top, .detail-header.sticky-top {top:109px!important}
+}
+@media(max-width:767px){
+ .ember-search{display:none}
+ .top-nav .navbar-brand .brand-link{font-size:21px}
+}
+body .grid-card.card {background:transparent!important;box-shadow:none;border:0;border-radius:4px}
+.grid-card .thumbnail-section {border-radius:4px;overflow:hidden;background:#151515}
+.grid-card .card-section {padding:6px 2px}
+.grid-card .card-section-title, .grid-card .card-section-title a {font:700 15px/1.3 Arial;color:#f5f5f5;letter-spacing:0;text-align:left}
+.grid-card:hover .card-section-title,.tag-card .card-section-title {color:var(--ember)}
+.scene-card .scene-card__details,.grid-card .card-popovers .btn {color:#aaa;font-size:13px}
+.scene-card .scene-specs-overlay {background:#000d;color:white;font:700 12px Arial;border-radius:3px;padding:4px 6px;right:6px;bottom:9px}
+.scene-card .progress-indicator, .vjs-play-progress {background:var(--ember)!important}
+body .grid-card:has(.card-check:checked) {outline:2px solid var(--ember)}
+@media(max-width:575px){
+ .row.justify-content-center > .scene-card.card {width:calc(50% - 12px)!important;margin:6px;min-width:0}
+ .grid-card .card-section-title a {font-size:13px}
+ .scene-card .scene-specs-overlay {font-size:10px}
+}
+
+body .top-nav .navbar-collapse .nav-link .btn.active {color:var(--ember)}
+body .scene-card .rating-banner {transform:none;top:7px;left:7px;right:auto;width:auto;height:auto;padding:3px 6px;background:#000c;color:var(--ember);font-size:0;line-height:1;border-radius:3px;box-shadow:none}
+.scene-card .rating-banner[data-rating100]::after {content:"★ " attr(data-rating100) "%";font:700 12px Arial}
+.scene-card .studio-overlay {opacity:0;transition:opacity .15s}
+.scene-card:is(:hover,:focus-within) .studio-overlay {opacity:1}
+.scene-card hr {display:none}
+.scene-card .card-popovers {margin:0 auto 8px}
+.scene-card .card-section {padding-bottom:0}
+body .scene-card .scene-card__date {color:#aaa}
+body .filtered-list-toolbar, body .sidebar, body .sidebar-search-container,body .sidebar-section,body .sidebar .collapse-header,body .sidebar-pane .search-term-input input,body .sidebar-toggle,body .modal-dialog .modal-content {background:#191919!important;color:#eee}
+body .search-term-input input {background:#252525!important;border-radius:4px}
+@media(min-width:1200px){
+ .item-list-container .filtered-list-toolbar.has-selection, .item-list-container .sidebar {top:109px}
+ .row.justify-content-center > .scene-card.zoom-1 {width:calc(25% - 16px)!important;margin:8px}
+}
+@media(hover:none){.scene-card .studio-overlay{opacity:1}}
+/* Category covers and native scene inspector */
+body .grid-card.tag-card .card-section-title {color:var(--ember);font-size:17px}
+body .grid-card.tag-card .tag-card-image {height:auto!important;width:100%;aspect-ratio:16/9;object-fit:cover}
+body .tag-card .thumbnail-section {aspect-ratio:16/9;height:auto!important}
+body .tag-card hr {display:none}
+body .btn-group .btn.active:not(.minimal) {border-color:var(--ember);color:var(--ember);background:#262626}
+body input[type=range] {accent-color:var(--ember)}
+body .scene-card .card-popovers .btn {padding:4px 7px}
+body .scene-card .card-popovers {flex-wrap:wrap}
+body .scene-card .studio-overlay {opacity:1;right:6px;top:7px;max-width:47%}
+body .scene-card .studio-overlay a[data-ember-name] {display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#000c;color:#eee;font:12px Arial;border-radius:3px;padding:4px 6px}
+body .scene-card .studio-overlay a[data-ember-name]::before {content:attr(data-ember-name)}
+body .scene-card .studio-overlay a[data-ember-name] img {display:none}
+body .scene-card .studio-overlay a[data-ember-name]:hover {color:var(--ember)}
+@media(min-width:1200px){
+ body .row.justify-content-center > .tag-card.zoom-1 {width:calc(25% - 16px)!important;margin:8px;padding:0}
+ body .scene-tabs.order-xl-first {order:3!important;max-height:calc(100vh - 118px);padding:0 16px}
+ body .scene-player-container {order:1!important;padding:0 0 0 16px}
+ body .scene-divider {order:2!important}
+ body .scene-divider button.btn.btn-primary:not(.minimal) {background:#171717!important;color:var(--ember)!important;transform:rotate(180deg)}
+ body .sidebar-toggle-button-container .sidebar-toggle-button {top:116px}
+}
+@media(max-width:575px){
+ body .scene-card .card-popovers .btn {font-size:11px;padding:4px}
+ body .scene-card .card-section-title {font-size:13px}
+ body .scene-card .studio-overlay a[data-ember-name] {font-size:10px;padding:3px}
+ body .scene-card .rating-banner[data-rating100]::after {font-size:10px}
+}
+
+body .detail-header, body .detail-header-group,body .detail-header .nav-tabs {background:#151515}
+body .image-card .preview-button button.btn {background:transparent!important;border:0!important;box-shadow:none}
+body .image-card .preview-button button.btn:is(:hover,:focus-visible) {background:#0009!important;color:var(--ember)!important}
+@media(min-width:1200px){
+ body .sticky.detail-header {top:109px}
+ body .detail-body .sidebar-pane,body .detail-body .sidebar,body .detail-body .filtered-list-toolbar.has-selection {top:159px}
+}
+
+/* Compact utility rail for installations with additional buttons */
+@media(max-width:1199.98px) {
+  body .top-nav.navbar {padding:4px 10px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center}
+  body .top-nav .navbar-brand {grid-column:1;grid-row:1}
+  body .top-nav .navbar-buttons {grid-column:2;grid-row:1;width:100%;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;align-items:center;justify-content:safe flex-end;white-space:nowrap;gap:4px}
+  body .top-nav .navbar-buttons > * {flex:none}
+  body .top-nav .navbar-buttons .nav-menu-toggle {position:sticky;left:0;order:-1;background:#222;color:var(--ember);width:40px;height:40px;z-index:3;box-shadow:4px 0 7px #181818}
+  body .top-nav .navbar-collapse {grid-column:1/-1;grid-row:2;max-height:calc(100dvh - 54px);overflow-y:auto}
+  body .top-nav .ember-search {display:none}
+}
+@media(max-width:575.98px) and (orientation:portrait){
+  body .top-nav .navbar-collapse {grid-row:1}
+  body .top-nav .navbar-brand,body .top-nav .navbar-buttons {grid-row:2}
+  body .top-nav .navbar-brand .brand-link {font-size:18px}
+  body .top-nav .navbar-buttons .btn {padding:6px 9px;font-size:13px}
+}
+body .top-nav .navbar-collapse .nav-link :is(a,button).active {background:#29231a!important;color:var(--ember)!important}
+body .top-nav .navbar-collapse .nav-link :is(a,button):focus-visible {outline:2px solid var(--ember);outline-offset:-3px}
+
