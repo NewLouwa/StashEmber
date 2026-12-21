@@ -12,8 +12,12 @@ Isolated Stash 0.32.1 with Discovery 0.9.4. At 1440 and 390 px, ten synthetic sc
 
 Release check passed with Better Tag expansion, built-in category fallback, Discovery 0.9.4, legacy 0.9.3 and disabled Discovery script.
 
-## 0.7.0 preview
+## 0.7.0
 
 Stash 0.32.1 and Discovery 0.9.6 with synthetic media at 1440 and 390 px. Five resumes and three replays had no overlap. Checked playback from 33 seconds, restart of an almost finished scene and disabling history rows.
 
 Movie mode on isolated Stash 0.32.1 with the Movies Toolkit development script and Discovery 0.9.7. Checked the Home logo during click, queue order, manual selection, automatic playback and advancement, exclusion of a shared-scene edition, and restoration of Discovery on exit at 1440 and 390 px.
+
+## 0.7.1
+
+Checked studio logo sizing on scene and studio pages at 390 and 1440 px, thumbnail layouts with synthetic images, and the native pagination dropdown, disabled controls and zoom accent.

@@ -1,4 +1,4 @@
-/* Stash Ember | 0.5.0 | Stash 0.32 */
+/* Stash Ember | 0.7.1 | Stash 0.32 */
 :root { --ember:#ff9900; --surface:#181818; --muted:#aaa; --primary:var(--ember); }
 body, #root, #root .main { background:#080808; color:#eee; font-family:Arial,Helvetica,sans-serif; }
 body a, .btn-link, .page-link, .nav-tabs .nav-link { color:var(--ember); }
@@ -591,7 +591,7 @@ body .ember-more h5 {border-bottom:1px solid #333;font:700 17px Arial;padding:12
 body .ember-more h5:after {content:"";display:block;width:145px;border-bottom:3px solid var(--ember);transform:translateY(13px)}
 body .row:has(> .ember-rail)>.scene-tabs .scene-header-container {text-align:left;margin:0}
 body .row:has(> .ember-rail) .studio-logo {float:right;margin-left:12px}
-body .row:has(> .ember-rail) .studio-logo img {width:52px;height:52px;border-radius:50%;object-fit:cover}
+
 body .row:has(> .ember-rail) .scene-toolbar {display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 body .row:has(> .ember-rail) .scene-toolbar-group {border-radius:30px;background:#191919;padding:4px 9px;max-width:100%;flex-wrap:wrap}
 body .row:has(> .ember-rail) .scene-tabs .nav-tabs {gap:5px;border-bottom:1px solid #333}
@@ -630,7 +630,7 @@ body .row:has(> .ember-watch-actions) .scene-toolbar {flex-direction:row!importa
 body .row:has(> .ember-watch-actions) .scene-toolbar-group {flex:0 1 auto!important;width:auto!important;min-width:0}
 .ember-watch-actions {grid-area:3/1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #252525;padding:14px 0}
 .ember-watch-actions a {display:flex;align-items:center;gap:12px;margin-right:auto;font-size:17px;font-weight:bold;color:white;overflow-wrap:anywhere}
-.ember-watch-actions img {width:46px;height:46px;object-fit:cover;border-radius:50%}
+
 .ember-watch-actions button,.ember-watch-actions b {padding:10px 15px;border:0;border-radius:32px;background:#1d1d1d;font:600 14px Arial;color:#eee}
 .ember-watch-actions b,.ember-watch-actions button:hover,.ember-watch-actions button[aria-pressed=true] {background:var(--ember);color:#080808}
 body .row:not(:has(.scrubber-wrapper))>.ember-watch-actions .ember-scrub {display:none}
@@ -766,3 +766,53 @@ body .ember-film {display:flex;flex-direction:column;min-width:0;background:#101
 .ember-films img.ember-wide-cover {object-fit:cover}
 body .mv-strip .mv-btn[data-a="playall"] {background:var(--ember);color:#111;border-color:var(--ember);border-radius:24px;padding:10px 18px;font-weight:bold}
 body .mv-strip .mv-btn[data-a="playall"]:hover {filter:brightness(1.1)}
+
+/* Studio wordmarks need the whole canvas, including transparent edges. */
+body .ember-watch-actions a {min-width:0;max-width:100%;flex-wrap:wrap}
+body .ember-watch-actions a span {min-width:0;flex:1 1 6rem}
+body .ember-watch-actions a b {white-space:nowrap}
+body .ember-watch-actions img,
+body .row:has(> .ember-rail) .studio-logo img {
+ width:clamp(82px,24vw,136px);height:52px;flex:none;border-radius:6px;background:#0c0c0c
+}
+body .ember-watch-actions img,body .studio-logo img,body img.studio-logo,
+body .studio-card img.studio-card-image,body .ember-fly.ember-studios img,
+body #studio-page .detail-header:not(.edit,.collapsed) .detail-header-image img {
+ object-fit:contain!important;object-position:center!important;box-sizing:border-box;padding:6px
+}
+body #studio-page .detail-header:not(.edit,.collapsed) .detail-header-image img.logo {
+ padding:7%;background:#090909;border-radius:6px
+}
+body .ember-fly.ember-studios img {padding:8%}
+body .studio-card img.studio-card-image {padding:10px}
+
+/* Stash renders menus and dialogs in portals outside the page container. */
+body .pagination .btn-secondary:is(:disabled,.disabled),body .btn-group .btn-secondary:disabled {
+ background:#191919;border-color:#303030;color:#929292;opacity:1
+}
+body .btn-secondary:not(:disabled):not(.disabled):is(:active,.active),
+body .show>.btn-secondary.dropdown-toggle,body .btn-secondary:focus-visible {
+ background:#303030;border-color:var(--ember);color:var(--ember);box-shadow:none
+}
+body input[type=range].zoom-slider {accent-color:var(--ember)}
+body .zoom-slider::-webkit-slider-thumb {background-color:var(--ember)}
+body .zoom-slider::-moz-range-thumb {background-color:var(--ember)}
+body :is(.dropdown-menu,.modal-content,.popover,.popover-body,.popover-header,.modal-header,.modal-footer,.modal-body,.dropdown-header,.dropdown-divider,.list-group-item) {
+ border-color:#363636;color:#eee
+}
+body :is(.popover-header,.modal-header,.modal-footer,.dropdown-header) {background-color:#1b1b1b}
+body .modal-content .close {color:white;text-shadow:none}
+body .dropdown-menu .dropdown-item:not(.active):not(:disabled):not(.disabled) {color:#eee;background-color:transparent}
+body .dropdown-menu .dropdown-item:not(.active):not(:disabled):not(.disabled):is(:hover,:focus,:active),
+body .list-group-item-action:is(:hover,:focus) {background-color:#303030!important;color:var(--ember)}
+body .dropdown-menu .dropdown-item:is(.disabled,:disabled) {background:transparent;color:#888}
+body .dropdown-menu .dropdown-item.active,body .list-group-item.active {background:var(--ember)!important;color:#111!important;border-color:var(--ember)}
+body :is(.react-select__control,.react-select__menu,.react-select__menu-list,.react-select__multi-value,select.form-control option) {
+ background-color:#242424!important;border-color:#404040;color:#eee
+}
+body :is(.react-select__single-value,.react-select__multi-value__label,.react-select__input,.react-select__option) {color:#eee!important}
+body .react-select__option--is-focused {background:#393939!important}
+body .react-select__option--is-selected {background:var(--ember)!important;color:#111!important}
+body :is(.form-control,.custom-select):disabled {background-color:#191919;color:#999}
+body :is(.dropdown-item,.pagination .btn,.modal-content button):focus-visible {outline:2px solid var(--ember);outline-offset:-2px}
+body .grid-card img.group-card-image {aspect-ratio:auto 2/3;object-fit:contain}

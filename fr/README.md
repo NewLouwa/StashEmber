@@ -1,4 +1,4 @@
-# Stash Ember 0.7.0
+# Stash Ember 0.7.1
 
 [English](../README.md)
 
@@ -64,7 +64,7 @@ Avec Discovery, **À la une** reprend la sélection mixte de l’accueil. Le lec
 ## Installer
 
 - **Stash-Plugins.** Ajouter une seule fois [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) dans Paramètres → Plugins si la source manque. Installer Stash Ember depuis les plugins disponibles, puis utiliser cette même source pour les mises à jour. Retirer toute copie manuelle avant de passer au catalogue.
-- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.7.0.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
+- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.7.1.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
 
 ## Migrer depuis le thème personnalisé
 
