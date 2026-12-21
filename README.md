@@ -21,7 +21,26 @@ Select a screenshot to enlarge it. Captured in an isolated Stash 0.32.1 Docker c
 
 ## Install
 
-- **Stash-Plugins.** Add [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) once in Settings → Plugins if missing. Install Stash Ember from Available Plugins and use that same source for updates. Remove a manual copy before switching to the catalog.
+1. In **Settings → Plugins**, add the [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) source once. If switching from a manual installation, remove the manual copy of Ember first.
+2. Under **Available Plugins**, install **Stash Ember** and refresh the browser. Use the same source for updates.
+
+### Recommended plugins
+
+**Start with Stash Discovery and Stash Custom Links** for personalized Home rows and navigation. Ember works on its own. Install each optional plugin separately for the features you want.
+
+| Plugin | What it adds |
+|---|---|
+| **Stash Discovery** | Featured picks, similar videos and recommendations for the active profile. Use version 0.9.4 or later for both lists on the watch page. |
+| **Stash Custom Links** | Illustrated menus and pinned shortcuts as shown in the previews. Pins and categories are saved in the browser. |
+| **Movies Toolkit** | To try movie mode, open a movie with numbered scenes and choose **Play movie**. Movies Toolkit handles continuous playback and Ember displays the queue. |
+| **Better Tag** | Advanced filters and categories below the player. |
+| **BetterPlayer** | Audio track and subtitle selection. |
+| **Insights** | Viewing statistics, activity calendar and trends if available from your plugin sources. |
+
+Add **Giffy** for GIFs and WebM, **Stash Audio** for music, **Storage Bar** for disk usage, **Partial Duplicate Checker** for duplicates or **Photo Review** for image review. **Video Uploader** is in development for isolated testing only.
+
+### Manual installation and requirements
+
 - **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.7.2.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
 
 Search opens `/scenes` and expects Stash at the site root. Shared artwork requires Python 3 with SQLite on the Stash server.
@@ -54,22 +73,6 @@ Open Settings → Plugins → Stash Ember, choose your preferences and refresh t
 - **Plain headers** hides decorative backdrops.
 - **Hide extra search** keeps Stash's native search.
 - **Reduce motion** disables Ember hover transitions.
-
-## Recommended plugins, all optional
-
-| Goal | Plugin |
-|---|---|
-| Personalized Home and similar scenes | Stash Discovery |
-| Menu categories and pinned shortcuts | Stash Custom Links |
-| Advanced filters and tag management | Better Tag |
-| Audio tracks and subtitles | BetterPlayer |
-| Music or animated media library | Stash Audio or Giffy |
-| Movie tools or storage indicators | Movies Toolkit or Storage Bar |
-| Viewing statistics, activity calendar and trends | Insights (recommended) |
-| Duplicate detection and image review | Partial Duplicate Checker or Photo Review |
-| Uploading videos from the browser | Video Uploader (in development, isolated testing only) |
-
-Start with Discovery and Custom Links for personalized Home rows and a short toolbar. Install other plugins separately as needed. Each manages its own dependencies and settings. Custom Links stores pins and categories in the browser.
 
 ## Banners and categories
 

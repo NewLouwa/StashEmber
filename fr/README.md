@@ -19,9 +19,28 @@ Stash Ember habille Stash en noir et orange sur ordinateur et mobile. Reprenez u
 
 Cliquez sur une capture pour l’agrandir. Ces vues proviennent de Stash 0.32.1 dans un conteneur Docker isolé avec Custom Links et Giffy. Les paysages et les données de lecture sont fictifs.
 
-## Installer
+## Installation
 
-- **Stash-Plugins.** Ajouter une seule fois [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) dans Paramètres → Plugins si la source manque. Installer Stash Ember depuis les plugins disponibles, puis utiliser cette même source pour les mises à jour. Retirer toute copie manuelle avant de passer au catalogue.
+1. Dans **Paramètres → Plugins**, ajoutez la source [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) une seule fois. Si vous passez d’une installation manuelle au catalogue, retirez d’abord la copie manuelle d’Ember.
+2. Dans **Plugins disponibles**, installez **Stash Ember**, puis actualisez le navigateur. Utilisez cette même source pour les mises à jour.
+
+### Plugins recommandés
+
+**Commencez par Stash Discovery et Stash Custom Links** pour personnaliser l’accueil et la navigation. Ember fonctionne seul. Installez séparément les extensions qui correspondent à votre usage.
+
+| Plugin | Ce qu’il apporte |
+|---|---|
+| **Stash Discovery** | Sélection « À la une », vidéos similaires et recommandations selon le profil actif. Utilisez la version 0.9.4 ou ultérieure pour les deux listes du lecteur. |
+| **Stash Custom Links** | Menus illustrés et raccourcis épinglés comme sur les captures. Les épingles et catégories sont enregistrées dans le navigateur. |
+| **Movies Toolkit** | Pour reproduire le mode film, ouvrez un film avec des scènes numérotées et choisissez **Lire le film**. Movies Toolkit pilote la lecture continue et Ember affiche la file. |
+| **Better Tag** | Filtres avancés et catégories sous le lecteur. |
+| **BetterPlayer** | Sélection des pistes audio et des sous-titres. |
+| **Insights** | Statistiques de visionnage, calendrier et tendances si cette extension est disponible dans vos sources. |
+
+Selon votre bibliothèque, ajoutez **Giffy** pour les GIF et WebM, **Stash Audio** pour la musique, **Storage Bar** pour l’espace disque, **Partial Duplicate Checker** pour les doublons ou **Photo Review** pour le tri des images. **Video Uploader** est en développement et reste réservé aux essais isolés.
+
+### Installation manuelle et prérequis
+
 - **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.7.2.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
 
 La recherche ouvre `/scenes` et suppose que Stash est servi à la racine du site. Les couvertures partagées nécessitent Python 3 avec SQLite sur le serveur Stash.
@@ -54,22 +73,6 @@ Dans Paramètres → Plugins → Stash Ember, choisir les options souhaitées pu
 - **En-têtes sobres** masque les bannières.
 - **Masquer la recherche supplémentaire** conserve la recherche native.
 - **Réduire les animations** désactive les transitions de survol ajoutées par Ember.
-
-## Extensions recommandées, toutes facultatives
-
-| Besoin | Extension à choisir |
-|---|---|
-| Suggestions à l’accueil et scènes similaires | Stash Discovery |
-| Catégories du menu et raccourcis épinglés | Stash Custom Links |
-| Filtres avancés et gestion des tags | Better Tag |
-| Pistes audio et sous-titres du lecteur | BetterPlayer |
-| Catalogue audio ou GIFs | Stash Audio ou Giffy |
-| Gestion de films ou indicateurs de stockage | Movies Toolkit ou Storage Bar |
-| Statistiques de visionnage, calendrier et tendances | Insights (recommandé) |
-| Doublons et revue des images | Partial Duplicate Checker ou Photo Review |
-| Envoi de vidéos depuis le navigateur | Video Uploader (en développement, tests isolés uniquement) |
-
-Pour un accueil personnalisé et une barre épurée, commencer par Discovery et Custom Links. Ajouter les autres selon les besoins. Chaque extension s’installe séparément et conserve ses réglages et ses propres dépendances. Les catégories et les épingles sont enregistrées par Custom Links dans le navigateur.
 
 ## Bannières et catégories
 
