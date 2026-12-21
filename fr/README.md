@@ -1,8 +1,14 @@
-# Stash Ember 0.6.0
+# Stash Ember 0.7.0
 
 [English](../README.md)
 
 Thème noir et orange avec recherche de scènes, catégories au format large, suggestions à côté du lecteur et barre d’actions défilable. Les couvertures partagées nécessitent python3 avec SQLite sur le serveur Stash. La recherche ouvre /scenes et suppose que Stash est à la racine du site.
+
+## Historique sur l’accueil
+
+**Reprendre la lecture** affiche jusqu’à 12 scènes avec une position de reprise entre le début et 95 % de la vidéo, par dernière lecture. La barre orange indique la progression. **À revoir** propose jusqu’à 12 scènes déjà lues, notées au moins 4/5, sans reprise en cours. Elles redémarrent au début.
+
+Ces rangées utilisent l’historique partagé de Stash. Elles sont indépendantes du profil Discovery et fonctionnent sans ce plugin. Pour les retirer, activez **Masquer l’historique sur l’accueil** dans les réglages Ember et actualisez la page. Les rangées vides sont masquées.
 
 ## Page de lecture
 
@@ -52,7 +58,7 @@ Avec Discovery, **À la une** reprend la sélection mixte de l’accueil. Le lec
 ## Installer
 
 - **Stash-Plugins.** Ajouter une seule fois [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) dans Paramètres → Plugins si la source manque. Installer Stash Ember depuis les plugins disponibles, puis utiliser cette même source pour les mises à jour. Retirer toute copie manuelle avant de passer au catalogue.
-- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.6.0.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
+- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.7.0.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
 
 ## Migrer depuis le thème personnalisé
 

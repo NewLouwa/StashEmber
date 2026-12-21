@@ -757,3 +757,89 @@ function discoverySelection(scene) {
   }).observe(document.documentElement,{childList:true,subtree:true});
   addEventListener('popstate',schedule);schedule();
 })();
+
+/* Home history comes from Stash, separately from Discovery's rankings. */
+;(() => {
+  const api=window.PluginApi;
+  if(!api?.patch?.after || !api.GQL?.useConfigurationQuery)return;
+  const R=api.React,h=R.createElement;
+  const duration=s=>Number(s.files?.[0]?.duration)||0;
+  const continuing=s=>s.resume_time>0 && duration(s)>0 && s.resume_time<duration(s)*.95;
+  const time=seconds=>{
+    const n=Math.max(0,Math.floor(seconds)),pad=v=>String(v).padStart(2,'0');
+    return (n>=3600?Math.floor(n/3600)+':'+pad(Math.floor(n/60)%60):Math.floor(n/60))+':'+pad(n%60);
+  };
+  async function load(resume,signal){
+    const scenes=[];
+    const filter=resume?{resume_time:{modifier:'GREATER_THAN',value:0}}:
+      {play_count:{modifier:'GREATER_THAN',value:0},rating100:{modifier:'GREATER_THAN',value:79}};
+    for(let page=1;page<=6 && scenes.length<12;page++){
+      const response=await fetch('/graphql',{method:'POST',signal,headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({query:'query EmberHistory($f:FindFilterType!,$s:SceneFilterType!){findScenes(filter:$f,scene_filter:$s){count scenes{id title rating100 play_count resume_time files{basename duration} paths{screenshot}}}}',
+          variables:{f:{page,per_page:60,sort:resume?'last_played_at':'rating',direction:'DESC'},s:filter}})});
+      if(!response.ok)throw Error('History');
+      const data=(await response.json()).data?.findScenes;
+      if(!data)throw Error('History');
+      for(const row of data.scenes){
+        if(!duration(row)||continuing(row)!==resume||scenes.some(s=>s.id===row.id))continue;
+        if(!resume&&!(row.play_count>0&&row.rating100>=80))continue;
+        scenes.push(row);
+        if(scenes.length===12)break;
+      }
+      if(page*60>=data.count||!data.scenes.length)break;
+    }
+    return scenes;
+  }
+  function Row({resume,fr,rows}){
+    const ref=R.useRef(null);
+    const [edges,set]=R.useState([true,true]);
+    function check(){
+      const n=ref.current;
+      if(n)set([n.scrollLeft<2,n.scrollLeft+n.clientWidth>=n.scrollWidth-2]);
+    }
+    R.useEffect(()=>{
+      if(!ref.current)return;
+      const observer=new ResizeObserver(check);
+      observer.observe(ref.current);
+      check();
+      return ()=>observer.disconnect();
+    },[rows]);
+    if(!rows.length)return null;
+    const title=resume?(fr?'Reprendre la lecture':'Continue watching'):(fr?'À revoir':'Watch again');
+    const label=resume?(fr?'Temps restant':'Time left'):(fr?'Revoir depuis le début':'Play from the start');
+    function arrow(i){
+      return h('button',{type:'button',disabled:edges[i],
+        'aria-label':title+' · '+(i?(fr?'Suivant':'Next'):(fr?'Précédent':'Previous')),
+        onClick:()=>ref.current.scrollBy({left:(i?1:-1)*ref.current.clientWidth})},i?'›':'‹');
+    }
+    return h('section',{className:'ember-history','aria-label':title,'data-history':resume?'resume':'again'},
+      h('header',null,h('h3',null,title),!resume&&h('small',null,fr?'★ 4/5 et plus':'★ 4/5 or higher'),
+        (!edges[0]||!edges[1])&&h('div',null,arrow(0),arrow(1))),
+      h('div',{className:'ember-history-track',ref,onScroll:check},rows.map(s=>{
+        const start=resume?s.resume_time:0.01;
+        const caption=s.title||s.files[0].basename||'#'+s.id;
+        return h('a',{href:'/scenes/'+s.id+'?t='+start,key:s.id,title:caption+' · '+(resume?time(start):label)},
+          h('div',null,h('img',{src:s.paths?.screenshot,loading:'lazy',alt:''}),
+            h('time',null,time(duration(s))),
+            resume&&h('i',{'aria-hidden':true,style:{width:(100*s.resume_time/duration(s))+'%'}})),
+          h('span',null,caption),
+          h('small',null,resume?label+' · '+time(duration(s)-start):'★ '+(s.rating100/20).toLocaleString(fr?'fr':'en')+'/5 · '+label));
+      })));
+  }
+  function History(){
+    const {data}=api.GQL.useConfigurationQuery({fetchPolicy:'cache-only'});
+    const opts=data?.configuration?.plugins?.['stash-ember'];
+    const fr=data?.configuration?.interface?.language?.startsWith('fr');
+    const enabled=!!data?.configuration&&!opts?.hideHistory;
+    const [lists,set]=R.useState([[],[]]);
+    R.useEffect(()=>{
+      if(!enabled)return;
+      const controller=new AbortController();
+      Promise.all([true,false].map(flag=>load(flag,controller.signal).catch(()=>[])))
+        .then(rows=>{if(!controller.signal.aborted)set(rows)});
+      return ()=>controller.abort();
+    },[enabled]);
+    return enabled?h(R.Fragment,null,h(Row,{resume:true,fr,rows:lists[0]}),h(Row,{resume:false,fr,rows:lists[1]})):null;
+  }
+  api.patch.after('FrontPage',(...args)=>h(R.Fragment,null,h(History),args.at(-1)));
+})();

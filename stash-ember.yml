@@ -1,6 +1,6 @@
 name: Stash Ember
 description: "Black and orange theme with responsive navigation, widescreen tag covers and scene search. Thème noir et orange avec navigation adaptative et recherche de scènes."
-version: 0.6.0
+version: 0.7.0
 url: https://github.com/NewLouwa/StashEmber
 exec:
   - python3
@@ -41,4 +41,8 @@ settings:
   stackRecommendations:
     displayName: "Both Discovery sections below player / Deux sections Discovery sous le lecteur"
     description: "Move personal recommendations below the player. / Déplacer les recommandations personnelles sous le lecteur."
+    type: BOOLEAN
+  hideHistory:
+    displayName: "Hide history rows / Masquer l’historique sur l’accueil"
+    description: "Hide Continue watching and Watch again. / Masquer Reprendre la lecture et À revoir."
     type: BOOLEAN

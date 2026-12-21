@@ -11,3 +11,7 @@ Stash 0.32.1 with Python 3.12. Verified file upload, reload, display in a separa
 Isolated Stash 0.32.1 with Discovery 0.9.4. At 1440 and 390 px, ten synthetic scenes yielded five similar and four personalized links with no overlap or current scene. Checked native layout, stacking, details, timeline and legacy script fallback.
 
 Release check passed with Better Tag expansion, built-in category fallback, Discovery 0.9.4, legacy 0.9.3 and disabled Discovery script.
+
+## 0.7.0 preview
+
+Stash 0.32.1 and Discovery 0.9.6 with synthetic media at 1440 and 390 px. Five resumes and three replays had no overlap. Checked playback from 33 seconds, restart of an almost finished scene and disabling history rows.

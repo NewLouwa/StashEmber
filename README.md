@@ -1,8 +1,14 @@
-# Stash Ember 0.6.0
+# Stash Ember 0.7.0
 
 [Français](fr/README.md)
 
 A black and orange Stash theme with scene search, wide tag covers, a player with optional recommendations and a scrollable toolbar. Shared covers require python3 with SQLite on the Stash server. The search opens /scenes and assumes Stash is served at the site root.
+
+## Home history
+
+**Continue watching** shows up to 12 recently played scenes with a saved position above zero and below 95% of the video. The orange bar shows progress. **Watch again** starts up to 12 previously played scenes rated at least 4/5 from the beginning. It excludes scenes in progress.
+
+These rows use the shared Stash history across Discovery profiles and work without Discovery. Enable **Hide history rows** in Ember settings and refresh to hide them. Empty rows disappear automatically.
 
 ## Watch page
 
@@ -52,7 +58,7 @@ Stash tags keep their original metadata. Open a category and select **Choose cov
 ## Install
 
 - **Stash-Plugins.** Add [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) once in Settings → Plugins if missing. Install Stash Ember from Available Plugins and use that same source for updates. Remove a manual copy before switching to the catalog.
-- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.6.0.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
+- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.7.0.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
 
 ## Moving from the custom theme
 

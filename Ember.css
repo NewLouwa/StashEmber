@@ -700,3 +700,25 @@ body .row:has(> .ember-below) .scene-player-container>.VideoPlayer {width:min(10
  body .ember-watch-actions {padding-bottom:2px;row-gap:12px}
 }
 body .row>.ember-rail.ember-empty {display:none}
+
+body .ember-history {width:96%;max-width:1653px;min-width:0;margin:24px auto 34px;color:#fff}
+.ember-history header {display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.ember-history header h3 {font:700 24px/1.2 Arial;margin:0;letter-spacing:-.4px}
+.ember-history header small {color:var(--ember);font-weight:bold}
+.ember-history header div {margin-left:auto;display:flex;gap:6px}
+.ember-history button {font:26px/1 Arial;width:36px;height:36px;border-radius:50%;border:1px solid #333;background:#1a1a1a;color:white}
+.ember-history button:disabled {opacity:.35}
+.ember-history button:enabled:hover {color:#000;background:var(--ember)}
+.ember-history-track {display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/4);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#555 transparent;padding-bottom:8px}
+.ember-history-track a {min-width:0;scroll-snap-align:start;color:#fff;font:17px/1.3 Arial}
+.ember-history-track a:hover {color:var(--ember);text-decoration:none}
+.ember-history-track a:focus-visible {outline:2px solid var(--ember);outline-offset:-2px}
+.ember-history-track a>div {position:relative;background:#242424;aspect-ratio:16/9;border-radius:5px;overflow:hidden}
+.ember-history-track img {width:100%;height:100%;object-fit:cover}
+.ember-history-track time {position:absolute;bottom:10px;right:8px;padding:2px 6px;border-radius:3px;background:#000c;color:white;font-size:14px}
+.ember-history-track i {position:absolute;left:0;bottom:0;height:4px;background:var(--ember);box-shadow:0 0 0 1px #0005}
+.ember-history-track span {display:block;margin:8px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ember-history-track small {color:#bbb;font-size:14px}
+@media(min-width:650px) and (max-width:1099px){.ember-history-track {grid-auto-columns:calc((100% - 24px)/3)}}
+@media(max-width:649px){.ember-history-track{grid-auto-columns:81%}.ember-history header h3{font-size:19px}.ember-history header div{display:none}.ember-history-track a{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){html:not(.ember-still) .ember-history-track{scroll-behavior:smooth}}
