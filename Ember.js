@@ -159,7 +159,15 @@ function discoverySelection(scene) {
     };
     return h(React.Fragment,null,h('div',{className:'ember-watch-actions','data-expanded':expanded,'data-timeline':timeline},
       studio&&h('a',{href:'/studios/'+studio.id},
-        studio.image_path&&h('img',{src:studio.image_path,alt:''}),h('span',null,studio.name),h('b',null,fr?'Voir le studio ›':'Visit studio ›')),
+        studio.image_path&&h('img',{
+          key:studio.image_path,src:studio.image_path,alt:'',
+          onLoad:({currentTarget:img})=>{
+            // Classify the original image, never its constrained layout box.
+            const ratio=img.naturalWidth/img.naturalHeight;
+            img.dataset.shape=ratio>=0.8&&ratio<=1.25?'round':'rect';
+          },
+          onError:({currentTarget:img})=>{img.hidden=true}
+        }),h('span',null,studio.name),h('b',null,fr?'Voir le studio ›':'Visit studio ›')),
       h('button',{type:'button',onClick:share},icon('M4 13v7h16v-7 M12 15V3 M6 9l6-6 6 6'),status||(fr?'Partager':'Share')),
       h('button',{type:'button',className:'ember-scrub','aria-pressed':timeline,onClick:()=>scrub(!timeline)},icon('M3 12h18 M6 8v8 M12 4v16 M18 9v6'),fr?'Chronologie':'Timeline'),
       h('button',{type:'button','aria-expanded':expanded,onClick:()=>toggle(!expanded)},icon(expanded?'M5 15l7-7 7 7':'M5 9l7 7 7-7'),expanded?(fr?'Réduire':'Less'):(fr?'Détails':'Details'))),

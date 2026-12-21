@@ -1,4 +1,4 @@
-# Stash Ember 0.7.2
+# Stash Ember 0.7.3
 
 [Français](fr/README.md)
 
@@ -52,7 +52,7 @@ Add **Giffy** for GIFs and WebM, **Stash Audio** for music, **Storage Bar** for 
 
 ### Manual installation and requirements
 
-- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.7.2.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
+- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.7.3.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
 
 Search opens `/scenes` and expects Stash at the site root. Shared artwork requires Python 3 with SQLite on the Stash server.
 
@@ -69,6 +69,8 @@ Choose **Play movie** on a group page with Movies Toolkit. Ember shows the queue
 These rows use the shared Stash history across Discovery profiles and work without Discovery. Enable **Hide history rows** in Ember settings and refresh to hide them. Empty rows disappear automatically.
 
 ## Watch page
+
+Below the player, near-square studio logos appear in a circle. Other logos use a rectangular frame that adapts to their proportions.
 
 Share, Timeline and Details sit next to the studio. Categories below the actions use Better Tag when available. Choose + to show the remaining categories.
 

@@ -1,4 +1,4 @@
-# Stash Ember 0.7.2
+# Stash Ember 0.7.3
 
 [English](../README.md)
 
@@ -52,7 +52,7 @@ Selon votre bibliothèque, ajoutez **Giffy** pour les GIF et WebM, **Stash Audio
 
 ### Installation manuelle et prérequis
 
-- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.7.2.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
+- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.7.3.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
 
 La recherche ouvre `/scenes` et suppose que Stash est servi à la racine du site. Les couvertures partagées nécessitent Python 3 avec SQLite sur le serveur Stash.
 
@@ -69,6 +69,8 @@ Avec Movies Toolkit, choisir **Lire le film** sur une fiche de film. Ember affic
 Ces rangées utilisent l’historique partagé de Stash. Elles sont indépendantes du profil Discovery et fonctionnent sans ce plugin. Pour les retirer, activez **Masquer l’historique sur l’accueil** dans les réglages Ember et actualisez la page. Les rangées vides sont masquées.
 
 ## Page de lecture
+
+Sous le lecteur, les logos de studio presque carrés apparaissent dans un cercle. Les autres conservent un cadre rectangulaire adapté à leurs proportions.
 
 Les actions Partager, Chronologie et Détails accompagnent le studio. Les catégories sous les actions utilisent Better Tag si disponible. Le bouton + affiche les catégories restantes.
 

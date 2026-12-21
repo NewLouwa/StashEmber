@@ -1,4 +1,4 @@
-/* Stash Ember | 0.7.2 | Stash 0.32 */
+/* Stash Ember | 0.7.3 | Stash 0.32 */
 :root { --ember:#ff9900; --surface:#181818; --muted:#aaa; --primary:var(--ember); }
 body, #root, #root .main { background:#080808; color:#eee; font-family:Arial,Helvetica,sans-serif; }
 body a, .btn-link, .page-link, .nav-tabs .nav-link { color:var(--ember); }
@@ -769,7 +769,10 @@ body .mv-strip .mv-btn[data-a="playall"]:hover {filter:brightness(1.1)}
 
 /* Studio wordmarks need the whole canvas, including transparent edges. */
 body .ember-watch-actions a {min-width:0;max-width:100%;flex-wrap:wrap}
-body .ember-watch-actions a span {min-width:0;flex:1 1 6rem}
+body .ember-watch-actions a span {min-width:0;flex:1 1 auto}
+@media(min-width:320px){
+ body .ember-watch-actions a {flex-wrap:nowrap}
+}
 body .ember-watch-actions a b {white-space:nowrap}
 body .ember-watch-actions img,
 body .row:has(> .ember-rail) .studio-logo img {
@@ -779,6 +782,13 @@ body .ember-watch-actions img,body .studio-logo img,body img.studio-logo,
 body .studio-card img.studio-card-image,body .ember-fly.ember-studios img,
 body #studio-page .detail-header:not(.edit,.collapsed) .detail-header-image img {
  object-fit:contain!important;object-position:center!important;box-sizing:border-box;padding:6px
+}
+/* Inscribe the entire square in the circle so even opaque corners remain visible. */
+body .ember-watch-actions img[data-shape="round"] {
+ width:60px;height:60px;padding:9px;border-radius:50%;background:#1b1b1b
+}
+body .ember-watch-actions img[data-shape="rect"] {
+ width:auto;min-width:52px;max-width:clamp(82px,24vw,136px)
 }
 body #studio-page .detail-header:not(.edit,.collapsed) .detail-header-image img.logo {
  padding:7%;background:#090909;border-radius:6px
