@@ -1,23 +1,50 @@
-# Stash Ember 0.1.2
+# Stash Ember 0.4.0
 
 [Français](fr/README.md)
 
-A black and orange theme for Stash 0.32.1. Two desktop navigation rows, widescreen tag covers, scene ratings and a right-hand inspector. The scene rating is your Stash rating scaled to 100. No tracking, API token, external assets or plugin required.
+A black and orange Stash theme with scene search, wide tag covers, a right-hand scene inspector and a scrollable toolbar. No external service, API key or runtime dependency. The search opens /scenes and assumes Stash is served at the site root.
 
-![Scenes](captures/videos.png)
+## Appearance
+
+Ember works on its own. It uses existing Stash images, filters and Home rows. It does not scan files, edit metadata or rank scenes.
+
+Open Settings → Plugins → Stash Ember, choose your preferences and refresh the browser.
+
+- **Compact grid** shows five scenes per row at the default zoom from 1350 px.
+- **Plain headers** hides decorative backdrops. To show banners, enable native performer and studio background images in Stash and use profiles with artwork.
+- **Hide extra search** keeps Stash's native search.
+- **Reduce motion** disables Ember hover transitions.
+
+## Recommended plugins, all optional
+
+| Goal | Plugin |
+|---|---|
+| Personalized Home and similar scenes | Stash Discovery |
+| Menu categories and pinned shortcuts | Stash Custom Links |
+| Advanced filters and tag management | Better Tag |
+| Audio tracks and subtitles | BetterPlayer |
+| Music or animated media library | Stash Audio or Giffy |
+| Movie tools or storage indicators | Movies Toolkit or Storage Bar |
+
+Start with Discovery and Custom Links for personalized Home rows and a short toolbar. Install other plugins separately as needed. Each manages its own dependencies and settings. Custom Links stores pins and categories in the browser. The Discovery previews use local version 0.8.0. Catalog versions may differ.
+
+
 
 ## Install
 
-1. Save a copy of your current custom CSS and JavaScript and note which switches are on.
-2. Open Settings → Interface in Stash. Append the contents of [Ember.css](Ember.css) to Custom CSS, save and enable it.
-3. Optionally append [Ember.js](Ember.js) on a new line in Custom JavaScript, save and enable it for the scene search and compact studio labels. Reload the page. Search opens /scenes with a q parameter and assumes a root installation. It navigates away from the current page.
-4. To remove the theme, restore both original fields and switches, then reload.
+- **Stash-Plugins.** Add [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) once in Settings → Plugins if missing. Install Stash Ember from Available Plugins and use that same source for updates. Remove a manual copy before switching to the catalog.
+- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.4.0.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
 
-## Scope
+## Moving from the custom theme
 
-[Screen captures](captures) from an isolated Windows instance with synthetic media, French UI and Edge. No third-party plugins were installed. The default scene zoom uses four columns on desktop. Phone layout retains Stash's native menu and uses two scene columns. Home sections, filters and playback come from Stash. This theme adds no recommendations or media metadata. The compact toolbar scrolls horizontally when extra buttons are present. Only the navigation was checked with third-party plugins. Older versions and physical phones remain untested.
+Save both custom fields and their switches first. Remove only the Ember sections from Custom CSS and Custom JavaScript, including the optional Ember menu patch. Keep unrelated customizations. For marked installs remove the blocks from BEGIN Stash Ember through END Stash Ember. Enable the plugin and reload. The plugin detects an existing collapsed library menu at desktop widths. It does not create categories or change your plugin order.
 
+To revert, uninstall through the same source, or remove only the dedicated folder for a manual install. Reload plugins and refresh. Restore your saved fields if you want the old theme back.
 
-## Optional menu compatibility
+## Validation
 
-Append [Ember-menu.css](Ember-menu.css) only if your existing custom menu already collapses below 1800 px. Standard Stash installations should skip this file. The screenshots illustrate the original 0.1.0 desktop layout with synthetic landscapes. Version 0.1.2 keeps the menu toggle visible while the utility buttons scroll on smaller screens.
+[Local test results](TESTS.md)
+
+![Stash Ember 0.1.0](captures/videos.png)
+
+Original 0.1.0 preview with synthetic landscapes.

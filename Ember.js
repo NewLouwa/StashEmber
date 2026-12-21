@@ -45,3 +45,47 @@
     }
   }).observe(document.documentElement, {subtree:true, childList:true, attributeFilter:['alt']});
 })();
+
+/* Detect an existing collapsed library menu without changing its entries. */
+;(() => {
+  let last;
+  const refresh = () => {
+    const toggle = document.querySelector('.top-nav .nav-menu-toggle');
+    last = toggle;
+    document.documentElement.classList.toggle('ember-library-menu',
+      !!toggle && innerWidth >= 1200 && getComputedStyle(toggle).display !== 'none');
+  };
+  new MutationObserver(() => {
+    if (!last?.isConnected) refresh();
+  }).observe(document.documentElement, {subtree:true, childList:true});
+  window.addEventListener('resize', refresh, {passive:true});
+  window.addEventListener('load', refresh, {once:true});
+  refresh();
+})();
+
+/* Display preferences only. Reuse the configuration already cached by Stash. */
+;(() => {
+  const api = window.PluginApi;
+  if (!api?.GQL?.useConfigurationQuery || !api.patch?.before) return;
+  const { React } = api;
+  function Appearance() {
+    const { data } = api.GQL.useConfigurationQuery({fetchPolicy:'cache-only'});
+    const opts = data?.configuration?.plugins?.['stash-ember'];
+    const locale = data?.configuration?.interface?.language;
+    React.useEffect(() => {
+      const root = document.documentElement;
+      for (const [option, cls] of [
+        ['compactGrid','ember-dense'],
+        ['plainHeaders','ember-plain'],
+        ['hideSearch','ember-no-search'],
+        ['reduceMotion','ember-still']
+      ]) root.classList.toggle(cls, opts?.[option] === true);
+      if (locale) root.dataset.emberLocale = locale;
+    }, [opts,locale]);
+    return null;
+  }
+  api.patch.before('MainNavBar.MenuItems', props => [{
+    ...props, children:React.createElement(React.Fragment,null,props.children,React.createElement(Appearance))
+  }]);
+})();
+

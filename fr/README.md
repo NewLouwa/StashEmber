@@ -1,23 +1,48 @@
-# Stash Ember 0.1.2
+# Stash Ember 0.4.0
 
 [English](../README.md)
 
-Thème noir et orange pour Stash 0.32.1. La note en pourcentage correspond à la note personnelle de la scène dans Stash. Aucun plugin, accès API ou fichier distant nécessaire.
+Thème noir et orange avec recherche de scènes, catégories au format large, détails à droite du lecteur et barre d’actions défilable. Aucune clé API ni dépendance externe. La recherche ouvre /scenes et suppose que Stash est à la racine du site.
 
-## Installation
+## Apparence
 
-1. Sauvegarder le contenu des champs CSS et JavaScript personnalisés ainsi que l’état des deux interrupteurs.
-2. Dans Paramètres → Interface, ajouter le contenu de [Ember.css](../Ember.css) à la fin du CSS personnalisé. Enregistrer et activer le CSS.
-3. Pour ajouter la recherche de scènes et afficher les noms des studios sur les vignettes, ajouter [Ember.js](../Ember.js) sur une nouvelle ligne à la fin du JavaScript personnalisé. Enregistrer, activer et recharger la page. La recherche ouvre /scenes avec le paramètre q. Elle suppose une installation à la racine du site et quitte la page en cours.
-4. Pour désinstaller, restaurer le contenu et l’état initial des deux champs puis recharger.
+Ember fonctionne seul. Il réutilise les images, les filtres et les rangées d’accueil fournis par Stash. Il ne lance aucune analyse, ne modifie aucune fiche et ne calcule aucun classement.
 
-## Périmètre
+Dans Paramètres → Plugins → Stash Ember, choisir les options souhaitées puis actualiser la page.
 
-[Captures](../captures) réalisées sous Edge avec Stash 0.32.1 en français, sur une instance Windows isolée sans plugin tiers. Le zoom par défaut affiche quatre colonnes de scènes sur grand écran. Sur téléphone, le menu natif est conservé et les scènes passent sur deux colonnes. Les sections d’accueil, les filtres et la lecture restent ceux de Stash. Le thème ne crée aucune recommandation ni métadonnée. La barre compacte défile horizontalement si les boutons sont nombreux. Seule la navigation a été vérifiée avec des extensions tierces. Les anciennes versions et les téléphones physiques restent à tester.
+- **Grille compacte** affiche cinq scènes par ligne dès 1 350 px au zoom par défaut.
+- **En-têtes sobres** masque les bannières. Pour les voir, autoriser les arrière-plans des performeurs et des studios dans les réglages natifs de Stash et utiliser des fiches illustrées.
+- **Masquer la recherche supplémentaire** conserve la recherche native.
+- **Réduire les animations** désactive les transitions de survol ajoutées par Ember.
+
+## Extensions recommandées, toutes facultatives
+
+| Besoin | Extension à choisir |
+|---|---|
+| Suggestions à l’accueil et scènes similaires | Stash Discovery |
+| Catégories du menu et raccourcis épinglés | Stash Custom Links |
+| Filtres avancés et gestion des tags | Better Tag |
+| Pistes audio et sous-titres du lecteur | BetterPlayer |
+| Catalogue audio ou GIFs | Stash Audio ou Giffy |
+| Gestion de films ou indicateurs de stockage | Movies Toolkit ou Storage Bar |
+
+Pour un accueil personnalisé et une barre épurée, commencer par Discovery et Custom Links. Ajouter les autres selon les besoins. Chaque extension s’installe séparément et conserve ses réglages et ses propres dépendances. Les catégories et les épingles sont enregistrées par Custom Links dans le navigateur. Les captures de Discovery utilisent la version locale 0.8.0. Les fonctions disponibles dans le catalogue peuvent différer.
 
 
-## Compatibilité du menu
 
-Ajouter [Ember-menu.css](../Ember-menu.css) uniquement si votre menu personnalisé se replie déjà sous 1 800 px. Ignorer ce fichier sur Stash standard. Les captures montrent la disposition initiale 0.1.0 sur des paysages fictifs. La version 0.1.2 garde le bouton du menu visible pendant le défilement des actions sur petit écran.
+## Installer
 
-![Catalogue](../captures/videos.png)
+- **Stash-Plugins.** Ajouter une seule fois [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) dans Paramètres → Plugins si la source manque. Installer Stash Ember depuis les plugins disponibles, puis utiliser cette même source pour les mises à jour. Retirer toute copie manuelle avant de passer au catalogue.
+- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.4.0.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
+
+## Migrer depuis le thème personnalisé
+
+Sauvegarder les champs CSS et JavaScript personnalisés et noter leurs états. Enlever uniquement les blocs Ember, y compris le correctif de menu éventuel. Si les repères sont présents, retirer chaque bloc de BEGIN Stash Ember à END Stash Ember inclus. Conserver les autres personnalisations. Activer le plugin puis actualiser la page. Ember détecte le menu repliable existant sur ordinateur. Le classement des extensions reste inchangé.
+
+Pour revenir en arrière, désinstaller le plugin depuis sa source ou retirer uniquement le dossier dédié en cas d’installation manuelle. Recharger les plugins et actualiser la page. Restaurer les champs sauvegardés pour retrouver l’ancien thème.
+
+[Tests locaux](../TESTS.md)
+
+![Stash Ember 0.1.0](../captures/videos.png)
+
+Aperçu historique de la version 0.1.0 avec des paysages fictifs.

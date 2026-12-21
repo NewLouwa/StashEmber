@@ -1,0 +1,30 @@
+name: Stash Ember
+description: "Black and orange theme with responsive navigation, widescreen tag covers and scene search. Thème noir et orange avec navigation adaptative et recherche de scènes."
+version: 0.4.0
+url: https://github.com/NewLouwa/StashEmber
+ui:
+  css:
+    - Ember.css
+  javascript:
+    - Ember.js
+
+
+
+settings:
+  compactGrid:
+    displayName: "Compact grid / Grille compacte"
+    description: "Five scenes per row at default zoom on wide screens. / Cinq scènes par ligne au zoom par défaut sur grand écran."
+    type: BOOLEAN
+  plainHeaders:
+    displayName: "Plain headers / En-têtes sobres"
+    description: "Hide decorative profile backdrops. / Masquer les fonds décoratifs des profils."
+    type: BOOLEAN
+  hideSearch:
+    displayName: "Hide extra search / Masquer la recherche supplémentaire"
+    description: "Keep Stash's native filters. / Conserver les filtres natifs de Stash."
+    type: BOOLEAN
+  reduceMotion:
+    displayName: "Reduce motion / Réduire les animations"
+    description: "Disable Ember hover transitions. / Désactiver les transitions de survol du thème."
+    type: BOOLEAN
+

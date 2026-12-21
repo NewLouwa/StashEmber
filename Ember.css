@@ -1,4 +1,4 @@
-/* Stash Ember | 0.1.2 | Stash 0.32 */
+/* Stash Ember | 0.4.0 | Stash 0.32 */
 :root { --ember:#ff9900; --surface:#181818; --muted:#aaa; --primary:var(--ember); }
 body, #root, #root .main { background:#080808; color:#eee; font-family:Arial,Helvetica,sans-serif; }
 body a, .btn-link, .page-link, .nav-tabs .nav-link { color:var(--ember); }
@@ -124,4 +124,154 @@ body .image-card .preview-button button.btn:is(:hover,:focus-visible) {backgroun
 }
 body .top-nav .navbar-collapse .nav-link :is(a,button).active {background:#29231a!important;color:var(--ember)!important}
 body .top-nav .navbar-collapse .nav-link :is(a,button):focus-visible {outline:2px solid var(--ember);outline-offset:-3px}
+
+
+/* Ember 0.4.0 • Companion for Stash's existing 1800px library menu */
+@media (min-width:1200px) and (max-width:1799.98px) {
+  html.ember-library-menu body {padding-top:68px!important}
+  html.ember-library-menu body .top-nav.navbar-expand-xl {height:68px;align-items:center;align-content:center;padding:0 2%}
+  html.ember-library-menu body .top-nav.navbar-expand-xl .navbar-collapse {
+    position:absolute;top:100%;left:0;right:0;max-height:calc(100dvh - 68px);
+    overflow:auto;box-shadow:0 12px 25px #000a;border-bottom:1px solid #444
+  }
+  html.ember-library-menu body .top-nav .navbar-collapse .nav-link .btn {
+    height:auto;text-transform:none;white-space:normal
+  }
+  html.ember-library-menu body .top-nav .navbar-collapse .nav-link .nav-menu-icon {display:block!important}
+  html.ember-library-menu body .sticky-top, html.ember-library-menu body .sticky.detail-header, html.ember-library-menu body .item-list-container .sidebar,
+  html.ember-library-menu body .item-list-container .filtered-list-toolbar.has-selection {top:68px!important}
+  html.ember-library-menu body .sidebar-toggle-button-container .sidebar-toggle-button {top:76px}
+  html.ember-library-menu body .detail-html.ember-library-menu body .sidebar-pane,html.ember-library-menu body .detail-html.ember-library-menu body .sidebar,html.ember-library-menu body .detail-html.ember-library-menu body .filtered-list-toolbar.has-selection {top:118px!important}
+  html.ember-library-menu body .scene-tabs.order-xl-first {max-height:calc(100vh - 78px)}
+}
+@media(min-width:1800px){
+  html.ember-library-menu body .top-nav .navbar-collapse > .navbar-nav:first-child {justify-content:flex-start;min-width:max-content}
+  html.ember-library-menu body .top-nav .navbar-collapse > .navbar-nav:first-child > .nav-link {flex:1 0 auto}
+  html.ember-library-menu body .top-nav .navbar-collapse > .navbar-nav:first-child .nav-link .nav-menu-icon {display:inline-block!important}
+  html.ember-library-menu body .top-nav .navbar-collapse > .navbar-nav:first-child .nav-link :is(.btn,a) {font-size:13px;text-transform:none}
+}
+html.ember-library-menu body .top-nav .navbar-collapse .nav-link :is(a,button):hover {color:var(--ember)!important}
+@media(max-width:1199.98px){html.ember-library-menu body .top-nav .navbar-collapse .nav-link .btn {height:auto}}
+@media(max-width:1000px){html.ember-library-menu body .ember-search {display:none}}
+
+/* Ember 0.3 • Keep plugin behavior and status colors intact. */
+body .top-nav.scl-nav:has(.ember-search) {padding-block:0;align-items:center}
+body .top-nav.scl-nav .scl-panel {padding:8px 14px 18px}
+body .top-nav.scl-nav .scl-heading {border-color:#333;padding-block:12px 8px}
+body .top-nav.scl-nav .scl-grid .scl-item {color:#eee;background:#191919;min-height:72px}
+body .top-nav.scl-nav .scl-grid .scl-item:is(:hover,:focus-visible),
+body .top-nav.scl-nav .scl-pins .scl-item:is(:hover,:focus-visible) {color:var(--ember);background:#302418}
+body .scl-dialog {background:#151515;border-color:#393939}
+body .scl-dialog .scl-row:has(input:checked) {background:#ff99000c}
+body .scl-dialog input {accent-color:var(--ember)}
+@media(min-width:1200px){
+ body:has(.top-nav.scl-nav) :is(.sticky.detail-header,.item-list-container .sidebar,.filtered-list-toolbar.has-selection) {top:68px!important}
+ body .top-nav.scl-nav .navbar-buttons {max-width:65%;margin-left:0!important}
+ body .top-nav.scl-nav .ember-search {padding-inline:2%}
+}
+body :is(.bt-size,.btm-box,.btm-metric,.bt-metric,.bt-grid article,.pdc-card-head,.giffy-folder) {background:#171717;border-color:#353535}
+body .bt-size {padding:.65rem .8rem;gap:.55rem}
+body :is(.bt-tabs,.bt-size,.btm,.pdc-page,.giffy) :is(input,progress) {accent-color:var(--ember)}
+body .bt-results {background:#202020}
+body .bt-results button:is(:hover,[aria-selected=true]), body .bt-video-tags :is(a,button):hover {background:#392b18;color:#ffbb54}
+body .bt-video-tags :is(a,button) {color:#ddd;background:#212121;border-color:#373737}
+body .btm-metric strong, body .bt-size .bt-toggle, body .bt-grid article a {color:var(--ember)}
+body .bt-score {background:#17120cec;color:#ffbb54}
+body .scene-card:has(.bt-added) .rating-banner {top:2.25rem}
+body .scene-card:has(.bt-added) .bt-score {top:4rem}
+body .pdc-page, body #photo-review, body #stash-audio, body .giffy {margin:1.5rem auto;padding:0 2.5% 4rem;color:#eee}
+body :is(.pdc-header h3,#photo-review header h1,#photo-review header h2,#stash-audio h2,.giffy h2) {border-left:4px solid var(--ember);padding-left:12px}
+body #photo-review section,body #stash-audio article,body .giffy .tiles a {background:#171717;border:1px solid #303030;border-radius:6px;overflow-wrap:anywhere}
+body #photo-review :is(small,a),body .giffy-folder summary,body #stash-audio summary {color:#ffb443}
+body #photo-review article p {color:#ccc}
+body #photo-review :is(input,button:not(.tr-danger)) {background:#272727;border-color:#424242;color:#eee}
+body #photo-review button.tr-main {background:var(--ember);color:#111;border-color:var(--ember)}
+body #photo-review button.tr-on:not(.tr-main) {color:var(--ember);border-color:var(--ember)}
+body #photo-review button:not(.tr-danger):hover {border-color:var(--ember)}
+body #photo-review aside:not([role=alert]) {background:#222}
+body #stash-audio audio {color-scheme:dark;accent-color:var(--ember)}
+body .giffy-folder {padding:12px 16px;border-radius:5px}
+body .giffy .tiles a:hover {border-color:var(--ember)}
+body .giffy-show[open] {background:#080808}
+@media(max-width:575px){
+ body :is(.bt-size,.btm,.giffy .controls,#photo-review,.pdc-page,#stash-audio) :is(input,select,button) {max-width:100%;min-width:0}
+ body .giffy .tiles {grid-template-columns:repeat(2,minmax(0,1fr))}
+ body .bt-size {padding:.5rem;gap:.35rem}
+ body .scl-nav .scl-grid .scl-item {font-size:12px}
+}
+
+
+/* Native Home rows stay in Stash's order and keep the original carousel controls. */
+body .recommendations-container:not(.recommendations-container-edit) .recommendation-row {
+  border-top:1px solid #252525;padding:4px 0 10px
+}
+body .recommendations-container .recommendation-row-head {padding:16px 5px 12px;gap:12px}
+body .recommendation-row-head h2,body .sd-home .sd-line h3 {
+  font:700 clamp(18px,1.55vw,25px)/1.2 Arial;letter-spacing:-.03em;text-transform:none;
+  padding-left:12px;border-left:4px solid var(--ember);margin-bottom:0
+}
+body .recommendation-row-head a {font-size:14px;font-weight:600;flex:none}
+body .recommendations-container .slick-dots li button:before {content:"";height:4px;width:16px;left:2px;top:8px;background:#888;border-radius:4px}
+body .recommendations-container .slick-dots li.slick-active button:before {background:var(--ember);opacity:1}
+body .recommendations-container .scene-card .card-section {padding-block:3px}
+body .recommendations-container .scene-card .card-popovers {margin-bottom:0}
+body .recommendations-container .scene-card .card-section-title {margin-bottom:3px}
+body .recommendations-container .slick-arrow {color:var(--ember)}
+body .recommendations-container .tag-card .thumbnail-section {border-radius:6px}
+body .recommendations-container .tag-card .card-section {padding-top:5px}
+@media(min-width:1350px){
+ html.ember-dense body .row.justify-content-center > .scene-card.zoom-1 {width:calc(20% - 12px)!important;margin:6px}
+ html.ember-dense body .scene-card .card-section-title {font-size:14px}
+}
+html.ember-no-search .ember-search {display:none!important}
+html.ember-no-search .top-nav .navbar-buttons {margin-left:auto!important}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html:not(.ember-still) .grid-card .thumbnail-section {transition:box-shadow .16s ease}
+ html:not(.ember-still) .grid-card:focus-within .thumbnail-section,
+ html:not(.ember-still) .grid-card:hover .thumbnail-section {box-shadow:0 0 0 2px var(--ember)}
+}
+/* Honor native background-image switches. Never fetch extra images. */
+body :is(#performer-page,#studio-page,#tag-page) .detail-header:not(.edit,.collapsed) {
+ background:linear-gradient(112deg,#111 35%,#241908 100%);border-bottom:1px solid #393127
+}
+body :is(#performer-page,#studio-page,#tag-page) .detail-header:not(.edit,.collapsed) .background-image-container {
+ opacity:1;pointer-events:none;mask-image:linear-gradient(90deg,transparent 16%,#0001 36%,#000b 82%,#0008)
+}
+body :is(#performer-page,#studio-page,#tag-page) .detail-header .background-image {
+ filter:saturate(.88);object-position:50% 34%
+}
+body :is(#performer-page,#studio-page,#tag-page) .detail-header:not(.edit,.collapsed) h2 {
+ font-size:clamp(24px,2.4vw,40px);font-weight:800;text-shadow:0 2px 6px #000a
+}
+body .detail-header .detail-header-image img {border-radius:6px}
+html.ember-plain body :is(#performer-page,#studio-page,#tag-page) .detail-header {background:#151515}
+html.ember-plain body .detail-header .background-image-container {display:none}
+body .scene-tabs .scene-header {font-size:23px;letter-spacing:-.025em;line-height:1.2}
+body .scene-tabs .badge-secondary {background:#262626;color:#eee;border:1px solid #393939;border-radius:20px;padding:5px 10px}
+body .scene-tabs .badge-secondary:hover {border-color:var(--ember);color:var(--ember)}
+body .scene-player-container .video-js .vjs-control-bar {background:linear-gradient(transparent,#000e)}
+body .scene-player-container .video-js .vjs-play-progress,
+body .scene-player-container .video-js .vjs-volume-level {background:var(--ember)}
+/* Optional plugins own their content, ranking, tasks and navigation. */
+body .sd-discovery {--sd-border:#353535;--sd-surface:#181818}
+body .sd-page .sd-tabs button:is(:hover,[aria-pressed=true]) {border-bottom-color:var(--ember);color:#ffb443}
+body .sd-page .sd-metrics>div {background:linear-gradient(125deg,#2c2114,#171717);border:1px solid #43321c}
+body .sd-page .sd-metrics b,body .sd-page .sd-result summary {color:#ffb443}
+body .sd-page .sd-tops progress {accent-color:var(--ember)}
+body .sd-home .sd-chips button {border-radius:22px;padding:6px 15px}
+body .sd-home .sd-chips button:is(.active,[aria-pressed=true]) {background:var(--ember);color:#111}
+body .ssb-panel {background:#151515;border-radius:7px;border:1px solid #363636}
+body .ssb-panel .ssb-summary strong {color:#ffb443}
+body .ssb-panel .ssb-unseen > * {background:var(--ember)}
+body .mv {--bg:#141414;--bg2:#1d1d1d;--ui:#242424;--ui2:#333;--ui3:#444;--hi:#fff;--bl:#ffad32}
+body .mv .mv-tab.on {border-bottom-color:var(--ember)}
+body .frp-fab {background:#151515ed;color:#eee;border-color:#494949}
+body .frp-fab:hover {border-color:var(--ember);color:var(--ember)}
+@media(max-width:767px){
+ body .recommendation-row-head h2 {font-size:17px}
+ body .recommendation-row-head a {font-size:12px}
+ body .detail-header .background-image-container {max-height:180px}
+ body :is(#performer-page,#studio-page,#tag-page) .detail-header .background-image-container {opacity:.45!important}
+ body .sd-home .sd-line,body .sd-home .sd-chips {margin-inline:.65rem}
+}
 
