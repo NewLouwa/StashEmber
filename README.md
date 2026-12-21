@@ -1,8 +1,8 @@
-# Stash Ember 0.5.0
+# Stash Ember 0.5.1
 
 [Français](fr/README.md)
 
-A black and orange Stash theme with scene search, wide tag covers, a player with optional recommendations and a scrollable toolbar. No external service, API key or runtime dependency. The search opens /scenes and assumes Stash is served at the site root.
+A black and orange Stash theme with scene search, wide tag covers, a player with optional recommendations and a scrollable toolbar. Shared covers require python3 with SQLite on the Stash server. The search opens /scenes and assumes Stash is served at the site root.
 
 ## Appearance
 
@@ -37,7 +37,7 @@ Start with Discovery and Custom Links for personalized Home rows and a short too
 
 Open **Banner** on a studio or performer page. Choose a JPEG, PNG, GIF or WebP file up to 8 MB or preview a direct HTTPS image URL. If TPDB or StashDB is configured in Stash, click a source to request matching artwork. A studio may provide just a logo. Choose **Save**, or **Scene mosaic** to return to up to twelve associated thumbnails. These may contain explicit images. Turn on plain headers to hide the backdrop.
 
-Stash tags keep their original metadata. Open a category and select **Choose cover** to replace its default graphic. This covers category tiles and headers only. Scenes on the page remain visible. Choices stay in IndexedDB for this browser and origin. Clearing site data removes them. Remote images remain links and contact the image host when loaded. Use a local file to avoid external requests. Ember needs no API key.
+Stash tags keep their original metadata. Open a category and select **Choose cover** to replace its default graphic. This covers category tiles and headers only. Scenes on the page remain visible. All users of this instance share the artwork. Back up stash-ember-art.sqlite in the writable parent directory of the plugin. The browser uploads image bytes from links. Use a file if the host blocks copying. To import a 0.5.0 image, open the editor in the original browser, choose “Preview old browser image” and save. This option appears when the server has no cover. Reset applies to all devices.
 
 ## Discovery and playback
 
@@ -46,7 +46,7 @@ Stash tags keep their original metadata. Open a category and select **Choose cov
 ## Install
 
 - **Stash-Plugins.** Add [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) once in Settings → Plugins if missing. Install Stash Ember from Available Plugins and use that same source for updates. Remove a manual copy before switching to the catalog.
-- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.5.0.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
+- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.5.1.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
 
 ## Moving from the custom theme
 

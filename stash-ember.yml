@@ -1,7 +1,11 @@
 name: Stash Ember
 description: "Black and orange theme with responsive navigation, widescreen tag covers and scene search. Thème noir et orange avec navigation adaptative et recherche de scènes."
-version: 0.5.0
+version: 0.5.1
 url: https://github.com/NewLouwa/StashEmber
+exec:
+  - python3
+  - "{pluginDir}/artwork.py"
+interface: raw
 ui:
   css:
     - Ember.css

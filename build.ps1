@@ -10,7 +10,7 @@ $stream = [IO.File]::Open($zip, 'Create')
 try {
   $archive = [IO.Compression.ZipArchive]::new($stream, 'Create')
   try {
-    foreach ($name in 'stash-ember.yml','Ember.css','Ember.js') {
+    foreach ($name in 'stash-ember.yml','Ember.css','Ember.js','artwork.py') {
       $entry = $archive.CreateEntry($name)
       $entry.LastWriteTime = [DateTimeOffset]::Parse('2026-01-01T00:00:00Z')
       $out = $entry.Open()

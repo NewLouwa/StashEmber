@@ -1,0 +1,64 @@
+"""Shared Ember artwork. Only accept raster bytes, never fetch user URLs."""
+import base64
+import json
+import re
+import sqlite3
+import sys
+from pathlib import Path
+
+DB = Path(__file__).resolve().parents[1] / "stash-ember-art.sqlite"
+LIMIT = 8 * 1024 * 1024
+
+
+def check(key):
+    if not isinstance(key, str) or not re.fullmatch(r"(tags|studios|performers)/[1-9][0-9]{0,18}", key):
+        raise ValueError()
+
+
+def operation(args):
+    with sqlite3.connect(DB, timeout=8) as db:
+        db.execute("CREATE TABLE IF NOT EXISTS art (id TEXT PRIMARY KEY, mime TEXT, data BLOB)")
+        if args["action"] == "read":
+            keys = args["keys"]
+            if not isinstance(keys, list) or not 1 <= len(keys) <= 100:
+                raise ValueError()
+            results = {}
+            size = 0
+            for key in dict.fromkeys(keys):
+                check(key)
+                row = db.execute("SELECT mime,data FROM art WHERE id=?", (key,)).fetchone()
+                if row and size and size + len(row[1]) > LIMIT:
+                    break
+                results[key] = None
+                if row:
+                    size += len(row[1])
+                    results[key] = "data:image/" + row[0] + ";base64," + base64.b64encode(row[1]).decode("ascii")
+            return results
+        key = args["key"]
+        check(key)
+        if args["action"] == "reset":
+            db.execute("DELETE FROM art WHERE id=?", (key,))
+        elif args["action"] in ("save", "import"):
+            value = args["value"]
+            if len(value) > LIMIT * 4 // 3 + 64:
+                raise ValueError()
+            header, encoded = value.split(",", 1)
+            raw = base64.b64decode(encoded, validate=True)
+            signatures = {"jpeg": b"\xff\xd8\xff", "png": b"\x89PNG\r\n\x1a\n", "gif": (b"GIF87a", b"GIF89a"), "webp": b"RIFF"}
+            mime = next(m for m, sig in signatures.items() if raw.startswith(sig))
+            if len(raw) > LIMIT or header != "data:image/" + mime + ";base64" or (mime == "webp" and raw[8:12] != b"WEBP"):
+                raise ValueError()
+            sql = "INSERT OR IGNORE" if args["action"] == "import" else "INSERT OR REPLACE"
+            if not db.execute(sql + " INTO art VALUES (?,?,?)", (key, mime, raw)).rowcount:
+                return False
+        else:
+            raise ValueError()
+        return True
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps({"output": json.dumps(operation(json.load(sys.stdin)["args"]))}))
+    except Exception:
+        print(json.dumps({"error": "Ember artwork request failed"}))
+

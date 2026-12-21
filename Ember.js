@@ -430,7 +430,7 @@ function discoverySelection(scene) {
   }).observe(document.documentElement,{subtree:true,childList:true,attributeFilter:['data-ember-locale']});
   queue();
 })();
-/* Per-browser artwork, kept separate from library metadata. */
+/* Shared server artwork, kept separate from library metadata. */
 ;(() => {
   const node=(tag,cls,text)=>{
     const n=document.createElement(tag);
@@ -445,23 +445,74 @@ function discoverySelection(scene) {
     if(!res.ok||result.errors)throw Error('Stash');
     return result.data;
   }
-  let db;
-  async function art(key,value){
-    if(!db)db=new Promise((resolve,reject)=>{
-      const r=indexedDB.open('stash-ember-art-v1',1);
-      r.onupgradeneeded=()=>r.result.createObjectStore('covers');
-      r.onsuccess=()=>resolve(r.result);
-      r.onerror=()=>reject(r.error);
-    });
-    const instance=await db;
+  async function server(args){
+    const data=await query('mutation EmberArtwork($args:Map!){runPluginOperation(plugin_id:"stash-ember",args:$args)}',{args});
+    const result=data.runPluginOperation;
+    return typeof result==='string'?JSON.parse(result):result;
+  }
+  const queue=new Map();
+  let reading=false;
+  async function flush(){
+    if(reading)return;
+    reading=true;
+    while(queue.size){
+      const keys=Array.from(queue.keys()).slice(0,100);
+      try{
+        const data=await server({action:'read',keys});
+        if(!Object.hasOwn(data,keys[0]))throw Error();
+        for(const key of keys){
+          if(!Object.hasOwn(data,key))break;
+          const value=data[key];
+          queue.get(key).resolve(/^data:image\/(jpeg|png|gif|webp);base64,/.test(value)?value:null);
+          queue.delete(key);
+        }
+      }catch(e){
+        for(const key of keys){queue.get(key).reject(e);queue.delete(key)}
+      }
+    }
+    reading=false;
+  }
+  function art(key){
+    if(!queue.has(key)){
+      const item={};
+      item.promise=new Promise((resolve,reject)=>Object.assign(item,{resolve,reject}));
+      queue.set(key,item);
+      if(queue.size===1)setTimeout(flush,30);
+    }
+    return queue.get(key).promise;
+  }
+  async function bytes(src){
+    if(src.startsWith('data:'))return src;
+    const r=await fetch(src,{credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!r.ok||Number(r.headers.get('Content-Length'))>8388608)throw Error();
+    const blob=await r.blob();
+    if(blob.size>8388608||!/^image\/(png|jpeg|webp|gif)$/.test(blob.type))throw Error();
     return new Promise((resolve,reject)=>{
-      const tx=instance.transaction('covers',value===undefined?'readonly':'readwrite');
-      const s=tx.objectStore('covers');
-      const req=value===undefined?s.get(key):value===null?s.delete(key):s.put(value,key);
-      tx.oncomplete=()=>resolve(req.result);
-      tx.onabort=()=>reject(tx.error);
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);
+      reader.onerror=reject;
+      reader.readAsDataURL(blob);
     });
   }
+  async function legacy(key,remove=false){
+    if(!window.indexedDB)return;
+    return new Promise((resolve,reject)=>{
+      const r=indexedDB.open('stash-ember-art-v1');
+      r.onupgradeneeded=()=>r.transaction.abort();
+      r.onerror=()=>reject(r.error);
+      r.onsuccess=()=>{
+        const db=r.result;
+        if(!db.objectStoreNames.contains('covers')){db.close();resolve();return}
+        const tx=db.transaction('covers',remove?'readwrite':'readonly');
+        const store=tx.objectStore('covers');
+        const op=remove?store.delete(key):store.get(key);
+        tx.oncomplete=()=>resolve(op.result);
+        tx.onabort=()=>reject(tx.error);
+        db.close();
+      };
+    });
+  }
+
   const image=src=>{
     const i=node('img');i.alt='';i.referrerPolicy='no-referrer';i.src=src;return i;
   };
@@ -492,7 +543,7 @@ function discoverySelection(scene) {
     const key=kind+'/'+id,tag=kind==='tags';
     const d=node('dialog','ember-art-editor');
     const line=node('div','ember-art-row'),options=node('div','ember-art-row'),choices=node('div','ember-choices');
-    const preview=node('div','ember-art-preview'),info=node('p','',t('Saved only in this browser.','Enregistré uniquement dans ce navigateur.'));
+    const preview=node('div','ember-art-preview'),info=node('p','',t('Shared on this Stash server.','Partagée sur tous les appareils de ce serveur Stash.'));
     const file=node('input');file.type='file';file.accept='image/jpeg,image/png,image/webp,image/gif';
     const url=node('input');url.type='url';url.placeholder=t('Direct HTTPS image URL','Lien HTTPS direct vers l’image');
     const action=(parent,text,fn)=>{
@@ -502,16 +553,17 @@ function discoverySelection(scene) {
     const heading=node('h3','',tag?t('Category cover','Couverture de catégorie'):t('Banner','Bannière'));
     d.append(heading,info,preview,file,line,options,choices,footer);
     document.body.append(d);
-    let pending,attempt=0;
+    let pending,attempt=0,importing=false,busy=false;
     function fail(){info.textContent=t('Image unavailable. Try a local file.','Image indisponible. Essaie un fichier local.')}
-    async function select(src){
+    async function select(src,old=false){
+      importing=old;
       const n=++attempt;save.disabled=true;
       try{
         const safe=valid(src),img=image(safe);
         await img.decode();
         if(n!==attempt)return;
         preview.replaceChildren(img);pending=safe;save.disabled=false;
-        info.textContent=t('Saved only in this browser.','Enregistré uniquement dans ce navigateur.');
+        info.textContent=t('Shared on this Stash server.','Partagée sur tous les appareils de ce serveur Stash.');
       }catch{if(n===attempt)fail()}
     }
     file.onchange=()=>{
@@ -537,17 +589,27 @@ function discoverySelection(scene) {
     }).catch(()=>{});
     async function commit(value){
       try{
-        await art(key,value);
+        if(busy)return;
+        busy=true;
+        const result=await server(value===null?{action:'reset',key}:{action:importing?'import':'save',key,value:await bytes(value)});
+        if(result!==true){info.textContent=t('Already saved on server. Reload.','Déjà enregistrée sur le serveur. Actualise la page.');return}
+        await legacy(key,true).catch(()=>{});
+        await art(key).catch(()=>{});
         for(const n of document.querySelectorAll('[data-ember-art="'+key+'"]')){n.removeAttribute('data-ember-art');n.querySelector(':scope > .ember-artwork')?.remove()}
         d.close();schedule();
-      }catch{info.textContent=t('Browser storage unavailable','Stockage du navigateur indisponible')}
+      }catch{info.textContent=t('Server save failed. For blocked links, try a local file (8 MB max).','Échec de l’enregistrement serveur. Si le lien est bloqué, essaie un fichier local (8 Mo max).')}finally{busy=false}
     }
     action(footer,t('Cancel','Annuler'),()=>d.close());
     action(footer,tag?t('Graphic cover','Couverture graphique'):t('Scene mosaic','Mosaïque de scènes'),()=>commit(null));
     const save=action(footer,t('Save','Enregistrer'),()=>commit(pending));
     save.className='btn btn-primary';save.disabled=true;
     d.onclose=()=>d.remove();d.showModal();
-    art(key).then(src=>{if(src&&!attempt)select(src)}).catch(()=>{});
+    art(key).then(async src=>{
+      if(src&&!attempt)return select(src);
+      if(src)return;
+      const old=await legacy(key).catch(()=>null);
+      if(old&&!attempt)action(options,t('Preview old browser image','Aperçu de l’ancienne image locale'),()=>select(old,true));
+    }).catch(()=>{info.textContent=t('Server unavailable','Serveur indisponible')});
   }
   async function paint(host,kind,id){
     const key=kind+'/'+id;

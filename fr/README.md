@@ -1,8 +1,8 @@
-# Stash Ember 0.5.0
+# Stash Ember 0.5.1
 
 [English](../README.md)
 
-Thème noir et orange avec recherche de scènes, catégories au format large, suggestions à côté du lecteur et barre d’actions défilable. Aucune clé API ni dépendance externe. La recherche ouvre /scenes et suppose que Stash est à la racine du site.
+Thème noir et orange avec recherche de scènes, catégories au format large, suggestions à côté du lecteur et barre d’actions défilable. Les couvertures partagées nécessitent python3 avec SQLite sur le serveur Stash. La recherche ouvre /scenes et suppose que Stash est à la racine du site.
 
 ## Apparence
 
@@ -37,7 +37,7 @@ Pour un accueil personnalisé et une barre épurée, commencer par Discovery et 
 
 Sur une fiche studio ou artiste, ouvrir **Bannière**. Importer un JPEG, PNG, GIF ou WebP de 8 Mo maximum ou prévisualiser une URL HTTPS directe. Si Stash propose TPDB ou StashDB, cliquer sur la source pour rechercher les images disponibles. Seuls les résultats correspondants sont proposés. Un studio peut fournir uniquement son logo. Choisir **Enregistrer** ou revenir à **Mosaïque de scènes** pour afficher jusqu’à douze vignettes associées. Ce fond peut contenir des images explicites. Activer les en-têtes sobres pour le masquer.
 
-Les tags restent des tags dans Stash. Dans **Catégories**, ouvrir une fiche puis **Choisir la couverture** pour personnaliser son illustration graphique. La protection concerne les cartes et bannières de catégories, pas les scènes de la page. Les choix sont conservés dans IndexedDB sur ce navigateur et ce site. Effacer les données du site supprime les choix. Une URL distante reste un lien et le navigateur contacte son hébergeur à chaque chargement. Utiliser un fichier local pour éviter ce contact. Aucune clé à saisir dans Ember.
+Les tags restent des tags dans Stash. Dans **Catégories**, ouvrir une fiche puis **Choisir la couverture** pour personnaliser son illustration graphique. La protection concerne les cartes et bannières de catégories, pas les scènes de la page. Les images sont partagées entre tous les utilisateurs de cette instance. Sauvegarder stash-ember-art.sqlite dans le dossier parent du plugin, accessible en écriture. Le navigateur importe les octets du lien sur le serveur. Si le site bloque la copie, utiliser un fichier local. Pour récupérer une image de la 0.5.0, ouvrir la fiche depuis le navigateur initial, choisir « Aperçu de l’ancienne image locale » puis « Enregistrer ». Cette option apparaît si la couverture serveur est vide. Une réinitialisation est partagée.
 
 ## Découverte et lecture
 
@@ -46,7 +46,7 @@ Avec Discovery, **À la une** reprend la sélection mixte de l’accueil. Le lec
 ## Installer
 
 - **Stash-Plugins.** Ajouter une seule fois [Stash-Plugins](https://newlouwa.github.io/Stash-Plugins/index.yml) dans Paramètres → Plugins si la source manque. Installer Stash Ember depuis les plugins disponibles, puis utiliser cette même source pour les mises à jour. Retirer toute copie manuelle avant de passer au catalogue.
-- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.5.0.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
+- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.5.1.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
 
 ## Migrer depuis le thème personnalisé
 
