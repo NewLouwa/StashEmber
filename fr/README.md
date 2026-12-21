@@ -1,4 +1,4 @@
-# Stash Ember 0.8.0
+# Stash Ember 0.8.1
 
 [English](../README.md)
 
@@ -52,7 +52,7 @@ Selon votre bibliothèque, ajoutez **Giffy** pour les GIF et WebM, **Stash Audio
 
 ### Installation manuelle et prérequis
 
-- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.8.0.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
+- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.8.1.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
 
 La recherche ouvre `/scenes` et suppose que Stash est servi à la racine du site. Les couvertures partagées nécessitent Python 3 avec SQLite sur le serveur Stash.
 
@@ -80,7 +80,11 @@ Ces rangées utilisent l’historique partagé de Stash. Elles sont indépendant
 
 Sous le lecteur, les logos de studio presque carrés apparaissent dans un cercle. Les autres conservent un cadre rectangulaire adapté à leurs proportions.
 
-Les actions Partager, Chronologie et Détails accompagnent le studio. Les catégories sous les actions utilisent Better Tag si disponible. Le bouton + affiche les catégories restantes.
+Ouvre **Informations de la vidéo** sous le lecteur pour retrouver les onglets de Stash. Survole une vidéo similaire ou recommandée pour lancer son aperçu muet. La miniature reste visible si l’extrait manque ou si la réduction des animations est activée.
+
+Sur mobile, Movie Splitter regroupe la reprise, le brouillon et l’export dans **Actions**. Le bouton **Retour aux films** suit la langue du lecteur.
+
+Les actions Partager et Chronologie accompagnent le studio. Les catégories sous les actions utilisent Better Tag si disponible. Le bouton + affiche les catégories restantes.
 
 Discovery 0.9.4 classe les scènes similaires et les recommandations du profil. Activer « Deux sections Discovery sous le lecteur » pour déplacer la colonne de droite. Le mode lecteur natif laisse Discovery gérer sa grille. Sans Discovery, Ember propose des scènes du même studio ou du même artiste.
 

@@ -1,4 +1,4 @@
-# Stash Ember 0.8.0
+# Stash Ember 0.8.1
 
 [Français](fr/README.md)
 
@@ -52,7 +52,7 @@ Add **Giffy** for GIFs and WebM, **Stash Audio** for music, **Storage Bar** for 
 
 ### Manual installation and requirements
 
-- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.8.0.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
+- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.8.1.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
 
 Search opens `/scenes` and expects Stash at the site root. Shared artwork requires Python 3 with SQLite on the Stash server.
 
@@ -80,7 +80,11 @@ These rows use the shared Stash history across Discovery profiles and work witho
 
 Below the player, near-square studio logos appear in a circle. Other logos use a rectangular frame that adapts to their proportions.
 
-Share, Timeline and Details sit next to the studio. Categories below the actions use Better Tag when available. Choose + to show the remaining categories.
+Open **Video information** under the player to access the original Stash tabs. Hover over a similar or recommended video for a silent preview. Ember keeps the still if the preview is missing or reduced motion is enabled.
+
+On mobile, Movie Splitter groups resume, draft and export controls under **Actions**. Its back button follows the reader language.
+
+Share and Timeline sit next to the studio. Categories below the actions use Better Tag when available. Choose + to show the remaining categories.
 
 Discovery 0.9.4 ranks similar scenes and personal recommendations. Enable Both Discovery sections below player to move the right column below the player. Native player layout restores the original controls and lets Discovery manage its own grid. Without Discovery, Ember looks for scenes from the same studio or performer.
 

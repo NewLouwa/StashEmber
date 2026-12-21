@@ -134,16 +134,65 @@ function discoverySelection(scene) {
   const api = window.PluginApi;
   if (!api?.GQL?.useFindScenesQuery || !api.patch?.after) return;
   const { React } = api, h = React.createElement;
-    function card(s) {
-      const seconds = Math.floor(s.files?.[0]?.duration || 0);
-      return h('a',{href:'/scenes/'+s.id,key:s.id,'data-ember-scene':s.id},
-        h('div',null,h('img',{src:s.paths?.screenshot,alt:'',loading:'lazy'}),
-          seconds>0 && h('time',null,Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'))),
-        h('small',null,[s.studio?.name,s.date].filter(Boolean).join(' · ')),
-        h('span',null,s.title || s.files?.[0]?.basename || '#'+s.id));
-    }
+  function PreviewCard({s}) {
+    const [active,setActive]=React.useState(false);
+    const timer=React.useRef();
+    const stop=()=>{clearTimeout(timer.current);setActive(false)};
+    React.useEffect(()=>{
+      document.addEventListener('visibilitychange',stop);
+      window.addEventListener('blur',stop);
+      return ()=>{
+        clearTimeout(timer.current);
+        document.removeEventListener('visibilitychange',stop);
+        window.removeEventListener('blur',stop);
+      };
+    },[]);
+    const enter=e=>{
+      if(e.pointerType==='touch'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      clearTimeout(timer.current);
+      timer.current=setTimeout(()=>setActive(true),250);
+    };
+    const seconds=Math.floor(s.files?.[0]?.duration||0);
+    return h('a',{href:'/scenes/'+s.id,'data-ember-scene':s.id,
+      onPointerEnter:enter,onPointerLeave:stop,onPointerCancel:stop,onClick:stop},
+      h('div',null,h('img',{src:s.paths?.screenshot,alt:'',loading:'lazy'}),
+        active&&h('video',{className:'ember-hover-preview',src:s.paths?.preview||'/scene/'+s.id+'/preview',
+          muted:true,loop:true,playsInline:true,autoPlay:true,tabIndex:-1,'aria-hidden':true,
+          onPlaying:e=>e.currentTarget.classList.add('playing'),onError:stop}),
+        seconds>0&&h('time',null,Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'))),
+      h('small',null,[s.studio?.name,s.date].filter(Boolean).join(' · ')),
+      h('span',null,s.title||s.files?.[0]?.basename||'#'+s.id));
+  }
+  function card(s){return h(PreviewCard,{key:s.id,s})}
+
+  // Keep the native tabs mounted so plugin actions and edit state survive folding.
+  function VideoInfo({fr}) {
+    const [open,setOpen]=React.useState(false);
+    const [host,setHost]=React.useState(null);
+    const anchor=React.useRef(null);
+    React.useLayoutEffect(()=>{
+      const row=anchor.current?.parentElement;
+      const tabs=row?.querySelector(':scope > .scene-tabs');
+      const header=tabs?.querySelector('.scene-header-container')?.parentElement;
+      const panel=tabs?.querySelector(':scope > .tab-content');
+      if(!header||!panel)return;
+      const old=panel.id;
+      if(!old)panel.id='ember-video-panel';
+      row.classList.add('ember-info-layout');
+      setHost({header,id:panel.id});
+      return ()=>{
+        row.classList.remove('ember-info-layout');
+        if(!old)panel.removeAttribute('id');
+      };
+    },[]);
+    return h(React.Fragment,null,h('i',{ref:anchor,hidden:true,'data-ember-info':open?'open':'closed'}),
+      host&&api.ReactDOM.createPortal(h('button',{className:'ember-info-toggle',type:'button',
+        'aria-expanded':open,'aria-controls':host.id,onClick:()=>setOpen(v=>!v)},
+        fr?'Informations de la vidéo':'Video information',
+        h('span',{'aria-hidden':true},open?'−':'+')),host.header));
+  }
+
   function WatchTools({scene,fr}){
-    const [expanded,toggle]=React.useState(false);
     const [timeline,scrub]=React.useState(false);
     const [status,message]=React.useState('');
     const [all,showAll]=React.useState(false);
@@ -157,7 +206,7 @@ function discoverySelection(scene) {
         else {await navigator.clipboard.writeText(url);message(fr?'Lien copié':'Link copied')}
       }catch(e){if(e.name!=='AbortError')window.prompt(fr?'Copier le lien':'Copy link',url)}
     };
-    return h(React.Fragment,null,h('div',{className:'ember-watch-actions','data-expanded':expanded,'data-timeline':timeline},
+    return h(React.Fragment,null,h('div',{className:'ember-watch-actions','data-timeline':timeline},
       studio&&h('a',{href:'/studios/'+studio.id},
         studio.image_path&&h('img',{
           key:studio.image_path,src:studio.image_path,alt:'',
@@ -169,8 +218,7 @@ function discoverySelection(scene) {
           onError:({currentTarget:img})=>{img.hidden=true}
         }),h('span',null,studio.name),h('b',null,fr?'Voir le studio ›':'Visit studio ›')),
       h('button',{type:'button',onClick:share},icon('M4 13v7h16v-7 M12 15V3 M6 9l6-6 6 6'),status||(fr?'Partager':'Share')),
-      h('button',{type:'button',className:'ember-scrub','aria-pressed':timeline,onClick:()=>scrub(!timeline)},icon('M3 12h18 M6 8v8 M12 4v16 M18 9v6'),fr?'Chronologie':'Timeline'),
-      h('button',{type:'button','aria-expanded':expanded,onClick:()=>toggle(!expanded)},icon(expanded?'M5 15l7-7 7 7':'M5 9l7 7 7-7'),expanded?(fr?'Réduire':'Less'):(fr?'Détails':'Details'))),
+      h('button',{type:'button',className:'ember-scrub','aria-pressed':timeline,onClick:()=>scrub(!timeline)},icon('M3 12h18 M6 8v8 M12 4v16 M18 9v6'),fr?'Chronologie':'Timeline')),
       tags.length>0&&h('div',{className:'ember-category-list'},
         (all?tags:tags.slice(0,5)).map(tag=>h('a',{href:api.utils?.NavUtils?.makeTagScenesUrl?.(tag)||'/tags/'+tag.id,key:tag.id},tag.name)),
         tags.length>5&&h('button',{type:'button','aria-expanded':all,onClick:()=>showAll(!all)},all?(fr?'Moins':'Less'):'+'+(tags.length-5))));
@@ -299,6 +347,12 @@ function discoverySelection(scene) {
   }
 
   function ConnectedShelf({scene}) {
+    const {data}=api.GQL.useConfigurationQuery({fetchPolicy:'cache-only'});
+    if(data?.configuration?.plugins?.['stash-ember']?.nativeWatch)return null;
+    const fr=data?.configuration?.interface?.language?.startsWith('fr');
+    return h(React.Fragment,null,h(VideoInfo,{fr}),h(Recommendations,{scene}));
+  }
+  function Recommendations({scene}) {
     const { data: config }=api.GQL.useConfigurationQuery({fetchPolicy:'cache-only'});
     const native=config?.configuration?.plugins?.['stash-ember']?.nativeWatch;
     const fr=config?.configuration?.interface?.language?.startsWith('fr');
@@ -1299,4 +1353,67 @@ function discoverySelection(scene) {
     });
     check(document.documentElement);install();
   }
+})();
+
+/* Compact embedded Movie Splitter toolbar */
+;(() => {
+  function prepare(frame) {
+    if (!frame.matches?.('dialog[data-movie-splitter] > iframe[data-movie-splitter]')) return;
+    const doc = frame.contentDocument;
+    const back = frame.parentElement.querySelector(':scope > button');
+    if (!doc || !back || doc.getElementById('ember-ms-actions')) return;
+    const actions = doc.querySelector('main > header > .row:has(#draft):has(#final)');
+    const label = doc.querySelector('main > header > .row:first-child');
+    if (!actions || !label || !doc.querySelector('#v')) return;
+    const toggle = doc.createElement('button');
+    toggle.type = 'button';
+    toggle.id = 'ember-ms-actions';
+    actions.id ||= 'ember-ms-tools';
+    toggle.setAttribute('aria-controls', actions.id);
+    function language() {
+      const fr = doc.documentElement.lang.startsWith('fr');
+      back.textContent = fr ? 'Retour aux films' : 'Back to movies';
+      toggle.textContent = 'Actions';
+      toggle.setAttribute('aria-label', fr ? 'Actions de la revue' : 'Review actions');
+    }
+    function expand(value) {
+      actions.classList.toggle('ember-ms-collapsed', !value);
+      toggle.setAttribute('aria-expanded', String(value));
+    }
+    toggle.onclick = () => expand(toggle.getAttribute('aria-expanded') !== 'true');
+    language();
+    new MutationObserver(language).observe(doc.documentElement, {attributes:true, attributeFilter:['lang']});
+    label.append(toggle);
+    expand(false);
+    const style = doc.createElement('style');
+    style.textContent = `
+      #ember-ms-actions {display:none}
+      @media(max-width:620px) {
+        html[data-ms-theme=ember] main {width:97%;padding-top:2px}
+        html[data-ms-theme=ember] main > header {gap:3px;padding-bottom:6px}
+        main > header > .row:first-child {width:100%;gap:5px}
+        main > header > .row:first-child > small {display:none}
+        html[data-ms-theme=ember] #ember-ms-actions {display:inline-flex;align-items:center;gap:8px;margin-left:auto;padding:5px 12px;min-height:34px;border-radius:20px;color:var(--ms-accent)}
+        #ember-ms-actions:after {content:"";border:4px solid transparent;border-top-color:currentColor;transform:translateY(2px)}
+        #ember-ms-actions[aria-expanded=true]:after {transform:rotate(180deg) translateY(2px)}
+        html[data-ms-theme=ember] .ember-ms-collapsed > :is(#draft,#load,#final) {display:none}
+        main > header > .row:last-child {width:100%;gap:4px 8px}
+        main > header :is(#viewStash,#markerState) {font-size:12px}
+        main > header #viewStash {margin-left:auto}
+        html[data-ms-theme=ember] #production {margin:7px 0;padding:7px 10px}
+        #production .spread {gap:5px}
+        #production label {font-size:12px;min-height:26px;display:inline-flex;align-items:center;gap:3px}
+        #production #clipOpen {width:100%;padding:6px}
+        #production #clipInfo:empty {display:none}
+        main > .intro {margin:7px 0;gap:4px}
+        main > .intro h1 {font-size:19px;overflow-wrap:anywhere}
+        main > .intro > div:last-child {display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center}
+        main > .intro > div:last-child > * {font-size:11px}
+        main > details.merge {margin:6px 0;padding:7px 10px}
+        main > .grid {gap:8px}
+      }`;
+    doc.head.append(style);
+  }
+  document.addEventListener('load', event => prepare(event.target), true);
+  document.querySelectorAll('iframe[data-movie-splitter]').forEach(prepare);
 })();
