@@ -25,6 +25,9 @@ Dans Paramètres → Plugins → Stash Ember, choisir les options souhaitées pu
 | Pistes audio et sous-titres du lecteur | BetterPlayer |
 | Catalogue audio ou GIFs | Stash Audio ou Giffy |
 | Gestion de films ou indicateurs de stockage | Movies Toolkit ou Storage Bar |
+| Statistiques de visionnage, calendrier et tendances | Insights (recommandé) |
+| Doublons et revue des images | Partial Duplicate Checker ou Photo Review |
+| Envoi de vidéos depuis le navigateur | Video Uploader (en développement, tests isolés uniquement) |
 
 Pour un accueil personnalisé et une barre épurée, commencer par Discovery et Custom Links. Ajouter les autres selon les besoins. Chaque extension s’installe séparément et conserve ses réglages et ses propres dépendances. Les catégories et les épingles sont enregistrées par Custom Links dans le navigateur. Les captures de Discovery utilisent la version locale 0.8.0. Les fonctions disponibles dans le catalogue peuvent différer.
 

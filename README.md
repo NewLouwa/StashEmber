@@ -25,6 +25,9 @@ Open Settings → Plugins → Stash Ember, choose your preferences and refresh t
 | Audio tracks and subtitles | BetterPlayer |
 | Music or animated media library | Stash Audio or Giffy |
 | Movie tools or storage indicators | Movies Toolkit or Storage Bar |
+| Viewing statistics, activity calendar and trends | Insights (recommended) |
+| Duplicate detection and image review | Partial Duplicate Checker or Photo Review |
+| Uploading videos from the browser | Video Uploader (in development, isolated testing only) |
 
 Start with Discovery and Custom Links for personalized Home rows and a short toolbar. Install other plugins separately as needed. Each manages its own dependencies and settings. Custom Links stores pins and categories in the browser. The Discovery previews use local version 0.8.0. Catalog versions may differ.
 
