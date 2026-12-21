@@ -17,7 +17,18 @@ Stash Ember brings a black and orange theme to Stash on desktop and mobile. Pick
 </tr>
 </table>
 
-Select a screenshot to enlarge it. Captured in an isolated Stash 0.32.1 Docker container with Custom Links and Giffy. All artwork and viewing activity are synthetic.
+<table>
+<tr>
+<td width="50%"><strong>Studios</strong><br><a href="captures/0.7.2/en-studios.png"><img src="captures/0.7.2/en-studios.png" alt="Studios" width="100%"></a></td>
+<td width="50%"><strong>Performers</strong><br><a href="captures/0.7.2/en-performers.png"><img src="captures/0.7.2/en-performers.png" alt="Performers" width="100%"></a></td>
+</tr>
+<tr>
+<td width="50%"><strong>Categories</strong><br><a href="captures/0.7.2/en-categories.png"><img src="captures/0.7.2/en-categories.png" alt="Categories" width="100%"></a></td>
+<td width="50%"><strong>Movie mode with Movies Toolkit</strong><br><a href="captures/0.7.2/en-movie.png"><img src="captures/0.7.2/en-movie.png" alt="Movie mode with Movies Toolkit" width="100%"></a></td>
+</tr>
+</table>
+
+Select a screenshot to enlarge it. The demo runs Stash 0.32.1 in Docker with Custom Links and Giffy. Movie mode also uses Movies Toolkit to play the five scenes in sequence. The landscapes, profiles and viewing history are fictional.
 
 ## Install
 

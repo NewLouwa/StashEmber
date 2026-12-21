@@ -17,7 +17,18 @@ Stash Ember habille Stash en noir et orange sur ordinateur et mobile. Reprenez u
 </tr>
 </table>
 
-Cliquez sur une capture pour l’agrandir. Ces vues proviennent de Stash 0.32.1 dans un conteneur Docker isolé avec Custom Links et Giffy. Les paysages et les données de lecture sont fictifs.
+<table>
+<tr>
+<td width="50%"><strong>Studios</strong><br><a href="../captures/0.7.2/fr-studios.png"><img src="../captures/0.7.2/fr-studios.png" alt="Studios" width="100%"></a></td>
+<td width="50%"><strong>Artistes</strong><br><a href="../captures/0.7.2/fr-performers.png"><img src="../captures/0.7.2/fr-performers.png" alt="Artistes" width="100%"></a></td>
+</tr>
+<tr>
+<td width="50%"><strong>Catégories</strong><br><a href="../captures/0.7.2/fr-categories.png"><img src="../captures/0.7.2/fr-categories.png" alt="Catégories" width="100%"></a></td>
+<td width="50%"><strong>Mode film avec Movies Toolkit</strong><br><a href="../captures/0.7.2/fr-movie.png"><img src="../captures/0.7.2/fr-movie.png" alt="Mode film avec Movies Toolkit" width="100%"></a></td>
+</tr>
+</table>
+
+Cliquez sur une capture pour l’agrandir. La démo utilise Stash 0.32.1 dans Docker avec Custom Links et Giffy. Le mode film utilise aussi Movies Toolkit pour enchaîner les cinq scènes de la file. Les paysages, les profils et l’historique sont fictifs.
 
 ## Installation
 
