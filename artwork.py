@@ -18,6 +18,26 @@ def check(key):
 def operation(args):
     with sqlite3.connect(DB, timeout=8) as db:
         db.execute("CREATE TABLE IF NOT EXISTS art (id TEXT PRIMARY KEY, mime TEXT, data BLOB)")
+        if args.get("action") in ("reviewList", "reviewKeep", "reviewPortrait"):
+            db.execute("CREATE TABLE IF NOT EXISTS studio_review (studio TEXT PRIMARY KEY)")
+            db.execute("CREATE TABLE IF NOT EXISTS studio_choices (id TEXT PRIMARY KEY, studio TEXT, label TEXT, name TEXT, source TEXT, link TEXT, image TEXT)")
+            if args["action"] == "reviewPortrait":
+                row = db.execute("SELECT image FROM studio_choices WHERE id=?", (args["id"],)).fetchone()
+                return {"src": row[0] if row else None}
+            if args["action"] == "reviewList":
+                external = {}
+                for key, studio, label, name, source, link, photo in db.execute(
+                        "SELECT id,studio,label,name,source,link,image IS NOT NULL FROM studio_choices"):
+                    external.setdefault(studio, []).append(dict(id=key, label=label, name=name, source=source, link=link, photo=bool(photo)))
+                return {"kept": [r[0] for r in db.execute("SELECT studio FROM studio_review")], "external": external}
+            studio, value = args["id"], args["value"]
+            if not isinstance(studio, str) or not re.fullmatch(r"[1-9][0-9]{0,18}", studio) or not isinstance(value, bool):
+                raise ValueError()
+            db.execute("INSERT OR IGNORE INTO studio_review VALUES (?)" if value else
+                       "DELETE FROM studio_review WHERE studio=?", (studio,))
+            return True
+
+
         if args["action"] == "read":
             keys = args["keys"]
             if not isinstance(keys, list) or not 1 <= len(keys) <= 100:

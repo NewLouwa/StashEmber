@@ -1,4 +1,4 @@
-# Stash Ember 0.7.3
+# Stash Ember 0.8.0
 
 [English](../README.md)
 
@@ -52,11 +52,19 @@ Selon votre bibliothèque, ajoutez **Giffy** pour les GIF et WebM, **Stash Audio
 
 ### Installation manuelle et prérequis
 
-- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.7.3.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
+- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.8.0.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
 
 La recherche ouvre `/scenes` et suppose que Stash est servi à la racine du site. Les couvertures partagées nécessitent Python 3 avec SQLite sur le serveur Stash.
 
+## Revue des studios
+
+Ouvre **Studios → Revue des studios**. Les studios sans logo affichent les captures de leurs scènes. Pour une seule scène, Ember essaie quatre images du survol vidéo. Sans capture exploitable, l’icône reste visible. Ces aperçus peuvent montrer du contenu explicite.
+
+Vérifie les propositions de noms et d’alias. Confirmer un portrait le copie comme logo du studio pour tous. Garder l’aperçu enregistre la décision sur le serveur sans modifier la fiche. Les suggestions externes nécessitent des données préparées séparément sur le serveur. Le thème ne recherche aucun nom en ligne.
+
 ## Mode film
+
+Le lecteur intégré de Movie Splitter reprend les couleurs d’Ember si sa version reconnaît le thème. La fenêtre autonome conserve son apparence.
 
 Avec Movies Toolkit, choisir **Lire le film** sur une fiche de film. Ember affiche les scènes dans l’ordre fourni par Movies Toolkit et indique la scène active. **Quitter le film** rétablit les recommandations habituelles. Le mode lecteur natif conserve l’affichage de Stash.
 

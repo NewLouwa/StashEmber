@@ -976,3 +976,327 @@ function discoverySelection(scene) {
   }
   api.patch.after('FrontPage',(...args)=>h(R.Fragment,null,h(History),args.at(-1)));
 })();
+
+/* Studio fallbacks are views of local Stash assets. No generated logo is saved. */
+;(() => {
+  if (window.__emberStudios) return;
+  window.__emberStudios = true;
+  const fr = () => (document.documentElement.dataset.emberLocale || navigator.language).startsWith('fr');
+  const t = (en, french) => fr() ? french : en;
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  async function query(query,variables={}) {
+    const r=await fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables})});
+    const v=await r.json();
+    if(!r.ok||v.errors)throw Error('Stash');
+    return v.data;
+  }
+  let pending;
+  function missing() {
+    if(!pending) pending=query('query EmberMissing {findStudios(studio_filter:{is_missing:"image"},filter:{per_page:-1,sort:"name"}){studios{id name scene_count}}}')
+      .then(d=>new Map(d.findStudios.studios.map(s=>[s.id,s])))
+      .catch(e=>{pending=null;throw e});
+    return pending;
+  }
+  const queue=new Map(),cache=new Map();
+  let running=false;
+  async function flush(){
+    if(running)return;
+    running=true;
+    while(queue.size){
+      const ids=[...queue.keys()].slice(0,8);
+      try {
+        const d=await query('query EmberStudioStill { '+ids.map(id=>'s'+id+':findScenes(scene_filter:{studios:{value:["'+id+'"],modifier:INCLUDES,depth:0}},filter:{per_page:4,sort:"date",direction:DESC}){scenes{id studio{id} paths{screenshot vtt sprite} performers{id name}}}').join(' ')+' }');
+        for(const id of ids)queue.get(id)(d['s'+id].scenes.filter(s=>s.studio?.id===id));
+      } catch {
+        for(const id of ids){cache.delete(id);queue.get(id)([])}
+      }
+      ids.forEach(id=>queue.delete(id));
+    }
+    running=false;
+  }
+  function samples(id){
+    if(!/^\d+$/.test(id))return Promise.resolve([]);
+    if(!cache.has(id)){
+      cache.set(id,new Promise(resolve=>queue.set(id,resolve)));
+      if(!running&&queue.size===1)setTimeout(flush,45);
+    }
+    return cache.get(id);
+  }
+  function local(path){
+    if(!path)throw Error('missing');
+    const u=new URL(path,location.href);
+    if(u.origin!==location.origin||!u.pathname.startsWith('/scene/'))throw Error('not local');
+    return u.href;
+  }
+  async function still(path){
+    const src=local(path);
+    const i=new Image();
+    i.src=src;
+    await i.decode();
+    return i;
+  }
+  async function frames(paths){
+    const r=await fetch(local(paths.vtt));
+    if(!r.ok)throw Error('vtt');
+    const cues=[...(await r.text()).matchAll(/#xywh=(\d+),(\d+),(\d+),(\d+)/g)];
+    if(cues.length<4)throw Error('cues');
+    const sprite=await still(paths.sprite);
+    return [.12,.37,.62,.87].map(f=>{
+      const [x,y,w,h]=cues[Math.floor(f*cues.length)].slice(1).map(Number);
+      if(!w||!h||x+w>sprite.naturalWidth||y+h>sprite.naturalHeight)throw Error('bounds');
+      const crop=el('div','esm-cell'), i=sprite.cloneNode();
+      crop.style.aspectRatio=w+'/'+h;
+      i.style.cssText='position:absolute;width:'+(100*sprite.naturalWidth/w)+'%!important;height:'+(100*sprite.naturalHeight/h)+'%!important;left:'+(-100*x/w)+'%;top:'+(-100*y/h)+'%;max-width:none!important;max-height:none!important';
+      crop.append(i);return crop;
+    });
+  }
+  async function tiles(id){
+    const scenes=await samples(id);
+    if(!scenes.length)return;
+    const grid=el('div','esm-grid');
+    grid.setAttribute('aria-hidden','true');
+    let cells=[];
+    if(scenes.length===1){
+      try{cells=await frames(scenes[0].paths)}catch{}
+    }
+    if(!cells.length){
+      cells=(await Promise.all(scenes.map(async s=>{
+        try{
+          const r=await fetch(local(s.paths.screenshot));
+          if(!r.ok||!/^image\/(jpeg|png|webp|gif|avif)/i.test(r.headers.get('Content-Type')||''))return;
+          const url=URL.createObjectURL(await r.blob()),i=new Image();
+          try{i.src=url;await i.decode()}finally{URL.revokeObjectURL(url)}
+          const cell=el('div','esm-cell');cell.append(i);return cell;
+        }catch{}
+      }))).filter(Boolean);
+    }
+    if(!cells.length)return;
+    grid.dataset.count=cells.length;
+    grid.append(...cells);return grid;
+  }
+  const mounted=new Map();
+  function remove(img){
+    const entry=mounted.get(img);
+    if(!entry)return;
+    entry.grid?.remove();entry.resize?.disconnect();mounted.delete(img);
+    img.classList.remove('esm-original');
+    if(entry.parent&&!entry.parent.querySelector('.esm-grid'))entry.parent.classList.remove('esm-parent');
+  }
+  async function decorate(img){
+    const id=img.src.match(/\/studio\/(\d+)\/image(?:[?#]|$)/)?.[1];
+    if(!id||mounted.has(img))return;
+    const entry={src:img.src};
+    mounted.set(img,entry);
+    try {
+      const row=(await missing()).get(id);
+      if(!row?.scene_count||!img.isConnected)return;
+      const grid=await tiles(id);
+      if(!grid||!img.isConnected||mounted.get(img)!==entry||img.src!==entry.src)return;
+      const parent=img.parentElement;
+      if(getComputedStyle(parent).position==='static')parent.classList.add('esm-parent');
+      entry.grid=grid;entry.parent=parent;
+      img.classList.add('esm-original');
+      parent.append(grid);
+      function fit(){
+        grid.style.left=img.offsetLeft+'px';grid.style.top=img.offsetTop+'px';
+        grid.style.width=img.offsetWidth+'px';grid.style.height=img.offsetHeight+'px';
+      }
+      entry.resize=new ResizeObserver(fit);entry.resize.observe(img);entry.resize.observe(parent);fit();
+    }catch{remove(img)}
+  }
+  const selector='img.studio-card-image,.ember-watch-actions a img,.ember-studios .ember-preview img,#studio-page .detail-header:not(.edit) .detail-header-image img.logo';
+  const io=new IntersectionObserver(entries=>{
+    for(const e of entries)if(e.isIntersecting){io.unobserve(e.target);decorate(e.target)}
+  },{rootMargin:'150px'});
+  function check(n){
+    if(n.nodeType!==1)return;
+    if(n.matches(selector))io.observe(n);
+    n.querySelectorAll(selector).forEach(i=>io.observe(i));
+  }
+  new MutationObserver(rs=>{
+    for(const r of rs){
+      if(r.type==='attributes'){
+        if(r.target.matches('img')&&mounted.get(r.target)?.src!==r.target.src){
+          remove(r.target);if(r.target.matches(selector))io.observe(r.target);
+        }
+      } else {
+        r.addedNodes.forEach(check);
+        for(const n of r.removedNodes)if(n.nodeType===1){
+          if(n.matches('img')){io.unobserve(n);remove(n)}
+          for(const i of n.querySelectorAll('img')){io.unobserve(i);remove(i)}
+        }
+      }
+    }
+    install();
+  }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});
+
+  const route='/plugins/ember-studios';
+  function install(){
+    if(!/^\/studios\/?$/.test(location.pathname))return;
+    const bar=document.querySelector('.filtered-list-toolbar');
+    if(!bar||bar.querySelector('.esm-launch'))return;
+    const link=el('a','btn btn-secondary esm-launch',t('Review studios','Revue des studios'));
+    link.href=route;
+    const entry=bar.querySelector('.stt-entry');
+    if(entry)entry.before(link);else bar.append(link);
+  }
+  async function server(action,id,value){
+    const args={action,id,value};
+    const data=await query('mutation EmberReview($args:Map!){runPluginOperation(plugin_id:"stash-ember",args:$args)}',{args});
+    const result=data.runPluginOperation;
+    return typeof result==='string'?JSON.parse(result):result;
+  }
+  const clean=s=>s.normalize('NFKC').toLowerCase().replace(/^(fansdb|manyvids|hobbyporn|pornhub(?: premium)?):\s*/,'').replace(/\s*\((onlyfans|fansly|manyvids)\)$/,'').trim();
+  const norm=s=>clean(s).replace(/[^\p{L}\p{N}]/gu,'');
+  function button(text,run,cls=''){
+    const b=el('button',cls,text);b.type='button';b.onclick=run;return b;
+  }
+  async function init(root){
+    root.replaceChildren(el('p','',t('Loading studios…','Chargement des studios…')));
+    pending=null;
+    const [studios,local,review]=await Promise.all([missing(),query('query EmberPortraits {findPerformers(filter:{per_page:-1}){performers{id name alias_list}} blank:findPerformers(performer_filter:{is_missing:"image"},filter:{per_page:-1}){performers{id}}}'),server('reviewList').catch(()=>null)]);
+    if(!root.isConnected)return;
+    const absent=new Set(local.blank.performers.map(p=>p.id)),people=local.findPerformers.performers.filter(p=>!absent.has(p.id));
+    const byId=new Map(),index=new Map();
+    for(const p of people){
+      byId.set(p.id,p);
+      p.keys=[...new Set([p.name,...(p.alias_list||[])].map(norm).filter(Boolean))];
+      for(const k of p.keys){
+        if(!index.has(k))index.set(k,[]);
+        index.get(k).push(p);
+      }
+    }
+    const kept=new Set(review?.kept||[]),external=review?.external||{};
+    const profiles=s=>(external[s.id]||[]).filter(p=>p.label===s.name);
+    const exact=s=>index.get(norm(s.name))||[];
+    const suggested=s=>exact(s).length||profiles(s).length;
+    const header=el('header'),title=el('div'),home=el('a','',t('← Studios','← Studios'));
+    home.href='/studios';title.append(home,el('h1','',t('Studio review','Revue des studios')));
+    const count=el('strong'),intro=el('p','',t('Only studios without a logo. Choose a portrait after checking the name. The default preview uses local scene stills.','Studios sans logo uniquement. Vérifie le nom avant de choisir un portrait. L’aperçu par défaut utilise les captures locales.'));
+    header.append(title,count);
+    const tools=el('div','esm-tools'),search=el('input'),filters=el('select'),grid=el('div','esm-list'),foot=el('footer'),info=el('p','esm-info');
+    info.setAttribute('role','status');
+    search.type='search';search.placeholder=t('Find a studio','Rechercher un studio');search.setAttribute('aria-label',search.placeholder);
+    filters.setAttribute('aria-label',t('Filter studios','Filtrer les studios'));
+    const options=[
+      [t('To review','À vérifier'),s=>!kept.has(s.id)],
+      [t('Name matches','Noms correspondants'),s=>suggested(s)&&!kept.has(s.id)],
+      [t('No scenes','Sans scène'),s=>!s.scene_count],
+      [t('Kept as default','Affichage par défaut validé'),s=>kept.has(s.id)],
+      [t('External profiles','Profils externes'),s=>profiles(s).length&&!kept.has(s.id)],
+      [t('All','Tous'),()=>true]];
+    tools.append(search,filters);
+    root.replaceChildren(header,intro,tools,info,grid,foot);
+    let offset=0;
+    const size=12;
+    function draw(){
+      const all=[...studios.values()].sort((a,b)=>Number(!!suggested(b))-Number(!!suggested(a))||a.name.localeCompare(b.name));
+      const selected=Number(filters.value||0);
+      filters.replaceChildren(...options.map(([label,fn],i)=>new Option(label+' · '+all.filter(fn).length,i)));
+      filters.value=String(selected);
+      const rows=all.filter(options[selected][1]).filter(s=>s.name.toLowerCase().includes(search.value.toLowerCase().trim()));
+      if(offset>=rows.length)offset=Math.max(0,Math.floor((rows.length-1)/size)*size);
+      count.textContent=all.length+t(' without a logo',' sans logo');
+      grid.replaceChildren();
+      if(!rows.length)grid.append(el('p','',t('No matching studios.','Aucun studio correspondant.')));
+      for(const s of rows.slice(offset,offset+size))card(s);
+      const move=step=>{offset+=step;draw();tools.scrollIntoView({block:'center'})};
+      const prev=button('‹ '+t('Previous','Précédent'),()=>move(-size)),next=button(t('Next','Suivant')+' ›',()=>move(size));
+      prev.disabled=!offset;next.disabled=offset+size>=rows.length;
+      foot.replaceChildren(prev,el('span','',(rows.length?offset+1:0)+'–'+Math.min(offset+size,rows.length)+' / '+rows.length),next);
+    }
+    function card(s){
+      const article=el('article'),label=el('a','esm-title',s.name);
+      label.href='/studios/'+s.id;label.target='_blank';label.rel='noopener';
+      const meta=el('small','',s.scene_count+' '+t('scenes','scènes')),preview=el('div','esm-default',s.scene_count?t('Loading…','Chargement…'):t('No scenes','Sans scène'));
+      const choices=el('div','esm-choices'),input=el('input'),results=el('div','esm-results');
+      input.placeholder=t('Find a local performer','Chercher un artiste local');input.setAttribute('aria-label',input.placeholder+' · '+s.name);
+      const keep=button(kept.has(s.id)?t('Review again','Réexaminer'):s.scene_count?t('Keep preview','Garder cet aperçu'):t('Keep icon','Garder l’icône'),async()=>{
+        keep.disabled=true;
+        try {
+          const value=!kept.has(s.id);
+          if(!await server('reviewKeep',s.id,value))throw Error();
+          if(value)kept.add(s.id);else kept.delete(s.id);
+          draw();
+        }catch{keep.disabled=false;info.textContent=t('Could not save your choice.','Enregistrement impossible.')}
+      });
+      if(!review)keep.disabled=true;
+      article.append(label,meta,preview,choices,input,results,keep);grid.append(article);
+      const seen=new Set();
+      function add(p,source){
+        if(!p||seen.has(p.id))return;
+        seen.add(p.id);
+        const b=button('',()=>confirmPhoto(s,p,source,b),'esm-person');
+        const i=el('img');i.alt='';i.loading='lazy';i.src=p.src||'/performer/'+p.id+'/image';
+        const text=el('span','',p.name);text.append(el('small','',source));
+        b.append(i,text,el('span','','›'));choices.append(b);
+      }
+      for(const p of exact(s))add(p,t('Name or alias','Nom ou alias'));
+      for(const p of profiles(s)){
+        if(!/^https:\/\/(?:www\.)?(?:manyvids|babepedia)\.com\//i.test(p.link))continue;
+        const link=el('a','esm-external',p.source+' · '+p.name+' ↗');
+        link.href=p.link;link.target='_blank';link.rel='noopener noreferrer';
+        choices.append(link);
+        if(p.photo)server('reviewPortrait',p.id).then(result=>{
+          if(choices.isConnected&&/^data:image\/(?:jpeg|png|webp);base64,/.test(result.src))add({...p,src:result.src},p.source);
+        }).catch(()=>{});
+      }
+      if(s.scene_count){
+        tiles(s.id).then(g=>{if(g)preview.replaceChildren(g);else preview.textContent=t('No stills','Aucune capture')});
+        samples(s.id).then(scenes=>{
+          for(const row of scenes)for(const p of row.performers)if(seen.size<5)add(byId.get(p.id),t('In a scene','Dans une scène'));
+        });
+      }
+      input.oninput=()=>{
+        results.replaceChildren();
+        const q=norm(input.value);if(q.length<2)return;
+        for(const p of people.filter(p=>p.keys.some(k=>k.includes(q))).slice(0,6)){
+          const b=button(p.name,()=>{add(p,t('Manual search','Recherche manuelle'));results.replaceChildren();input.value=''});
+          results.append(b);
+        }
+      };
+    }
+    function confirmPhoto(s,p,source,opener){
+      const dlg=el('dialog','esm-dialog'),img=el('img'),status=el('p');
+      img.alt=p.name;
+      img.src=p.src||'/performer/'+p.id+'/image';
+      const save=button(t('Use as studio logo','Utiliser comme logo du studio'),async()=>{
+        save.disabled=true;
+        try{
+          const r=await fetch(img.src);
+          if(!r.ok)throw Error();
+          const blob=await r.blob();
+          if(!/^image\/(png|jpeg|webp|gif)$/i.test(blob.type)||blob.size>8388608)throw Error();
+          const image=await new Promise((ok,fail)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=fail;reader.readAsDataURL(blob)});
+          const fresh=await query('query EmberCheck {findStudios(studio_filter:{is_missing:"image"},filter:{per_page:-1}){studios{id name}}}');
+          if(!fresh.findStudios.studios.some(x=>x.id===s.id&&x.name===s.name)){
+            status.textContent=t('Studio changed. Reload first.','Fiche modifiée. Actualise la page.');return;
+          }
+          await query('mutation EmberLogo($input:StudioUpdateInput!){studioUpdate(input:$input){id}}',{input:{id:s.id,image}});
+          studios.delete(s.id);pending=null;
+          dlg.close();info.textContent=s.name+t(' · logo saved',' · logo enregistré');draw();
+        }catch{status.textContent=t('Unable to apply this image.','Impossible d’appliquer cette image.');save.disabled=false}
+      },'esm-primary');
+      dlg.append(el('h3','',s.name),img,el('p','',p.name+' · '+source),el('p','',t('This copies the portrait to the studio in Stash for everyone.','Ce portrait sera copié sur la fiche du studio pour tous les utilisateurs de Stash.')),status,button(t('Cancel','Annuler'),()=>dlg.close()),save);
+      dlg.onclose=()=>{dlg.remove();opener.focus()};
+      document.body.append(dlg);dlg.showModal();
+    }
+    search.oninput=filters.onchange=()=>{offset=0;draw()};
+    draw();
+  }
+  const api=window.PluginApi;
+  if(api?.register?.route){
+    const R=api.React;
+    api.register.route(route,function Review(){
+      const ref=R.useRef(null);
+      R.useEffect(()=>{const root=ref.current;init(root).catch(()=>{root.textContent=t('Reload to retry.','Actualise la page pour réessayer.')})},[]);
+      return R.createElement('section',{ref,className:'esm-review'});
+    });
+    check(document.documentElement);install();
+  }
+})();

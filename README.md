@@ -1,4 +1,4 @@
-# Stash Ember 0.7.3
+# Stash Ember 0.8.0
 
 [Français](fr/README.md)
 
@@ -52,11 +52,19 @@ Add **Giffy** for GIFs and WebM, **Stash Audio** for music, **Storage Bar** for 
 
 ### Manual installation and requirements
 
-- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.7.3.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
+- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.8.0.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
 
 Search opens `/scenes` and expects Stash at the site root. Shared artwork requires Python 3 with SQLite on the Stash server.
 
+## Studio review
+
+Open **Studios → Review studios**. Studios without a logo show a mosaic of scene stills. With one scene, Ember tries four video preview frames. Without usable stills the icon stays visible. Previews may show explicit content.
+
+Check name and alias suggestions before confirming a portrait. This copies it to the studio for everyone. Keeping the preview records a shared decision without changing the studio. External suggestions require separately prepared server data. The theme never searches names online.
+
 ## Movie mode
+
+The embedded Movie Splitter reader follows Ember colors on compatible versions. The standalone reader keeps its own appearance.
 
 Choose **Play movie** on a group page with Movies Toolkit. Ember shows the queue in Movies Toolkit order and highlights the playing scene. **Exit movie** restores normal recommendations. Native player layout keeps the original Stash view.
 

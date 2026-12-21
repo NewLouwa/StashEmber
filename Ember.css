@@ -1,4 +1,4 @@
-/* Stash Ember | 0.7.3 | Stash 0.32 */
+/* Stash Ember | 0.8.0 | Stash 0.32 */
 :root { --ember:#ff9900; --surface:#181818; --muted:#aaa; --primary:var(--ember); }
 body, #root, #root .main { background:#080808; color:#eee; font-family:Arial,Helvetica,sans-serif; }
 body a, .btn-link, .page-link, .nav-tabs .nav-link { color:var(--ember); }
@@ -844,3 +844,71 @@ body :is(.giffy,.sd-page,.sd-discovery,.stt,.pt,.gt,.mv,.ta,.btm,.scl-dialog,.ss
  outline:2px solid var(--ember);outline-offset:1px
 }
 body :is(.giffy,.sd-page,.sd-discovery,.btm,.ssb-panel) button.btn-secondary:disabled {background:#191919;border-color:#343434;color:#999;opacity:1}
+
+/* Local studio thumbnails and the review workspace */
+.esm-parent{position:relative}
+body img.esm-original{opacity:0!important}
+body .ember-watch-actions img.esm-original{width:clamp(82px,24vw,136px)!important}
+body .esm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;overflow:hidden;background:#111;width:100%;height:100%;border-radius:5px;pointer-events:none}
+body .esm-grid[aria-hidden]{position:absolute}
+body .esm-grid[data-count="1"]{grid-template-columns:1fr}
+body .esm-grid[data-count="1"],body .esm-grid[data-count="2"]{grid-template-rows:1fr}
+body .esm-grid[data-count="3"] .esm-cell:first-child{grid-row:span 2}
+.esm-cell{position:relative;overflow:hidden;min-width:0;min-height:0;width:100%;height:100%}
+body .esm-grid .esm-cell img{display:block;width:100%;height:100%;padding:0!important;margin:0!important;object-fit:cover!important;border-radius:0!important;aspect-ratio:auto!important;background:none}
+body a.esm-launch{color:var(--ember);white-space:normal;line-height:1.15}
+.esm-review{max-width:1520px;margin:0 auto;padding:24px clamp(8px,2vw,32px);line-height:1.4;color:#eee}
+.esm-review header,.esm-review footer,.esm-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.esm-review h1{font-size:clamp(24px,3vw,34px);font-weight:bold;margin:8px 0}
+.esm-review p,.esm-review small{color:#bbb}
+.esm-review small{display:block;font-size:13px}
+.esm-review header strong,.esm-review p.esm-info{color:var(--ember)}
+.esm-tools{margin:20px 0;justify-content:flex-start}
+.esm-review input,.esm-review select,.esm-review button,.esm-dialog button{background:#242424;color:#eee;border:1px solid #393939;min-height:39px;border-radius:7px;padding:8px 11px;font-size:14px;max-width:100%;min-width:0;color-scheme:dark}
+.esm-tools input{flex:1 1 200px;max-width:480px}
+.esm-review button:enabled:hover,.esm-dialog button:hover,.esm-review :focus-visible{border-color:var(--ember);color:var(--ember)}
+.esm-review button:disabled{opacity:.55}
+.esm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,295px),1fr));gap:16px}
+.esm-list article{min-width:0;background:#141414;border:1px solid #292929;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.esm-list .esm-title{font-size:18px;font-weight:bold;color:white;overflow-wrap:anywhere}
+.esm-list .esm-title:hover{color:var(--ember)}
+.esm-default{position:relative;aspect-ratio:16/9;background:#080808;border-radius:6px;display:grid;place-items:center;color:#aaa;overflow:hidden}
+.esm-default .esm-grid{inset:0}
+.esm-choices{display:grid;gap:6px;max-height:232px;overflow:auto}
+.esm-review .esm-person{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:6px}
+.esm-person img{width:46px;height:50px;object-fit:cover;object-position:center 25%;border-radius:4px}
+.esm-person span:last-child{margin-left:auto;color:var(--ember);font-size:22px}
+.esm-person span{overflow-wrap:anywhere}
+.esm-results{display:grid;gap:4px}
+.esm-list article>button:last-child{margin-top:auto}
+.esm-review footer{justify-content:center;margin:25px 0}
+.esm-dialog{color:white;background:#171717;border-radius:12px;border:1px solid #444;padding:20px;width:min(440px,93vw);max-height:92dvh;overflow:auto}
+.esm-dialog::backdrop{background:#000c}
+.esm-dialog img{width:100%;height:36dvh;object-fit:contain;background:#090909}
+.esm-dialog button.esm-primary{margin:5px;background:var(--ember);color:#111;font-weight:bold}
+
+
+/* Movie Splitter marks its own host dialog. */
+body dialog[data-movie-splitter] {
+  background:#080808!important;
+  border-color:#333!important;
+  color:#eee!important;
+  overflow:hidden;
+}
+body dialog[data-movie-splitter]::backdrop { background:#000c }
+body dialog[data-movie-splitter] > button.btn {
+  background:var(--surface);
+  color:var(--ember);
+  border:1px solid #444;
+  border-radius:18px;
+  min-height:34px;
+  padding:4px 15px;
+  margin-bottom:4px;
+}
+body dialog[data-movie-splitter] > button.btn:enabled:hover {
+  background:#292929;
+  border-color:var(--ember);
+  color:#ffc36a;
+}
+body dialog[data-movie-splitter] > button.btn:focus-visible {outline:2px solid var(--ember);outline-offset:1px}
+body dialog[data-movie-splitter] > button.btn:disabled {opacity:.55}
