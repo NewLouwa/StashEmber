@@ -451,19 +451,21 @@ function discoverySelection(scene) {
     if(native)return null;
     if(movie)return h(MovieShelf,{scene,movie,fr});
     if(!enabled||result===false)return h(Shelf,{scene});
-    if(error)return h('button',{className:'btn btn-secondary order-last',onClick:refresh},fr?'Réessayer':'Retry');
-    if(!choices||loading||!ids.length)return null;
+    if(error)return h(React.Fragment,null,h(LoneTools,{scene,fr}),h('button',{className:'btn btn-secondary order-last',onClick:refresh},fr?'Réessayer':'Retry'));
+    if(!choices||loading||!ids.length)return h(LoneTools,{scene,fr});
     const found=new Map((data?.findScenes?.scenes||[]).map(s=>[String(s.id),s]));
     const section=(key,title)=>{
       const items=choices[key].map(x=>found.get(x.id)).filter(Boolean);
       return items.length?h('section',{key,'data-discovery-section':key,className:'ember-shelf '+(key==='forYou'?(stacked?'ember-rail ember-below':'ember-rail'):'ember-more')},
         h('h5',null,title),items.map(card)):null;
     };
-    return h(React.Fragment,null,choices.forYou.length>0&&h(WatchTools,{scene,fr}),section('similar',fr?'Vidéos similaires':'Similar videos'),
+    return h(React.Fragment,null,h(choices.forYou.length?WatchTools:LoneTools,{scene,fr}),section('similar',fr?'Vidéos similaires':'Similar videos'),
       section('forYou',fr?'Recommandées pour toi':'Recommended for you'));
   }
 
 
+  // An empty rail keeps the single-column grid when nothing is recommended.
+  const LoneTools=props=>h(React.Fragment,null,h(WatchTools,props),h('aside',{className:'ember-rail ember-below ember-empty',hidden:true}));
   function Shelf({scene}) {
     const { data: config } = api.GQL.useConfigurationQuery({fetchPolicy:'cache-only'});
     const native = config?.configuration?.plugins?.['stash-ember']?.nativeWatch;
@@ -486,10 +488,10 @@ function discoverySelection(scene) {
         scene_filter:{[field]:{value:[String(id)],modifier:'INCLUDES'}}},
       skip:!!native || (!chosen.length && !id), fetchPolicy:'cache-first'
     });
-    if (native || error) return null;
+    if (native) return null;
     const found=data?.findScenes?.scenes || [];
     const items = chosen.length ? chosen.map(id=>found.find(s=>Number(s.id)===id)).filter(Boolean) : data?.findScenes?.scenes?.filter(s=>s.id!==scene.id).slice(0,8);
-    if (!items?.length) return null;
+    if (error || !items?.length) return h(LoneTools,{scene,fr});
     const heading = chosen.length ? (fr?'Pour toi · Discovery':'For you · Discovery') : studio ? (fr?'Du même studio':'Same studio') : (fr?'Avec cet artiste':'Same performer');
     return h(React.Fragment,null,
       h(WatchTools,{scene,fr}),h('aside',{className:'ember-shelf ember-rail'},h('h5',null,heading),items.slice(0,2).map(card)),
