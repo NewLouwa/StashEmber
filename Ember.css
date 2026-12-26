@@ -431,7 +431,9 @@ html.ember-scoped body :is(.filtered-list-toolbar > .search-term-input,.sidebar-
  html body .top-nav.navbar .navbar-collapse.show .scl-grid .scl-item {flex-direction:column!important;justify-content:center!important;text-align:center;padding:8px!important}
  html:not(.ember-no-search) body .ember-phone-search {display:grid;place-items:center;position:absolute;left:48px;top:7px;width:40px;height:40px;border:none;background:none;color:white}
  html body .ember-phone-search.ember-active {color:var(--ember)!important}
- html:not(.ember-no-search) body .top-nav.navbar .ember-search.ember-open {display:flex;position:fixed;top:56px;left:0;width:100%;padding:8px 12px;background:#101010;z-index:5}
+ html:not(.ember-no-search) body .top-nav.navbar .ember-search.ember-open {display:flex;align-items:center;position:fixed;top:0;left:88px;width:auto;right:0;height:55px;max-width:none;margin:0;padding:0 10px 0 2px;background:#101010;z-index:5}
+ html body .top-nav .ember-search.ember-open input {height:40px;padding:0 14px;border-radius:20px;font-size:16px}
+ html body .top-nav .ember-search.ember-open button {display:none}
  html:not(.ember-dense) body .row.justify-content-center > .scene-card.card.zoom-1 {width:100%!important;margin:0 0 22px;padding:0}
  html:not(.ember-dense) body .scene-card.zoom-1 .card-section-title a {font-size:16px}
  body .scene-card.zoom-1 .card-section {padding-inline:10px}

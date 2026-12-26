@@ -1,6 +1,6 @@
 - id: "stash-ember"
   name: "Stash Ember"
   version: "0.8.2"
-  date: "2026-12-26 11:13:35"
+  date: "2026-12-26 11:17:15"
   path: "packages/stash-ember-0.8.2.zip"
-  sha256: "646d774e5c895238c27546b0855b586be2cabe962865002699b52313e99b5b36"
+  sha256: "c9e08d63a3304a8a079e40a5c782f9a8df564785d1180d2f8540b57625c8438c"
