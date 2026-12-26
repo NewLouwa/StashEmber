@@ -85,10 +85,10 @@ body .scene-card .studio-overlay a[data-ember-name] img {display:none}
 body .scene-card .studio-overlay a[data-ember-name]:hover {color:var(--ember)}
 @media(min-width:1200px){
  body .row.justify-content-center > .tag-card.zoom-1 {width:calc(25% - 16px)!important;margin:8px;padding:0}
- body .scene-tabs.order-xl-first {order:3!important;max-height:calc(100vh - 118px);padding:0 16px}
- body .scene-player-container {order:1!important;padding:0 0 0 16px}
- body .scene-divider {order:2!important}
- body .scene-divider button.btn.btn-primary:not(.minimal) {background:#171717!important;color:var(--ember)!important;transform:rotate(180deg)}
+ body :where(.ember-info-layout) > .scene-tabs.order-xl-first {order:3!important;max-height:calc(100vh - 118px);padding:0 16px}
+ body :where(.ember-info-layout) > .scene-player-container {order:1!important;padding:0 0 0 16px}
+ body :where(.ember-info-layout) > .scene-divider {order:2!important}
+ body :where(.ember-info-layout) > .scene-divider button.btn.btn-primary:not(.minimal) {background:#171717!important;color:var(--ember)!important;transform:rotate(180deg)}
  body .sidebar-toggle-button-container .sidebar-toggle-button {top:116px}
 }
 @media(max-width:575px){
@@ -142,7 +142,7 @@ body .top-nav .navbar-collapse .nav-link :is(a,button):focus-visible {outline:2p
   html.ember-library-menu body .item-list-container .filtered-list-toolbar.has-selection {top:68px!important}
   html.ember-library-menu body .sidebar-toggle-button-container .sidebar-toggle-button {top:76px}
   html.ember-library-menu body .detail-html.ember-library-menu body .sidebar-pane,html.ember-library-menu body .detail-html.ember-library-menu body .sidebar,html.ember-library-menu body .detail-html.ember-library-menu body .filtered-list-toolbar.has-selection {top:118px!important}
-  html.ember-library-menu body .scene-tabs.order-xl-first {max-height:calc(100vh - 78px)}
+  html.ember-library-menu body :where(.ember-info-layout) > .scene-tabs.order-xl-first {max-height:calc(100vh - 78px)}
 }
 @media(min-width:1800px){
   html.ember-library-menu body .top-nav .navbar-collapse > .navbar-nav:first-child {justify-content:flex-start;min-width:max-content}

@@ -25,3 +25,5 @@ Checked studio logo sizing on scene and studio pages at 390 and 1440 px, thumbna
 ## 0.8.2
 
 Stash 0.32.1 with synthetic media at 390, 800 and 1440 px, without other plugins. Checked the scoped search bar on the eight list pages and a performer tab, clearing, browser back, direct links with a search term, multiple selection, the `/` shortcut, Home search and the Hide extra search class. Phone search row checked at 320, 360, 390 and 430 px.
+
+Before and after comparison of four fixes: native player layout keeps the Stash column order, Reduce motion stops hover previews, and entries hidden from the menu leave the Ember bar and return with it. The menu check simulated Custom Links.

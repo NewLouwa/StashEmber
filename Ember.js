@@ -205,7 +205,7 @@ function discoverySelection(scene) {
       };
     },[]);
     const enter=e=>{
-      if(e.pointerType==='touch'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      if(e.pointerType==='touch'||document.documentElement.classList.contains('ember-still')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
       clearTimeout(timer.current);
       timer.current=setTimeout(()=>setActive(true),250);
     };
@@ -681,7 +681,7 @@ function discoverySelection(scene) {
     for (const route of ['/scenes','/groups','/tags','/performers','/studios','/images','/galleries']) {
       const item = routes.find(n=>n.getAttribute('href')===route && !n.closest('.scl-source,[hidden]'));
       const label = item?.textContent.trim();
-      if(route==='/tags')entries.push([route,fr?'Catégories':'Categories']);
+      if(route==='/tags'&&item)entries.push([route,fr?'Catégories':'Categories']);
       else if(label)entries.push([route,route==='/scenes'?(fr?'Vidéos':'Videos'):route==='/performers'?(fr?'Artistes':'Performers'):label]);
     }
     if(has('discovery'))entries.push(['/plugins/discovery?mixed=1',fr?'À la une':'Featured']);
@@ -714,7 +714,7 @@ function discoverySelection(scene) {
        [...r.addedNodes].some(n=>n.matches?.('.grid-card,.top-nav,.detail-container,.row') || n.querySelector?.('.detail-container,.grid-card,.top-nav')))) schedule();
     else if(location.pathname!==lastPath) schedule();
     lastPath=location.pathname;
-  }).observe(document.documentElement,{childList:true,subtree:true,attributeFilter:['data-ember-locale','aria-expanded']});
+  }).observe(document.documentElement,{childList:true,subtree:true,attributeFilter:['data-ember-locale','aria-expanded','hidden']});
   let lastPath=location.pathname;
   document.addEventListener('transitionend',e=>{if(e.target.matches?.('.navbar-collapse'))schedule()});
   addEventListener('resize',schedule,{passive:true});
