@@ -1,4 +1,4 @@
-# Stash Ember 0.8.2
+# Stash Ember 0.8.3
 
 [English](../README.md)
 
@@ -52,7 +52,7 @@ Selon votre bibliothèque, ajoutez **Giffy** pour les GIF et WebM, **Stash Audio
 
 ### Installation manuelle et prérequis
 
-- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.8.2.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
+- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.8.3.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
 
 Sur l’accueil, la recherche ouvre `/scenes`. Sur une page de liste, la barre du haut cherche uniquement dans cette liste et remplace le champ de Stash. Sur une fiche artiste, studio ou catégorie, elle cherche dans l’onglet ouvert. Aux largeurs où la barre du haut est masquée, le champ de Stash reste affiché. Ember suppose que Stash est servi à la racine du site. Les couvertures partagées nécessitent Python 3 avec SQLite sur le serveur Stash.
 
