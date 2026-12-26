@@ -1,4 +1,4 @@
-# Stash Ember 0.8.1
+# Stash Ember 0.8.2
 
 [Français](fr/README.md)
 
@@ -52,9 +52,9 @@ Add **Giffy** for GIFs and WebM, **Stash Audio** for music, **Storage Bar** for 
 
 ### Manual installation and requirements
 
-- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.8.1.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
+- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.8.2.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
 
-Search opens `/scenes` and expects Stash at the site root. Shared artwork requires Python 3 with SQLite on the Stash server.
+On Home, search opens `/scenes`. On a list page, the top bar searches only that list and replaces the Stash search field. On a performer, studio or category page, it searches the open tab. At widths where the top bar is hidden, the Stash field stays. Ember expects Stash at the site root. Shared artwork requires Python 3 with SQLite on the Stash server.
 
 ## Studio review
 
