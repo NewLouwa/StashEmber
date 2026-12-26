@@ -1,5 +1,48 @@
-/* Stash Ember • optional scene search. No third-party dependencies. */
+/* Stash Ember • one search bar: global on Home, scoped to the list on screen elsewhere. */
 (() => {
+  const root = document.documentElement;
+  const names = {
+    '/scenes':['videos','des vidéos'], '/scenes/markers':['markers','des marqueurs'],
+    '/groups':['movies','des films'], '/tags':['categories','des catégories'],
+    '/performers':['performers','des artistes'], '/studios':['studios','des studios'],
+    '/images':['images','des images'], '/galleries':['galleries','des galeries']
+  };
+  const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
+  const listPath = () => location.pathname.replace(/\/+$/,'');
+  const shown = node => !!node?.getClientRects().length;
+  let scoped = false, queued = false;
+  // Stash keeps its own field in the page, so filters, sorting and the URL stay under its control.
+  function nativeList() {
+    const bar = [...document.querySelectorAll('.filtered-list-toolbar')].find(b => !b.closest('.modal') && shown(b));
+    if (!bar) return null;
+    const field = bar.querySelector('.search-term-input input')
+      || bar.closest('.item-list-container')?.querySelector('.sidebar-search-container input');
+    return {field};
+  }
+  function sync() {
+    queued = false;
+    const form = document.querySelector('.top-nav .ember-search');
+    if (!form) return;
+    const input = form.querySelector('input'), phone = document.querySelector('.ember-phone-search');
+    const list = nativeList(), name = names[listPath()];
+    if (list?.field) { if (input.value !== list.field.value) input.value = list.field.value; }
+    else if (scoped && !list) input.value = '';
+    scoped = !!list;
+    // Keep the native field wherever the top bar itself is hidden.
+    root.classList.toggle('ember-scoped', scoped && (shown(form) || shown(phone)));
+    phone.classList.toggle('ember-active', scoped && !!input.value);
+    const fr = (root.dataset.emberLocale || navigator.language).startsWith('fr');
+    const [en, french] = name || (list ? ['this page','dans cette page'] : names['/scenes']);
+    const label = fr ? 'Rechercher ' + french : 'Search ' + en;
+    if (input.placeholder === label) return;
+    input.placeholder = label;
+    for (const node of [input, form.querySelector('button'), phone]) node.setAttribute('aria-label', label);
+  }
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(sync);
+  }
   function mount() {
     const nav = document.querySelector('.top-nav');
     if (!nav || nav.querySelector('.ember-search')) return;
@@ -10,12 +53,8 @@
     const input = document.createElement('input');
     input.type = 'search';
     input.name = 'q'; if (location.pathname==='/scenes') input.value=new URLSearchParams(location.search).get('q') || '';
-    input.placeholder = (nav.querySelector('.nav-link span')?.textContent === 'Scènes' ? 'fr' : navigator.language).startsWith('fr')
-      ? 'Rechercher des vidéos' : 'Search videos';
-    input.setAttribute('aria-label', input.placeholder);
     const button = document.createElement('button');
     button.type = 'submit';
-    button.setAttribute('aria-label', input.placeholder);
     button.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>';
     form.append(input, button);
     const phone = button.cloneNode(true);
@@ -37,11 +76,29 @@
       if(form.classList.contains('ember-open')){openSearch(false);phone.focus()}
       else if(nav.querySelector('.navbar-collapse.show'))nav.querySelector('.nav-menu-toggle')?.click();
     });
+    input.addEventListener('input',()=>{
+      const field=nativeList()?.field;
+      if(!field)return;
+      setValue.call(field,input.value);
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    form.addEventListener('submit',e=>{
+      if(nativeList()){e.preventDefault();openSearch(false);input.blur();return}
+      const path=listPath();
+      form.action=names[path]?path:'/scenes';
+    });
     nav.append(form,phone);
-
   }
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||!root.classList.contains('ember-scoped'))return;
+    if(e.target.closest?.('input,textarea,select,[contenteditable="true"],.modal'))return;
+    const input=document.querySelector('.ember-search input');
+    if(shown(input)){e.preventDefault();input.focus()}
+  });
   mount();
-  new MutationObserver(mount).observe(document.documentElement, {subtree:true, childList:true});
+  queue();
+  new MutationObserver(()=>{mount();queue()}).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['value','data-ember-locale']});
+  addEventListener('resize',queue,{passive:true});
 })();
 
 /* Convert the native studio artwork to a compact, linked name. */
@@ -148,7 +205,7 @@ function discoverySelection(scene) {
       };
     },[]);
     const enter=e=>{
-      if(e.pointerType==='touch'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      if(e.pointerType==='touch'||document.documentElement.classList.contains('ember-still')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
       clearTimeout(timer.current);
       timer.current=setTimeout(()=>setActive(true),250);
     };
@@ -549,11 +606,6 @@ function discoverySelection(scene) {
     const type=location.pathname.match(/^\/(scenes|tags|performers|galleries)\/?$/)?.[1];
     const grid=type && document.querySelector('.row.justify-content-center:has(> .grid-card)');
     const term=new URLSearchParams(location.search).get('q')||'';
-    const field=document.querySelector('.ember-search input');
-    if(field&&field.dataset.location!==location.href){
-      field.dataset.location=location.href;
-      field.value=type==='scenes'?term:'';
-    }
     const previous=document.querySelector('.ember-browse');
     const key=[type,fr,term].join('|');
     if(previous&&(!grid||previous.nextElementSibling!==grid||previous.dataset.key!==key))previous.remove();
@@ -629,7 +681,7 @@ function discoverySelection(scene) {
     for (const route of ['/scenes','/groups','/tags','/performers','/studios','/images','/galleries']) {
       const item = routes.find(n=>n.getAttribute('href')===route && !n.closest('.scl-source,[hidden]'));
       const label = item?.textContent.trim();
-      if(route==='/tags')entries.push([route,fr?'Catégories':'Categories']);
+      if(route==='/tags'&&item)entries.push([route,fr?'Catégories':'Categories']);
       else if(label)entries.push([route,route==='/scenes'?(fr?'Vidéos':'Videos'):route==='/performers'?(fr?'Artistes':'Performers'):label]);
     }
     if(has('discovery'))entries.push(['/plugins/discovery?mixed=1',fr?'À la une':'Featured']);
@@ -662,7 +714,7 @@ function discoverySelection(scene) {
        [...r.addedNodes].some(n=>n.matches?.('.grid-card,.top-nav,.detail-container,.row') || n.querySelector?.('.detail-container,.grid-card,.top-nav')))) schedule();
     else if(location.pathname!==lastPath) schedule();
     lastPath=location.pathname;
-  }).observe(document.documentElement,{childList:true,subtree:true,attributeFilter:['data-ember-locale','aria-expanded']});
+  }).observe(document.documentElement,{childList:true,subtree:true,attributeFilter:['data-ember-locale','aria-expanded','hidden']});
   let lastPath=location.pathname;
   document.addEventListener('transitionend',e=>{if(e.target.matches?.('.navbar-collapse'))schedule()});
   addEventListener('resize',schedule,{passive:true});
