@@ -28,7 +28,16 @@ test('a local cover is saved, shown after a reload and reset', async (open, t) =
   const again = await open({path:'/tags/' + id, ready:'.ember-pick', art, lang:'fr-FR'});
   await again.locator(cover).waitFor({state:'attached'});
   await again.locator('.ember-pick:has-text("Choisir la couverture")').click();
-  await again.locator('button:has-text("Couverture graphique")').click();
+  const reset = again.locator('button:has-text("Couverture graphique")'), asked = [];
+  let agree = false;
+  again.on('dialog', d => { asked.push(d.message()); return agree ? d.accept() : d.dismiss(); });
+  await editor(again).locator('.ember-art-preview img').waitFor();
+  await reset.click();
+  assert.match(asked[0], /Supprimer l’image enregistrée pour tous/);
+  assert.ok(await editor(again).isVisible());
+  assert.equal(JSON.parse((await art({action:'read', keys:[key]})).data.runPluginOperation)[key], pixel, 'refused: the cover stays');
+  agree = true;
+  await reset.click();
   await editor(again).waitFor({state:'detached'});
   await eventually(async () => assert.equal(await again.locator('.ember-artwork.is-custom').count(), 0));
   assert.equal(JSON.parse((await art({action:'read', keys:[key]})).data.runPluginOperation)[key], null);
@@ -75,9 +84,9 @@ test('a server failure keeps the editor open', async (open, t) => {
   await ui.dialog.waitFor({state:'detached'});
 });
 
-// Stash's Content-Security-Policy (connect-src 'self') blocks the fetch of any external image.
-test('an HTTPS link that can be previewed can be saved', {todo:'every external image fails, blocked by the Stash CSP'}, async (open, t) => {
-  const ui = await openEditor(open, t);
+// Stash's Content-Security-Policy (connect-src 'self') blocks fetch() for external images.
+test('an HTTPS link that can be previewed can be saved', async (open, t) => {
+  const art = artworkServer(), ui = await openEditor(open, t, {art});
   if (!ui) return;
   await ui.page.context().route('https://images.test/**', route => route.fulfill({contentType:'image/png', body:png.buffer, headers:{'Access-Control-Allow-Origin':'*'}}));
   await ui.dialog.locator('input[type=url]').fill('https://images.test/a.png');
@@ -85,6 +94,8 @@ test('an HTTPS link that can be previewed can be saved', {todo:'every external i
   await ui.dialog.locator('.ember-art-preview img').waitFor();
   await ui.save.click();
   await ui.dialog.waitFor({state:'detached', timeout:2000});
+  const key = 'tags/' + ui.id;
+  assert.match(JSON.parse((await art({action:'read', keys:[key]})).data.runPluginOperation)[key], /^data:image\/webp;base64,/);
 });
 
 test('performer banners fall back to scene stills', async (open, t) => {

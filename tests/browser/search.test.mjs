@@ -64,7 +64,7 @@ test('Back restores the previous list and its search', async open => {
   await eventually(async () => assert.equal(await page.locator(top).inputValue(), 'zq'));
 });
 
-test('/ focuses the bar on lists only and stays a character in fields', async open => {
+test('/ focuses the bar on every page and stays a character in fields', async open => {
   const page = await open({path:'/tags'});
   await scoped(page);
   const focused = () => page.locator(top).evaluate(n => n === document.activeElement);
@@ -73,9 +73,13 @@ test('/ focuses the bar on lists only and stays a character in fields', async op
   assert.equal(await page.locator(top).inputValue(), '');
   await page.keyboard.press('/');
   assert.equal(await page.locator(top).inputValue(), '/');
-  const home = await open();
-  await home.keyboard.press('/');
-  assert.equal(await home.locator(top).evaluate(n => n === document.activeElement), false);
+  const scene = await firstId('scenes');
+  for (const path of ['/', ...scene ? ['/scenes/' + scene] : []]) {
+    const other = await open({path});
+    await other.locator(top).waitFor();
+    await other.keyboard.press('/');
+    assert.ok(await other.locator(top).evaluate(n => n === document.activeElement), path);
+  }
 });
 
 test('a studio tab is searched on its own page', async (open, t) => {

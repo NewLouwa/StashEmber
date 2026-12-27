@@ -86,8 +86,8 @@ test('the studio list links to the review', async open => {
   await page.waitForURL(base + path);
 });
 
-// Stash's Content-Security-Policy (img-src data: *) refuses the blob: images used for the stills.
-test('studios without a logo show stills of their scenes', {todo:'blob: images are blocked by the Stash CSP'}, async (open, t) => {
+// Stash's Content-Security-Policy (img-src data: *) refuses blob: images.
+test('studios without a logo show stills of their scenes', async (open, t) => {
   const id = await firstId('scenes');
   if (!id) return t.skip('no scene in this library');
   const {findScene} = await gql('query($id:ID!){findScene(id:$id){id paths{screenshot vtt sprite}}}', {id});

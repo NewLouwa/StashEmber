@@ -91,10 +91,11 @@ watchTest('Share uses the system sheet, and shows the link when copying is refus
   const sheet = await watch(open, {init:() => Object.defineProperty(navigator, 'share', {value:async data => { window.shared = data; }})});
   await sheet.locator(share).click();
   assert.equal(await sheet.evaluate(() => window.shared.url), base + '/scenes/' + id);
-  // Plain http on a local network has no clipboard at all.
+  // Plain http on a local network has no clipboard API: Ember copies through a field, unless that is refused too.
   const plain = await watch(open, {init:() => {
     Object.defineProperty(navigator, 'share', {value:undefined});
     Object.defineProperty(navigator, 'clipboard', {value:undefined});
+    document.execCommand = () => false;
     window.prompt = (text, url) => { window.asked = url; };
   }});
   await plain.locator(share).click();
