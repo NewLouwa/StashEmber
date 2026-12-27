@@ -288,6 +288,8 @@ function discoverySelection(scene) {
       const raw=sessionStorage.getItem('moviesQueue');
       const q=JSON.parse(raw);
       if(!q||!/^\d+$/.test(q.gid)||!Array.isArray(q.ids)||!q.ids.every(id=>/^\d+$/.test(id)))return null;
+      const text=v=>v==null||typeof v==='string';
+      if(!text(q.name)||q.items!=null&&!(Array.isArray(q.items)&&q.items.every(p=>p&&text(p.title))))return null;
       return q.ids.map(String).includes(String(sceneId))?raw:null;
     }catch{return null}
   }
@@ -437,8 +439,12 @@ function discoverySelection(scene) {
       let release;
       try{release=service.claimScenePage(scene.id)}catch{setResult(false);return}
       if(movie)return ()=>release();
-      service.getSceneRecommendations(scene.id,{limit:12,signal:c.signal})
-        .then(value=>{if(!c.signal.aborted)setResult(value)})
+      const rows=list=>Array.isArray(list)?list.filter(x=>/^\d+$/.test(x?.id)).map(x=>({id:String(x.id)})):[];
+      (async()=>service.getSceneRecommendations(scene.id,{limit:12,signal:c.signal}))()
+        .then(({sceneId,similar,forYou})=>{
+          if(!Array.isArray(similar)&&!Array.isArray(forYou))throw Error('Discovery');
+          if(!c.signal.aborted)setResult({sceneId,similar:rows(similar),forYou:rows(forYou)});
+        })
         .catch(()=>{if(!c.signal.aborted){release();setResult(false)}});
       return ()=>{c.abort();release()};
     },[enabled,scene.id,service,revision,movie]);
