@@ -192,7 +192,9 @@
         if (a.href === location.href) scrollTo(0,0);
       };
       document.addEventListener('click', go);
-      return () => document.removeEventListener('click', go);
+      // Cached results can keep the same cards: tell the list title that the address changed.
+      const unlisten = history.listen(() => dispatchEvent(new Event('ember:address')));
+      return () => {document.removeEventListener('click', go);unlisten()};
     }, [history]);
     const { data } = api.GQL.useConfigurationQuery({fetchPolicy:'cache-only'});
     const opts = data?.configuration?.plugins?.['stash-ember'];
@@ -857,6 +859,7 @@ function discoverySelection(scene) {
   document.addEventListener('transitionend',e=>{if(e.target.matches?.('.navbar-collapse'))schedule()});
   addEventListener('resize',schedule,{passive:true});
   addEventListener('popstate',schedule);
+  addEventListener('ember:address',schedule);
   schedule();
 })();
 
