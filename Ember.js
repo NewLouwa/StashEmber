@@ -810,6 +810,15 @@ function discoverySelection(scene) {
   }
   async function bytes(src){
     if(src.startsWith('data:'))return src;
+    // Stash's policy blocks fetch() to other hosts, but lets a CORS image into a canvas.
+    if(new URL(src).origin!==location.origin){
+      const i=node('img');i.crossOrigin='anonymous';i.referrerPolicy='no-referrer';i.src=src;
+      await i.decode();
+      const c=node('canvas'),scale=Math.min(1,2560/Math.max(i.naturalWidth,i.naturalHeight));
+      c.width=Math.max(1,Math.round(i.naturalWidth*scale));c.height=Math.max(1,Math.round(i.naturalHeight*scale));
+      c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+      return c.toDataURL('image/webp',.92);
+    }
     const r=await fetch(src,{credentials:'omit',referrerPolicy:'no-referrer'});
     if(!r.ok||Number(r.headers.get('Content-Length'))>8388608)throw Error();
     const blob=await r.blob();
