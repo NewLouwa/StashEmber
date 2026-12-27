@@ -589,6 +589,14 @@ body .detail-header[data-ember-art]>.background-image-container {display:none!im
 body .detail-header>.ember-artwork {z-index:-1}
 body .detail-header>.ember-artwork:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0009,#0003),linear-gradient(transparent 25%,#000b)}
 html.ember-plain body .detail-header>.ember-artwork {display:none}
+/* The native category image is never shown: do not keep its place where it only pushes the title away. */
+html.ember-plain body #tag-page .detail-header:not(.edit,.sticky) {min-height:0}
+html.ember-plain body #tag-page .detail-header:not(.edit) .detail-header-image {display:none}
+@media(max-width:1199.98px){
+ body #tag-page .detail-header:not(.edit) .detail-header-image {display:none}
+ html:not(.ember-plain) body #tag-page .detail-header:not(.edit,.collapsed,.sticky) {display:grid;align-content:end;min-height:240px;padding-top:44px}
+}
+@media(max-width:575.98px){body #tag-page .detail-header:has(> .ember-pick):not(.edit) {padding-top:44px}}
 /* Stash reuses the header for its edit form. */
 body .detail-header.edit :is(.ember-artwork,.ember-pick,.ember-metrics) {display:none}
 body .ember-pick {position:absolute;right:14px;top:10px;z-index:3;padding:6px 13px;border:1px solid #ffffff55;background:#000c;color:white;border-radius:20px;font-size:13px}
