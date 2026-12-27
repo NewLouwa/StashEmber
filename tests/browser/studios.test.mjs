@@ -133,3 +133,33 @@ test('the review keeps the keyboard focus and says what was done', async open =>
   await page.locator('dialog.esm-dialog').waitFor({state:'detached'});
   assert.ok(await portrait.evaluate(n => n === document.activeElement));
 });
+
+test('the review has its own page title, removed when leaving', async open => {
+  for (const [lang, name, studios] of [['en-US', 'Studio review', /^Studios \|/], ['fr-FR', 'Revue des studios', /^Studios \|/]]) {
+    const page = await open({path:'/studios', lang, mock:review}), title = text => eventually(async () => assert.match(await page.title(), text));
+    await title(studios);
+    await page.locator('.esm-launch').click();
+    await title(new RegExp('^' + name + ' \\| '));
+    await page.goBack();
+    await title(studios);
+  }
+});
+
+test('the stills of a studio page fill their cells', async (open, t) => {
+  const id = await firstId('scenes'), own = await firstId('studios');
+  if (!id || !own) return t.skip('no scene or studio in this library');
+  const {findScene} = await gql('query($id:ID!){findScene(id:$id){id paths{screenshot vtt sprite}}}', {id});
+  const scenes = Array.from({length:4}, (_, i) => ({...findScene, id:String(900001 + i), studio:{id:own}, performers:[]}));
+  const page = await open({path:'/studios/' + own, ready:'.ember-pick', mock:{
+    async FindStudio({real}) {
+      const answer = await real();
+      answer.data.findStudio.image_path = base + '/studio/' + own + '/image?t=1&default=true';
+      return answer;
+    },
+    EmberStudioStill:() => ({data:{['s' + own]:{scenes}}})}});
+  const cells = page.locator('#studio-page .detail-header .esm-cell');
+  await cells.last().waitFor();
+  const sizes = await cells.evaluateAll(all => all.map(n => [n, n.firstChild].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })));
+  assert.equal(sizes.length, 4);
+  for (const [cell, image] of sizes) assert.deepEqual(image, cell);
+});
