@@ -604,6 +604,10 @@ function discoverySelection(scene) {
   }
   function attachMenu(bar,fr) {
     let timer,active,panel;
+    // The bar outlives its entries: drop the previous listeners.
+    bar.emberMenu?.abort();
+    const {signal}=bar.emberMenu=new AbortController();
+    signal.addEventListener('abort',close);
     function close(){
       clearTimeout(timer);
       active?.setAttribute('aria-expanded','false');
@@ -646,10 +650,16 @@ function discoverySelection(scene) {
       a.onmouseenter=()=>{clearTimeout(timer);timer=setTimeout(()=>open(a,kind,false),140)};
       a.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();open(a,kind,true)}};
     }
-    bar.onkeydown=e=>{if(e.key==='Escape'&&active){const a=active;close();a.focus()}};
+    document.addEventListener('keydown',e=>{
+      if(e.key!=='Escape'||!active)return;
+      const a=active,inside=panel.contains(document.activeElement);
+      close();
+      if(inside)a.focus();
+    },{signal});
+    document.addEventListener('pointerdown',e=>{if(!bar.contains(e.target))close()},{signal});
     bar.onmouseleave=close;
-    bar.onfocusout=e=>{if(!bar.contains(e.relatedTarget))close()};
-    bar.onfocusin=e=>{if(active&&e.target!==active&&!panel.contains(e.target))close()};
+    bar.addEventListener('focusout',e=>{if(e.relatedTarget&&!bar.contains(e.relatedTarget))close()},{signal});
+    bar.addEventListener('focusin',e=>{if(active&&e.target!==active&&!panel.contains(e.target))close()},{signal});
   }
   function decorate(fr){
     const type=location.pathname.match(/^\/(scenes|tags|performers|galleries)\/?$/)?.[1];
@@ -741,6 +751,7 @@ function discoverySelection(scene) {
     noResults(fr);
     let bar = nav.querySelector('.ember-sections');
     if (!nav.classList.contains('scl-nav') || innerWidth < 1200) {
+      bar?.emberMenu?.abort();
       bar?.remove();
       return;
     }
@@ -755,7 +766,7 @@ function discoverySelection(scene) {
     }
     if(has('discovery'))entries.push(['/plugins/discovery?mixed=1',fr?'À la une':'Featured']);
     if(has('Insights'))entries.push(['/stats','Insights']);
-    if (entries.length===1) { bar?.remove(); return; }
+    if (entries.length===1) { bar?.emberMenu?.abort(); bar?.remove(); return; }
     const key = JSON.stringify([entries,current]);
     if (bar?.dataset.routes===key) return;
     if (!bar) {
