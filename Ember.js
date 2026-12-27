@@ -665,7 +665,7 @@ function discoverySelection(scene) {
       const heading=el('h3',null,term?term+' · '+title:title);
       block.append(heading);
       grid.before(block);
-      if(type==='scenes'||type==='galleries'||type==='tags'){
+      if(type==='scenes'||type==='galleries'||type==='tags'&&!term){
         entries('tags').then(tags=>{
           if(!block.isConnected||!tags.length)return;
           const popular=type==='tags';
