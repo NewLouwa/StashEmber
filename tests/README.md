@@ -19,7 +19,7 @@ On Windows, use `python` and set the address first: `$env:STASH_URL='http://127.
 
 - `check_repo.py`: manifest, English and French setting texts, JavaScript syntax, CSS braces.
 - `test_artwork.py`: every operation of `artwork.py`, hostile input and the stdin/stdout protocol, on a temporary database.
-- `browser/`: the theme in a real Stash. About one minute. Add `--test-name-pattern="Share"` to run part of it.
+- `browser/`: the theme in a real Stash. One to two minutes. Add `--test-name-pattern="Share"` to run part of it.
 
 ## The Stash used by the browser tests
 
