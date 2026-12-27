@@ -551,7 +551,7 @@ function discoverySelection(scene) {
     const text=el('div');
     text.append(el('strong',null,item.title||item.name||item.files?.[0]?.basename||'#'+item.id));
     const count=item.scene_count??item.image_count;
-    if(count!=null)text.append(el('small',null,count+' '+(kind==='galleries'?'photos':fr?'vidéos':'videos')));
+    if(count!=null)text.append(el('small',null,count+' '+(kind==='galleries'?'photo':fr?'vidéo':'video')+((fr?count>1:count!==1)?'s':'')));
     a.append(text);
     return a;
   }
@@ -1374,7 +1374,7 @@ function discoverySelection(scene) {
     function card(s){
       const article=el('article'),label=el('a','esm-title',s.name);
       label.href='/studios/'+s.id;label.target='_blank';label.rel='noopener';
-      const meta=el('small','',s.scene_count+' '+t('scenes','scènes')),preview=el('div','esm-default',s.scene_count?t('Loading…','Chargement…'):t('No scenes','Sans scène'));
+      const meta=el('small','',s.scene_count+' '+t(s.scene_count===1?'scene':'scenes',s.scene_count<2?'scène':'scènes')),preview=el('div','esm-default',s.scene_count?t('Loading…','Chargement…'):t('No scenes','Sans scène'));
       const choices=el('div','esm-choices'),input=el('input'),results=el('div','esm-results');
       input.placeholder=t('Find a local performer','Chercher un artiste local');input.setAttribute('aria-label',input.placeholder+' · '+s.name);
       const keep=button(kept.has(s.id)?t('Review again','Réexaminer'):s.scene_count?t('Keep preview','Garder cet aperçu'):t('Keep icon','Garder l’icône'),async()=>{
