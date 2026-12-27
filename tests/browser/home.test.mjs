@@ -52,6 +52,23 @@ test('a scene is resumed where it was left', async (open, t) => {
   await page.waitForURL(base + '/scenes/' + id + '?t=2');
 });
 
+test('history links open without reloading Stash, except in a new tab', async (open, t) => {
+  const id = await firstId('scenes');
+  if (!id) return t.skip('no scene in this library');
+  const page = await open({mock:history([film(id, 2, {files:[{basename:'x', duration:7}]})], [])});
+  const link = page.locator(row('resume') + ' a');
+  await page.evaluate(() => { window.sameApp = true; });
+  const [tab] = await Promise.all([page.context().waitForEvent('page'), link.click({modifiers:['ControlOrMeta']})]);
+  await tab.close();
+  assert.equal(new URL(page.url()).pathname, '/');
+  await link.click();
+  await page.waitForURL(base + '/scenes/' + id + '?t=2');
+  await page.locator('.scene-player-container').waitFor();
+  assert.equal(await page.evaluate(() => window.sameApp), true);
+  await page.goBack();
+  await link.waitFor();
+});
+
 const classes = {compactGrid:'ember-dense', plainHeaders:'ember-plain', hideSearch:'ember-no-search', reduceMotion:'ember-still'};
 test('display settings switch their own class only', async open => {
   const on = page => page.evaluate(all => all.filter(c => document.documentElement.classList.contains(c)), Object.values(classes));
