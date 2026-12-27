@@ -12,7 +12,7 @@ Automated tests now live in the repository. [How to run them](tests/README.md).
 
 Results for the release are not recorded yet.
 
-Checked by hand on Stash 0.32.1 with synthetic media: a PNG named `photo.jpg` is saved as a category cover, and an SVG named `.png` is refused. Compact grid shows two scenes per row at 320, 390 and 430 px and five at 1350 and 1440 px.
+Also checked in the browser on Stash 0.32.1 with synthetic media: a PNG named `photo.jpg` is saved as a category cover, and an SVG named `.png` is refused. Compact grid shows two scenes per row at 320, 390 and 430 px and five at 1350 and 1440 px.
 
 ## 0.5.0
 
