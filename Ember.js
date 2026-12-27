@@ -843,7 +843,7 @@ function discoverySelection(scene) {
   }
   new MutationObserver(records=>{
     if(records.some(r=>r.target===document.documentElement || r.target.closest?.('.top-nav,.detail-header') ||
-       [...r.addedNodes,...r.removedNodes].some(n=>n.matches?.('.grid-card,.top-nav,.detail-container,.row,.LoadingIndicator') || n.querySelector?.('.detail-container,.grid-card,.top-nav')))) schedule();
+       [...r.addedNodes,...r.removedNodes].some(n=>n.matches?.('.grid-card,.top-nav,.detail-container,.row,.LoadingIndicator,.paginationIndex') || n.querySelector?.('.detail-container,.grid-card,.top-nav,.LoadingIndicator,.paginationIndex')))) schedule();
     else if(location.pathname+location.search!==lastPath) schedule();
     lastPath=location.pathname+location.search;
   }).observe(document.documentElement,{childList:true,subtree:true,attributeFilter:['data-ember-locale','aria-expanded','hidden']});
