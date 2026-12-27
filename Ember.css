@@ -260,6 +260,7 @@ body .scene-tabs .scene-header {font-size:23px;letter-spacing:-.025em;line-heigh
 body .scene-tabs .badge-secondary {background:#262626;color:#eee;border:1px solid #393939;border-radius:20px;padding:5px 10px}
 body .scene-tabs .badge-secondary:hover {border-color:var(--ember);color:var(--ember)}
 body .scene-player-container .video-js .vjs-control-bar {background:linear-gradient(transparent,#000e)}
+body .video-js .vjs-control-bar button:focus-visible {outline:2px solid var(--ember)!important;outline-offset:-3px}
 body .scene-player-container .video-js .vjs-play-progress,
 body .scene-player-container .video-js .vjs-volume-level {background:var(--ember)}
 /* Optional plugins own their content, ranking, tasks and navigation. */
