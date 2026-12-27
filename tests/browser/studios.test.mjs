@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import {artworkServer, base, eventually, firstId, gql, pixel, test} from './helper.mjs';
+
+const path = '/plugins/ember-studios', ready = '.esm-review article';
+const studio = (id, name, scene_count = 0) => ({id:String(id), name, scene_count});
+const person = (id, name, alias_list = []) => ({id:String(id), name, alias_list});
+const missing = studios => ({data:{findStudios:{studios}}});
+const portraits = (people, blank = []) => () => ({data:{findPerformers:{performers:people}, blank:{performers:blank.map(id => ({id}))}}});
+const review = {
+  EmberMissing:() => missing([studio(7001, 'Zoé Martin (OnlyFans)'), studio(7002, 'Other <i>'), studio(7003, 'No Portrait')]),
+  EmberPortraits:portraits([person(1, 'Zoe M', ['zoé-martin']), person(2, 'No Portrait'), person(3, 'Someone Else')], ['2'])
+};
+const card = (page, id) => page.locator(`.esm-list article:has(a[href="/studios/${id}"])`);
+const titles = page => page.locator('.esm-title').allTextContents();
+
+test('names are matched to local portraits, best first', async open => {
+  const page = await open({path, ready, mock:review});
+  assert.deepEqual(await titles(page), ['Zoé Martin (OnlyFans)', 'No Portrait', 'Other <i>']);
+  assert.equal(await page.locator('.esm-review header strong').textContent(), '3 without a logo');
+  assert.deepEqual(await card(page, 7001).locator('.esm-person > span:first-of-type').allTextContents(), ['Zoe MName or alias']);
+  assert.equal(await card(page, 7003).locator('.esm-person').count(), 0, 'a performer without a portrait is not offered');
+  await page.locator('.esm-tools input').fill('other');
+  assert.deepEqual(await titles(page), ['Other <i>']);
+  await page.locator('.esm-tools input').fill('zzz');
+  await page.locator('.esm-list:has-text("No matching studios.")').waitFor();
+});
+
+test('a kept preview is remembered by the server and can be reviewed again', async open => {
+  const art = artworkServer(), page = await open({path, ready, art, mock:review});
+  await card(page, 7002).locator('button:has-text("Keep icon")').click();
+  await eventually(async () => assert.equal((await titles(page)).length, 2));
+  const again = await open({path, ready, art, mock:review});
+  assert.ok(!(await titles(again)).includes('Other <i>'));
+  await again.locator('.esm-tools select').selectOption({label:'Kept as default · 1'});
+  await card(again, 7002).locator('button:has-text("Review again")').click();
+  await again.locator('.esm-tools option:has-text("Kept as default · 0")').waitFor({state:'attached'});
+});
+
+test('a failed or unavailable save keeps the studio in the list', async open => {
+  const art = artworkServer();
+  const failing = await open({path, ready, mock:review, art:args => args.action === 'reviewKeep' ? {errors:[{message:'simulated'}]} : art(args)});
+  await card(failing, 7002).locator('button:has-text("Keep icon")').click();
+  await failing.locator('.esm-info:has-text("Could not save your choice.")').waitFor();
+  assert.equal((await titles(failing)).length, 3);
+  const down = await open({path, ready, mock:review, art:() => ({errors:[{message:'simulated'}]})});
+  assert.ok(await card(down, 7002).locator('button:has-text("Keep icon")').isDisabled());
+});
+
+test('a portrait becomes the logo only after confirmation, and only if still missing', async open => {
+  for (const [now, saved] of [[[studio(7001, 'Zoé Martin (OnlyFans)')], 1], [[studio(7001, 'Renamed')], 0]]) {
+    const page = await open({path, ready, mock:{...review,
+      EmberCheck:() => missing(now)}});
+    await page.context().route('**/performer/1/image', route => route.fulfill({contentType:'image/png', body:Buffer.from(pixel.split(',')[1], 'base64')}));
+    await card(page, 7001).locator('.esm-person').click();
+    const dialog = page.locator('dialog.esm-dialog');
+    await dialog.waitFor();
+    assert.ok(!page.calls.some(c => c.name === 'EmberLogo'));
+    await dialog.locator('button:has-text("Use as studio logo")').click();
+    if (saved) {
+      await page.locator('.esm-info:has-text("logo saved")').waitFor();
+      assert.equal(await card(page, 7001).count(), 0);
+    } else await dialog.locator('p:has-text("Studio changed.")').waitFor();
+    assert.deepEqual(page.calls.filter(c => c.name === 'EmberLogo').map(c => c.variables.input), saved ? [{id:'7001', image:pixel}] : []);
+  }
+});
+
+test('manual search, pages of twelve and French', async open => {
+  const page = await open({path, ready, lang:'fr-FR', mock:{...review,
+    EmberMissing:() => missing(Array.from({length:30}, (_, i) => studio(7100 + i, 'Studio ' + String(i + 1).padStart(2, '0'))))}});
+  assert.equal(await page.locator('.esm-review h1').textContent(), 'Revue des studios');
+  assert.equal(await page.locator('.esm-review footer span').textContent(), '1–12 / 30');
+  for (const range of ['13–24 / 30', '25–30 / 30']) {
+    await page.locator('.esm-review footer button').last().click();
+    assert.equal(await page.locator('.esm-review footer span').textContent(), range);
+  }
+  assert.ok(await page.locator('.esm-review footer button').last().isDisabled());
+  const last = card(page, 7129);
+  await last.locator('input').fill('some');
+  await last.locator('.esm-results button').click();
+  await last.locator('.esm-person:has-text("Recherche manuelle")').waitFor();
+});
+
+test('the studio list links to the review', async open => {
+  const page = await open({path:'/studios'});
+  await page.locator('.esm-launch:has-text("Review studios")').click();
+  await page.waitForURL(base + path);
+});
+
+// Stash's Content-Security-Policy (img-src data: *) refuses the blob: images used for the stills.
+test('studios without a logo show stills of their scenes', {todo:'blob: images are blocked by the Stash CSP'}, async (open, t) => {
+  const id = await firstId('scenes');
+  if (!id) return t.skip('no scene in this library');
+  const {findScene} = await gql('query($id:ID!){findScene(id:$id){id paths{screenshot vtt sprite}}}', {id});
+  const scene = {...findScene, studio:{id:'7001'}, performers:[]};
+  const page = await open({path, ready, mock:{...review,
+    EmberMissing:() => missing([studio(7001, 'With scenes', 2)]),
+    EmberStudioStill:() => ({data:{s7001:{scenes:[scene, {...scene, id:'900001'}]}}})}});
+  await page.locator('.esm-default:not(:has-text("Loading"))').waitFor();
+  assert.equal(await page.locator('.esm-default .esm-cell').count(), 2);
+});
