@@ -587,7 +587,10 @@ body .ember-artwork>img {display:block!important;visibility:visible!important;wi
 body .detail-header[data-ember-art] {isolation:isolate}
 body .detail-header[data-ember-art]>.background-image-container {display:none!important}
 body .detail-header>.ember-artwork {z-index:-1}
-body .detail-header>.ember-artwork:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0009,#0003),linear-gradient(transparent 25%,#000b)}
+body .detail-header>.ember-artwork:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0009 var(--ember-veil,45%),#0003),linear-gradient(transparent 25%,#000b)}
+@media(max-width:1199.98px){body .detail-header>.ember-artwork {--ember-veil:75%}}
+body .detail-header:not(.edit) .favorite-button.not-favorite:not(:hover) {color:#ccd5dc!important}
+body .detail-header:not(.edit) .favorite-button svg {filter:drop-shadow(0 1px 3px #000)}
 html.ember-plain body .detail-header>.ember-artwork {display:none}
 /* The native category image is never shown: do not keep its place where it only pushes the title away. */
 html.ember-plain body #tag-page .detail-header:not(.edit,.sticky) {min-height:0}
