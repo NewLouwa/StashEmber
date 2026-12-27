@@ -898,6 +898,9 @@ function discoverySelection(scene) {
     };
     const footer=node('div','ember-art-row');
     const heading=node('h3','',tag?t('Category cover','Couverture de catégorie'):t('Banner','Bannière'));
+    heading.id='ember-art-title';d.setAttribute('aria-labelledby',heading.id);
+    info.setAttribute('role','status');
+    file.setAttribute('aria-label',t('Image file','Fichier image'));url.setAttribute('aria-label',url.placeholder);
     d.append(heading,info,preview,file,line,options,choices,footer);
     document.body.append(d);
     let pending,attempt=0,importing=false,busy=false,stored=true;
