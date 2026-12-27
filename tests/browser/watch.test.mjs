@@ -278,3 +278,54 @@ watchTest('the full screen button stays inside the player beside the related vid
     });
   }
 });
+
+watchTest('a video left while playing does not make the next one look like it plays', async (open, t) => {
+  const page = await watch(open, {mock:{FindScenes:async ({real}) => {
+    const answer = await real({filter:{per_page:3}, scene_filter:{}, scene_ids:undefined}), found = answer.data.findScenes;
+    found.scenes = found.scenes.filter(s => s.id !== id);
+    return answer;
+  }}});
+  const link = page.locator('.ember-rail > a').first();
+  if (!await link.waitFor().then(() => true, () => false)) return t.skip('only one scene in this library');
+  const player = page.locator('.VideoPlayer .video-js');
+  if (!await player.evaluate(n => n.player.play().then(() => true, () => false))) return t.skip('this browser cannot play the first scene');
+  await page.waitForSelector('.VideoPlayer .video-js.vjs-playing');
+  const next = await link.getAttribute('href');
+  await link.click();
+  await page.waitForURL(base + next);
+  await page.waitForTimeout(1500);
+  assert.deepEqual(await player.evaluate(n => [n.querySelector('video').paused, n.classList.contains('vjs-playing')]), [true, false]);
+});
+
+test('the queue shortcut opens the video information again', async (open, t) => {
+  if (!id) return t.skip('no scene in this library');
+  const page = await open({path:'/scenes'});
+  await page.locator('.scene-card a.scene-card-link').first().click();
+  const toggle = page.locator('.ember-info-toggle'), panel = page.locator('.scene-tabs > .tab-content');
+  await toggle.waitFor();
+  for (const again of [false, true]) {
+    await page.keyboard.press('q');
+    await panel.waitFor({timeout:2000});
+    assert.equal(await page.locator('.scene-tabs .nav-link.active').getAttribute('data-rb-event-key'), 'scene-queue-panel');
+    if (!again) await toggle.click();
+    if (!again) assert.ok(!await panel.isVisible());
+  }
+});
+
+watchTest('a vertical video opens with its top and its controls on screen', async open => {
+  const portrait = async ({real}) => {
+    const answer = await real();
+    for (const file of answer.data.findScene.files) Object.assign(file, {width:720, height:1280});
+    return answer;
+  };
+  for (const [width, height, nativeWatch] of [[1440, 900], [1280, 720], [768, 1024], [1440, 900, true]]) {
+    const page = await watch(open, {others:9, width, height, settings:{nativeWatch}, mock:{FindScene:portrait}});
+    await page.locator('.VideoPlayer.portrait .vjs-control-bar').waitFor({state:'attached'});
+    await page.waitForTimeout(600);
+    const box = selector => page.locator(selector).first().evaluate(n => n.getBoundingClientRect().toJSON());
+    const [bar, player, controls] = [await box('.top-nav'), await box('.VideoPlayer .video-js'), await box('.vjs-control-bar')];
+    const at = `${width}x${height}${nativeWatch ? ' native' : ''}`;
+    assert.ok(player.top >= bar.bottom - 1, `${at}: the video starts at ${player.top}, the bar ends at ${bar.bottom}`);
+    assert.ok(controls.bottom <= height + 1, `${at}: the controls end at ${controls.bottom}`);
+  }
+});
