@@ -760,11 +760,11 @@ function discoverySelection(scene) {
   }
   new MutationObserver(records=>{
     if(records.some(r=>r.target===document.documentElement || r.target.closest?.('.top-nav,.detail-header') ||
-       [...r.addedNodes].some(n=>n.matches?.('.grid-card,.top-nav,.detail-container,.row') || n.querySelector?.('.detail-container,.grid-card,.top-nav')))) schedule();
-    else if(location.pathname!==lastPath) schedule();
-    lastPath=location.pathname;
+       [...r.addedNodes,...r.removedNodes].some(n=>n.matches?.('.grid-card,.top-nav,.detail-container,.row') || n.querySelector?.('.detail-container,.grid-card,.top-nav')))) schedule();
+    else if(location.pathname+location.search!==lastPath) schedule();
+    lastPath=location.pathname+location.search;
   }).observe(document.documentElement,{childList:true,subtree:true,attributeFilter:['data-ember-locale','aria-expanded','hidden']});
-  let lastPath=location.pathname;
+  let lastPath=location.pathname+location.search;
   document.addEventListener('transitionend',e=>{if(e.target.matches?.('.navbar-collapse'))schedule()});
   addEventListener('resize',schedule,{passive:true});
   addEventListener('popstate',schedule);
