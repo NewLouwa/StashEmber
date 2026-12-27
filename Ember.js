@@ -460,7 +460,7 @@ function discoverySelection(scene) {
     if(native)return null;
     if(movie)return h(MovieShelf,{scene,movie,fr});
     if(!enabled||result===false)return h(Shelf,{scene});
-    if(error)return h(React.Fragment,null,h(LoneTools,{scene,fr}),h('button',{className:'btn btn-secondary order-last',onClick:refresh},fr?'Réessayer':'Retry'));
+    if(error)return h(React.Fragment,null,h(Shelf,{scene}),h('button',{className:'btn btn-secondary order-last',onClick:refresh},fr?'Réessayer':'Retry'));
     if(!choices||loading||!ids.length)return h(LoneTools,{scene,fr});
     const found=new Map((data?.findScenes?.scenes||[]).map(s=>[String(s.id),s]));
     const section=(key,title)=>{
@@ -487,7 +487,9 @@ function discoverySelection(scene) {
       observer.observe(document.querySelector('#root')||document.body,{childList:true,subtree:true});
       return ()=>observer.disconnect();
     },[scene.id]);
-    const chosen=React.useMemo(()=>native||related?[]:discoverySelection(scene),[scene.id,native,related]);
+    // Stash refuses the whole list when one of its videos was deleted.
+    const [stale,setStale]=React.useState(false);
+    const chosen=React.useMemo(()=>native||related||stale?[]:discoverySelection(scene),[scene.id,native,related,stale]);
     const studio = scene.studio?.id;
     const artist = scene.performers?.[0]?.id;
     const field = studio ? 'studios' : 'performers';
@@ -497,6 +499,7 @@ function discoverySelection(scene) {
         scene_filter:{[field]:{value:[String(id)],modifier:'INCLUDES'}}},
       skip:!!native || (!chosen.length && !id), fetchPolicy:'cache-first'
     });
+    React.useEffect(()=>{if(error&&chosen.length)setStale(true)},[error,chosen]);
     if (native) return null;
     const found=data?.findScenes?.scenes || [];
     const items = chosen.length ? chosen.map(id=>found.find(s=>Number(s.id)===id)).filter(Boolean) : data?.findScenes?.scenes?.filter(s=>s.id!==scene.id).slice(0,8);
