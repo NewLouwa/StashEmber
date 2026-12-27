@@ -15,6 +15,8 @@ const lists = {
 };
 const scoped = page => page.waitForSelector('html.ember-scoped');
 const placeholder = (page, text) => eventually(async () => assert.equal(await page.locator(top).getAttribute('placeholder'), text));
+// Stash's player takes the focus once it is ready, also from a field in use.
+const settled = (page, path) => path === '/' ? null : page.waitForFunction(() => document.activeElement.closest('.VideoPlayer'));
 const pathOf = page => new URL(page.url()).pathname;
 const searched = (page, name, q) => eventually(() =>
   assert.ok(page.calls.some(c => c.name === name && c.variables.filter?.q === q), name + ' did not search ' + q));
@@ -76,6 +78,7 @@ test('/ focuses the bar on every page and stays a character in fields', async op
   const scene = await firstId('scenes');
   for (const path of ['/', ...scene ? ['/scenes/' + scene] : []]) {
     const other = await open({path});
+    await settled(other, path);
     await other.locator(top).waitFor();
     await other.keyboard.press('/');
     assert.ok(await other.locator(top).evaluate(n => n === document.activeElement), path);
@@ -107,6 +110,7 @@ test('tablets search from an icon away from lists', async (open, t) => {
   const scene = await firstId('scenes');
   for (const path of ['/', ...scene ? ['/scenes/' + scene] : []]) {
     const page = await open({path, width:800});
+    await settled(page, path);
     const icon = page.locator('.ember-phone-search');
     assert.ok(!await page.locator(top).isVisible());
     await icon.click();
