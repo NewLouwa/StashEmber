@@ -79,10 +79,10 @@ body input[type=range] {accent-color:var(--ember)}
 body .scene-card .card-popovers .btn {padding:4px 7px}
 body .scene-card .card-popovers {flex-wrap:wrap}
 body .scene-card .studio-overlay {opacity:1;right:6px;top:7px;max-width:47%}
-body .scene-card .studio-overlay a[data-ember-name] {display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#000c;color:#eee;font:12px Arial;border-radius:3px;padding:4px 6px}
+body .scene-card .studio-overlay a {display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#000c;color:#eee;font:12px Arial;letter-spacing:normal;text-shadow:none;border-radius:3px;padding:4px 6px}
 body .scene-card .studio-overlay a[data-ember-name]::before {content:attr(data-ember-name)}
 body .scene-card .studio-overlay a[data-ember-name] img {display:none}
-body .scene-card .studio-overlay a[data-ember-name]:hover {color:var(--ember)}
+body .scene-card .studio-overlay a:hover {color:var(--ember)}
 @media(min-width:1200px){
  body .row.justify-content-center > .tag-card.zoom-1 {width:calc(25% - 16px)!important;margin:8px;padding:0}
  body :where(.ember-info-layout) > .scene-tabs.order-xl-first {order:3!important;max-height:calc(100vh - 118px);padding:0 16px}
@@ -94,7 +94,7 @@ body .scene-card .studio-overlay a[data-ember-name]:hover {color:var(--ember)}
 @media(max-width:575px){
  body .scene-card .card-popovers .btn {font-size:11px;padding:4px}
  body .scene-card .card-section-title {font-size:13px}
- body .scene-card .studio-overlay a[data-ember-name] {font-size:10px;padding:3px}
+ body .scene-card .studio-overlay a {font-size:10px;padding:3px}
  body .scene-card .rating-banner[data-rating100]::after {font-size:10px}
 }
 
