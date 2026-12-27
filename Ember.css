@@ -146,7 +146,7 @@ body .top-nav .navbar-collapse .nav-link :is(a,button):focus-visible {outline:2p
   html.ember-library-menu body .top-nav .navbar-collapse .nav-link .btn {
     height:auto;text-transform:none;white-space:normal
   }
-  html.ember-library-menu body .top-nav .navbar-collapse .nav-link .nav-menu-icon {display:block!important}
+  html.ember-library-menu body .top-nav .navbar-collapse .nav-link .nav-menu-icon {display:inline-block!important}
   html.ember-library-menu body .sticky-top, html.ember-library-menu body .sticky.detail-header, html.ember-library-menu body .item-list-container .sidebar,
   html.ember-library-menu body .item-list-container .filtered-list-toolbar.has-selection {top:68px!important}
   html.ember-library-menu body .sidebar-toggle-button-container .sidebar-toggle-button {top:76px}
