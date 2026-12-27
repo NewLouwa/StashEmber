@@ -1177,8 +1177,9 @@ function discoverySelection(scene) {
         try{
           const r=await fetch(local(s.paths.screenshot));
           if(!r.ok||!/^image\/(jpeg|png|webp|gif|avif)/i.test(r.headers.get('Content-Type')||''))return;
-          const url=URL.createObjectURL(await r.blob()),i=new Image();
-          try{i.src=url;await i.decode()}finally{URL.revokeObjectURL(url)}
+          await r.blob();
+          // Stash's policy blocks blob: images, so load the checked still by its address.
+          const i=await still(s.paths.screenshot);
           const cell=el('div','esm-cell');cell.append(i);return cell;
         }catch{}
       }))).filter(Boolean);
@@ -1197,12 +1198,11 @@ function discoverySelection(scene) {
   }
   async function decorate(img){
     const id=img.src.match(/\/studio\/(\d+)\/image(?:[?#]|$)/)?.[1];
-    if(!id||mounted.has(img))return;
+    // Stash marks its own placeholder: a studio with a real logo needs no lookup.
+    if(!id||mounted.has(img)||!/[?&]default=true(&|$)/.test(img.src))return;
     const entry={src:img.src};
     mounted.set(img,entry);
     try {
-      const row=(await missing()).get(id);
-      if(!row?.scene_count||!img.isConnected)return;
       const grid=await tiles(id);
       if(!grid||!img.isConnected||mounted.get(img)!==entry||img.src!==entry.src)return;
       const parent=img.parentElement;
