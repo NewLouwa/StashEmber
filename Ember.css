@@ -26,7 +26,9 @@ body .top-nav {padding-inline:3%;border-block:1px solid #252525;box-shadow:none}
 .ember-search input::placeholder {color:#bcbcbc}
 .ember-search button {background:var(--ember);border:0;border-radius:0 4px 4px 0;width:68px;color:#080808}
 html {scroll-padding-top:70px}
+body {--ember-bar:49px}
 @media(min-width:1200px){
+  body {--ember-bar:109px}
   html {scroll-padding-top:120px}
   body {padding-top:109px!important}
   body .top-nav {height:109px;flex-wrap:wrap;align-content:space-between;padding:15px 3% 0}
@@ -132,7 +134,7 @@ body .top-nav .navbar-collapse .nav-link :is(a,button):focus-visible {outline:2p
 
 /* Ember 0.5.0 • Companion for Stash's existing 1800px library menu */
 @media (min-width:1200px) and (max-width:1799.98px) {
-  html.ember-library-menu body {padding-top:68px!important}
+  html.ember-library-menu body {--ember-bar:68px;padding-top:68px!important}
   html.ember-library-menu body .top-nav.navbar-expand-xl {height:68px;align-items:center;align-content:center;padding:0 2%}
   html.ember-library-menu body .top-nav.navbar-expand-xl .navbar-collapse {
     position:absolute;top:100%;left:0;right:0;max-height:calc(100dvh - 68px);
@@ -171,6 +173,7 @@ body .scl-dialog {background:#151515;border-color:#393939}
 body .scl-dialog .scl-row:has(input:checked) {background:#ff99000c}
 body .scl-dialog input {accent-color:var(--ember)}
 @media(min-width:1200px){
+ body:has(.top-nav.scl-nav) {--ember-bar:68px}
  body:has(.top-nav.scl-nav) :is(.sticky.detail-header,.item-list-container .sidebar,.filtered-list-toolbar.has-selection) {top:68px!important}
  body:has(.top-nav.scl-nav) .detail-body :is(.sidebar-pane,.sidebar,.filtered-list-toolbar.has-selection) {top:118px!important}
  body:has(.top-nav.scl-nav) .detail-body .sidebar-toggle-button-container .sidebar-toggle-button {top:126px}
@@ -361,8 +364,11 @@ body .row:has(> .ember-rail)>.scene-divider {display:none!important}
 }
 
 @media(max-width:767.98px){html body .top-nav.navbar .navbar-collapse.show {bottom:100%;top:auto}}
+/* Start with the whole player on screen, below the bar and the page margins. */
+body .VideoPlayer {max-height:calc(100svh - var(--ember-bar) - var(--ember-gap,7px))}
+@media(min-width:576px){body .row:has(> .ember-rail) {--ember-gap:calc(20px + var(--ember-inset,7px))}}
 body .row:has(> .ember-rail) .VideoPlayer:not(.portrait) {height:auto;max-height:none}
-body .row:has(> .ember-rail) .VideoPlayer:not(.portrait) .video-wrapper {height:auto;aspect-ratio:16/9;max-height:78vh}
+body .row:has(> .ember-rail) .VideoPlayer:not(.portrait) .video-wrapper {height:auto;aspect-ratio:16/9;max-height:min(78vh,calc(100svh - var(--ember-bar) - var(--ember-gap,7px) - 4px))}
 body .row:has(> .ember-rail) .video-js:not(.vjs-fullscreen) {width:100%;min-width:0;max-width:100%;height:100%}
 @media(min-width:1000px) and (max-width:1249.98px){body .row:has(> .ember-rail) .video-js:not(.vjs-fullscreen) .vjs-control-bar {font-size:12px}}
 @media(max-width:575px){
@@ -374,7 +380,7 @@ body .row:has(> .ember-rail) .video-js:not(.vjs-fullscreen) {width:100%;min-widt
 }
 .ember-sections {display:none}
 @media(min-width:1200px){
- html body:has(.top-nav.scl-nav .ember-sections) {padding-top:114px!important}
+ html body:has(.top-nav.scl-nav .ember-sections) {--ember-bar:114px;padding-top:114px!important}
  html body .top-nav.scl-nav.navbar:has(.ember-sections) {height:114px!important;padding-bottom:46px!important}
  .top-nav.scl-nav .ember-sections {display:flex;position:absolute;bottom:0;left:3%;width:94%;height:46px;justify-content:center}
  .ember-sections a {flex:1;max-width:210px;line-height:44px;text-align:center;text-transform:uppercase;font-size:14px;font-weight:bold;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:2px solid transparent}
@@ -386,7 +392,7 @@ body .row:has(> .ember-rail) .video-js:not(.vjs-fullscreen) {width:100%;min-widt
  html body .top-nav.scl-nav:has(.ember-sections) .navbar-collapse.show {max-height:calc(100dvh - 116px);background:#000!important}
 }
 @media(min-width:1200px){
- html body:has(.top-nav.scl-nav.navbar .ember-sections) #root .main:has(.ember-rail) {padding-top:48px}
+ html body:has(.top-nav.scl-nav.navbar .ember-sections) #root .main:has(.ember-rail) {--ember-inset:48px;padding-top:48px}
  html body:has(.top-nav.scl-nav.navbar .ember-sections) .top-nav.scl-nav .navbar-collapse.show {z-index:5}
  .ember-sections>a[aria-expanded]::after {content:" ▾"}
  .ember-sections>a[aria-expanded=true] {border-color:var(--ember);background:#191919}
