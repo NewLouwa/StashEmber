@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {eventually, firstId, test} from './helper.mjs';
+import {copies, eventually, firstId, test} from './helper.mjs';
 
 const top = '.top-nav .ember-search input';
 const native = '.filtered-list-toolbar .search-term-input input:visible, .sidebar-search-container input:visible';
@@ -147,4 +147,33 @@ test('phones open the bar from its icon and close it with Escape', async open =>
   await page.keyboard.press('Escape');
   assert.ok(!await page.locator(top).isVisible());
   await page.waitForSelector('.ember-phone-search.ember-active');
+});
+
+// Two searches with the same results, one without: Stash shows an earlier search from its cache.
+const results = {FindScenes:request => request.variables.filter?.q === 'none' ? copies(0)(request) : copies(3)(request)};
+for (const [name, terms] of Object.entries({
+  'back from an empty one':['none', 'one', 'none', 'one'],
+  'with the same videos':['one', 'none', 'two', 'one']
+})) test('the list title follows a repeated search ' + name, async open => {
+  const page = await open({path:'/scenes', mock:results}), title = page.locator('.ember-browse h3');
+  await scoped(page);
+  await page.locator('.scene-card').first().waitFor();
+  for (const term of terms) {
+    await page.locator(top).fill(term);
+    await eventually(() => assert.equal(new URL(page.url()).searchParams.get('q'), term));
+    if (term === 'none') await page.locator('.ember-no-results').waitFor();
+    else await page.locator('.scene-card').first().waitFor();
+    await page.waitForTimeout(200);
+  }
+  await eventually(async () => assert.deepEqual(await title.allTextContents(), ['one · Videos']), 2000);
+});
+
+test('the galleries list has one name', async open => {
+  for (const [lang, name] of [['en-US', 'Galleries'], ['fr-FR', 'Albums photo']]) {
+    const page = await open({path:'/galleries?q=a', lang, mock:{FindGalleries:async ({real}) => {
+      return real({filter:{per_page:1}});
+    }}});
+    await page.locator('.gallery-card').first().waitFor();
+    await eventually(async () => assert.equal(await page.locator('.ember-browse h3').textContent(), 'a · ' + name));
+  }
 });
