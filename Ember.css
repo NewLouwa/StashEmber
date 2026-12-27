@@ -428,7 +428,14 @@ body .grid-card.tag-card .card-section :is(button,a,input) {pointer-events:auto}
  body .grid-card.gallery-card.zoom-1 .card-popovers {position:absolute;bottom:2px;left:8px;z-index:2}
  body .grid-card.gallery-card.zoom-1 hr {display:none}
 }
-body .top-nav .ember-search input:focus {outline:1px solid var(--ember)}
+@media(min-width:1200px){
+ /* One ring around both halves of the pill. */
+ body .top-nav .ember-search input {border:solid transparent;border-width:2px 2px 2px 0;padding:10px 14px 10px 0}
+ body .top-nav .ember-search button {border:solid transparent;border-width:2px 0 2px 2px}
+ body .top-nav .ember-search:focus-within :is(input,button) {outline:none;border-color:var(--ember)}
+ body .top-nav .ember-search button:focus-visible {color:var(--ember)}
+}
+@media(max-width:1199.98px){body .top-nav .ember-search input:focus {outline:2px solid var(--ember);outline-offset:-2px}}
 body .top-nav .ember-search button:hover {color:var(--ember)}
 @media(max-width:1199px){
  html body .top-nav.navbar .navbar-collapse.show .nav-link .btn {justify-content:flex-start!important}
