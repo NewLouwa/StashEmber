@@ -111,6 +111,8 @@ body .image-card .preview-button button.btn:is(:hover,:focus-visible) {backgroun
  body .sticky.detail-header {top:109px}
  body .detail-body .sidebar-pane,body .detail-body .sidebar,body .detail-body .filtered-list-toolbar.has-selection {top:159px}
  body .detail-body .sidebar-toggle-button-container .sidebar-toggle-button {top:167px}
+ /* The panel must fit under the bar and the sticky header, or the end of the page pushes its top behind them. */
+ body .detail-body .sidebar-pane:not(.hide-sidebar) .sidebar {height:calc(100vh - var(--ember-bar) - 50px)}
 }
 
 /* Compact utility rail for installations with additional buttons */
