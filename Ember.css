@@ -829,10 +829,19 @@ body .show>.btn-secondary.dropdown-toggle,body .btn-secondary:focus-visible {
 body input[type=range].zoom-slider {accent-color:var(--ember)}
 body .zoom-slider::-webkit-slider-thumb {background-color:var(--ember)}
 body .zoom-slider::-moz-range-thumb {background-color:var(--ember)}
+body input[type=range].zoom-slider::-webkit-slider-runnable-track {background:#4a4a4a}
+body input[type=range].zoom-slider::-moz-range-track {background:#4a4a4a}
+body .nav-pills .nav-link.active {background-color:var(--ember);color:#111}
+body .edit-filter-dialog .criterion-list .card .filter-item-header:focus {border-color:var(--ember);box-shadow:inset 0 0 0 .1rem var(--ember)}
+body :is(.search-item,.PerformerTagger-performer,.StudioTagger-studio,.StudioTagger-tag,.TagTagger-studio,.TagTagger-tag),
+body .sidebar .sidebar-footer,body :is(.table-list,.package-manager) table :is(thead,.border-row),
+body #scene-edit-details .edit-buttons-container,body #queue-viewer .queue-controls {background-color:#202020}
+body #tasks-panel .tasks-panel-queue {background-color:#000}
+body :is(.sidebar-section,.sidebar-toggle-button-container .sidebar-toggle-button) {border-color:#393939}
 body :is(.dropdown-menu,.modal-content,.popover,.popover-body,.popover-header,.modal-header,.modal-footer,.modal-body,.dropdown-header,.dropdown-divider,.list-group-item) {
  border-color:#363636;color:#eee
 }
-body :is(.popover-header,.modal-header,.modal-footer,.dropdown-header) {background-color:#1b1b1b}
+body :is(.popover-header,.modal-header,.modal-body,.modal-footer,.dropdown-header) {background-color:#1b1b1b}
 body .modal-content .close {color:white;text-shadow:none}
 body .dropdown-menu .dropdown-item:not(.active):not(:disabled):not(.disabled) {color:#eee;background-color:transparent}
 body .dropdown-menu .dropdown-item:not(.active):not(:disabled):not(.disabled):is(:hover,:focus,:active),
