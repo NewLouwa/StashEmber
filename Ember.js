@@ -1,5 +1,11 @@
-/* Stash Ember • one search bar: global on Home, scoped to the list on screen elsewhere. */
+/* Each section below installs on its own: one that fails must not stop the next ones. */
 (() => {
+const section = install => {
+  try { install(); } catch (e) { console.error('Stash Ember', e); }
+};
+
+/* Stash Ember • one search bar: global on Home, scoped to the list on screen elsewhere. */
+section(() => {
   const root = document.documentElement;
   const names = {
     '/scenes':['videos','des vidéos'], '/scenes/markers':['markers','des marqueurs'],
@@ -124,10 +130,10 @@
   queue();
   new MutationObserver(()=>{mount();queue()}).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['value','data-ember-locale']});
   addEventListener('resize',queue,{passive:true});
-})();
+});
 
 /* Convert the native studio artwork to a compact, linked name. */
-;(() => {
+section(() => {
   function label(img) {
     const link = img.closest('.scene-card .studio-overlay a');
     if (!link) return;
@@ -146,10 +152,10 @@
       }
     }
   }).observe(document.documentElement, {subtree:true, childList:true, attributeFilter:['alt']});
-})();
+});
 
 /* Detect an existing collapsed library menu without changing its entries. */
-;(() => {
+section(() => {
   let last;
   const refresh = () => {
     const toggle = document.querySelector('.top-nav .nav-menu-toggle');
@@ -163,10 +169,10 @@
   window.addEventListener('resize', refresh, {passive:true});
   window.addEventListener('load', refresh, {once:true});
   refresh();
-})();
+});
 
 /* Display preferences only. Reuse the configuration already cached by Stash. */
-;(() => {
+section(() => {
   const api = window.PluginApi;
   if (!api?.GQL?.useConfigurationQuery || !api.patch?.before) return;
   const { React } = api;
@@ -214,10 +220,10 @@
   api.patch.before('MainNavBar.MenuItems', props => [{
     ...props, children:React.createElement(React.Fragment,null,props.children,React.createElement(Appearance))
   }]);
-})();
+});
 
 /* Read only the active Discovery home selection in this tab. */
-;(()=>{
+section(() => {
 function discoverySelection(scene) {
   try {
     if (!document.querySelector('script[src*="/plugin/discovery/javascript"]')) return [];
@@ -600,9 +606,9 @@ function discoverySelection(scene) {
 
 
 
-})();
+});
 /* Display only. Never change plugin preferences or library metadata. */
-;(() => {
+section(() => {
   const has=id=>!!document.querySelector('script[src*="/plugin/'+id+'/javascript"]');
   const el=(tag,cls,label)=>{
     const node=document.createElement(tag);
@@ -861,13 +867,13 @@ function discoverySelection(scene) {
   addEventListener('popstate',schedule);
   addEventListener('ember:address',schedule);
   schedule();
-})();
+});
 
 
 
 
 /* Discovery already owns the first home row. Keep its controls and cards. */
-;(() => {
+section(() => {
   let scheduled=false;
   function refresh(){
     scheduled=false;
@@ -895,9 +901,9 @@ function discoverySelection(scene) {
        [...r.addedNodes].some(n=>n.matches?.('.sd-home')||n.querySelector?.('.sd-home'))))queue()
   }).observe(document.documentElement,{subtree:true,childList:true,attributeFilter:['data-ember-locale']});
   queue();
-})();
+});
 /* Shared server artwork, kept separate from library metadata. */
-;(() => {
+section(() => {
   const node=(tag,cls,text)=>{
     const n=document.createElement(tag);
     if(cls)n.className=cls;
@@ -1192,10 +1198,10 @@ function discoverySelection(scene) {
     if(rs.some(r=>[...r.addedNodes].some(n=>n.matches?.(selector)||n.querySelector?.(selector))||r.target.closest?.('.detail-header,.tag-card')))schedule();
   }).observe(document.documentElement,{childList:true,subtree:true});
   addEventListener('popstate',schedule);schedule();
-})();
+});
 
 /* Home history comes from Stash, separately from Discovery's rankings. */
-;(() => {
+section(() => {
   const api=window.PluginApi;
   if(!api?.patch?.after || !api.GQL?.useConfigurationQuery)return;
   const R=api.React,h=R.createElement;
@@ -1278,10 +1284,10 @@ function discoverySelection(scene) {
     return enabled?h(R.Fragment,null,h(Row,{resume:true,fr,rows:lists[0]}),h(Row,{resume:false,fr,rows:lists[1]})):null;
   }
   api.patch.after('FrontPage',(...args)=>h(R.Fragment,null,h(History),args.at(-1)));
-})();
+});
 
 /* Studio fallbacks are views of local Stash assets. No generated logo is saved. */
-;(() => {
+section(() => {
   if (window.__emberStudios) return;
   window.__emberStudios = true;
   const fr = () => (document.documentElement.dataset.emberLocale || navigator.language).startsWith('fr');
@@ -1614,10 +1620,10 @@ function discoverySelection(scene) {
     });
     check(document.documentElement);install();
   }
-})();
+});
 
 /* Compact embedded Movie Splitter toolbar */
-;(() => {
+section(() => {
   function prepare(frame) {
     if (!frame.matches?.('dialog[data-movie-splitter] > iframe[data-movie-splitter]')) return;
     const doc = frame.contentDocument;
@@ -1677,4 +1683,5 @@ function discoverySelection(scene) {
   }
   document.addEventListener('load', event => prepare(event.target), true);
   document.querySelectorAll('iframe[data-movie-splitter]').forEach(prepare);
+});
 })();
