@@ -99,7 +99,9 @@ async function open({path = '/', width = 1440, height = 900, lang = 'en-US', set
   page.setDefaultTimeout(8000);
   page.calls = [];
   page.crashes = [];
-  page.on('pageerror', e => page.crashes.push(e.message));
+  // Stash's own player throws when its page is left while the video loads, with or without Ember.
+  const player = /\/assets\/ScenePlayer-|play\(\) request was interrupted/;
+  page.on('pageerror', e => { if (!player.test(e.stack + e.message)) page.crashes.push(e.message); });
   art ??= artworkServer();
   let ui;
   await context.route(url => url.origin !== base, route => route.abort());
