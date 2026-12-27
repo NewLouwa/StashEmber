@@ -110,3 +110,29 @@ test('the phone menu opens, lists categories and closes with Escape', async open
   await page.keyboard.press('Escape');
   await page.waitForSelector('.navbar-collapse:not(.show):not(.collapsing)', {state:'attached'});
 });
+
+const speak = (page, lang) => page.evaluate(value => { document.documentElement.dataset.emberLocale = value; }, lang);
+test('the shortcuts of the phone menu follow the language', async open => {
+  const page = await open({width:390, height:844, context:{hasTouch:true, isMobile:true}});
+  await page.locator('.nav-menu-toggle').click();
+  const link = page.locator('.navbar-collapse .ember-tools a[href="/tags"]');
+  await link.waitFor();
+  for (const [lang, name] of [['fr-FR', 'Catégories'], ['en-US', 'Categories']]) {
+    await speak(page, lang);
+    await eventually(async () => assert.deepEqual(await link.allTextContents(), [name]), 2000);
+  }
+});
+
+test('the section bar follows a menu that Stash translates later', async open => {
+  const page = await open({plugins});
+  const groups = page.locator('.ember-sections > a[href="/groups"]');
+  await groups.waitFor();
+  await speak(page, 'fr-FR');
+  await page.waitForTimeout(300);
+  // Stash changes the text in place once its language file has loaded.
+  await page.locator('.navbar-collapse a[href="/groups"]').evaluate(n => {
+    const texts = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) if (texts.currentNode.data === 'Groups') texts.currentNode.data = 'Groupes';
+  });
+  await eventually(async () => assert.equal(await groups.textContent(), 'Groupes'), 2000);
+});
