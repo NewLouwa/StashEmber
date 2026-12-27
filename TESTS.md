@@ -1,4 +1,20 @@
-# 0.5.0 checks
+# Local checks
+
+No report was recorded here for 0.7.2, 0.7.3, 0.8.0 and 0.8.1.
+
+## Unreleased
+
+Automated tests now live in the repository. [How to run them](tests/README.md).
+
+- `check_repo.py`: manifest, setting texts in both languages, JavaScript syntax and CSS braces.
+- `test_artwork.py`: every `artwork.py` operation, hostile input and simultaneous requests on a temporary database.
+- `browser/`: Home, menus, search, watch page, artwork editor and studio review in a disposable Stash 0.32.1. Companion plugins are simulated. These tests do not prove that the real ones work.
+
+Results for the release are not recorded yet.
+
+Checked by hand on Stash 0.32.1 with synthetic media: a PNG named `photo.jpg` is saved as a category cover, and an SVG named `.png` is refused. Compact grid shows two scenes per row at 320, 390 and 430 px and five at 1350 and 1440 px.
+
+## 0.5.0
 
 Stash 0.32.1 on Windows with a disposable library and synthetic images. Verified catalog install, upgrade from 0.4.0, removal, studio and performer mosaics, local file previews, persistence after reload and category graphics. Discovery and Insights integration checks used their browser interfaces. No media or settings from a real library are included.
 
