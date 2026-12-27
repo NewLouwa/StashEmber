@@ -1568,6 +1568,12 @@ section(() => {
     api.register.route(route,function Review(){
       const ref=R.useRef(null);
       R.useEffect(()=>{const root=ref.current;init(root).catch(()=>{root.textContent=t('Reload to retry.','Actualise la page pour réessayer.')})},[]);
+      R.useEffect(()=>{
+        // Stash puts its own title back just after the page changes: add to that one.
+        let own,title;
+        const wait=setTimeout(()=>{own=document.title;document.title=title=t('Studio review','Revue des studios')+' | '+own},100);
+        return ()=>{clearTimeout(wait);if(title&&document.title===title)document.title=own};
+      },[]);
       return R.createElement('section',{ref,className:'esm-review'});
     });
     check(document.documentElement);install();
