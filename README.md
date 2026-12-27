@@ -54,7 +54,7 @@ Add **Giffy** for GIFs and WebM, **Stash Audio** for music, **Storage Bar** for 
 
 - **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.8.3.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
 
-On Home, search opens `/scenes`. On a list page, the top bar searches only that list and replaces the Stash search field. On a performer, studio or category page, it searches the open tab. At widths where the top bar is hidden, the Stash field stays. Ember expects Stash at the site root. Shared artwork requires Python 3 with SQLite on the Stash server.
+On Home, search opens `/scenes`. On a list page, the top bar searches only that list and replaces the Stash search field. On a performer, studio or category page, it searches the open tab. On phones, the magnifier opens the bar. On tablets, the magnifier shows away from lists and each list keeps the Stash field. Press `/` to reach the search from any page where the bar or its magnifier shows. Ember expects Stash at the site root. Shared artwork requires Python 3 with SQLite on the Stash server.
 
 ## Studio review
 
@@ -80,7 +80,7 @@ These rows use the shared Stash history across Discovery profiles and work witho
 
 Below the player, near-square studio logos appear in a circle. Other logos use a rectangular frame that adapts to their proportions.
 
-Open **Video information** under the player to access the original Stash tabs. Hover over a similar or recommended video for a silent preview. Ember keeps the still if the preview is missing or reduced motion is enabled.
+Open **Video information** under the player to access the original Stash tabs. The panel stays open or closed from one video to the next in the same browser tab, and Stash's tab shortcuts, such as `e` to edit, open it. Hover over a similar or recommended video for a silent preview. Ember keeps the still if the preview is missing or reduced motion is enabled.
 
 On mobile, Movie Splitter groups resume, draft and export controls under **Actions**. Its back button follows the reader language.
 
@@ -103,7 +103,7 @@ Open Settings → Plugins → Stash Ember, choose your preferences and refresh t
 
 Open **Banner** on a studio or performer page. Choose a JPEG, PNG, GIF or WebP file up to 8 MB or preview a direct HTTPS image URL. If TPDB or StashDB is configured in Stash, click a source to request matching artwork. A studio may provide just a logo. Choose **Save**, or **Scene mosaic** to return to up to twelve associated thumbnails. These may contain explicit images. Turn on plain headers to hide the backdrop.
 
-Stash tags keep their original metadata. Open a category and select **Choose cover** to replace its default graphic. This covers category tiles and headers only. Scenes on the page remain visible. All users of this instance share the artwork. Back up stash-ember-art.sqlite in the writable parent directory of the plugin. The browser copies linked images to the server. Use a file if the host does not allow copying (CORS) or to keep a GIF animated, since a linked GIF is saved as a still image. To import a 0.5.0 image, open the editor in the original browser, choose “Preview old browser image” and save. This option appears when the server has no cover. Reset applies to all devices.
+Stash tags keep their original metadata. Open a category and select **Choose cover** to replace its default graphic. This covers category tiles and headers only. Scenes on the page remain visible. All users of this instance share the artwork. Back up stash-ember-art.sqlite in the writable parent directory of the plugin. The browser copies linked images to the server. Use a file if the host does not allow copying (CORS) or to keep a GIF animated, since a linked GIF is saved as a still image. To import a 0.5.0 image, open the editor in the original browser, choose “Preview old browser image” and save. This option appears when the server has no cover. Reset applies to all devices, so Ember asks before deleting a saved image. A change made on another device can take a minute to appear.
 
 ## Discovery and playback
 

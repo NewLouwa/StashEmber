@@ -54,7 +54,7 @@ Selon votre bibliothèque, ajoutez **Giffy** pour les GIF et WebM, **Stash Audio
 
 - **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.8.3.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
 
-Sur l’accueil, la recherche ouvre `/scenes`. Sur une page de liste, la barre du haut cherche uniquement dans cette liste et remplace le champ de Stash. Sur une fiche artiste, studio ou catégorie, elle cherche dans l’onglet ouvert. Aux largeurs où la barre du haut est masquée, le champ de Stash reste affiché. Ember suppose que Stash est servi à la racine du site. Les couvertures partagées nécessitent Python 3 avec SQLite sur le serveur Stash.
+Sur l’accueil, la recherche ouvre `/scenes`. Sur une page de liste, la barre du haut cherche uniquement dans cette liste et remplace le champ de Stash. Sur une fiche artiste, studio ou catégorie, elle cherche dans l’onglet ouvert. Sur téléphone, la loupe ouvre la barre. Sur tablette, la loupe apparaît hors des listes et chaque liste garde le champ de Stash. La touche `/` donne accès à la recherche sur toute page où la barre ou sa loupe est visible. Ember suppose que Stash est servi à la racine du site. Les couvertures partagées nécessitent Python 3 avec SQLite sur le serveur Stash.
 
 ## Revue des studios
 
@@ -80,7 +80,7 @@ Ces rangées utilisent l’historique partagé de Stash. Elles sont indépendant
 
 Sous le lecteur, les logos de studio presque carrés apparaissent dans un cercle. Les autres conservent un cadre rectangulaire adapté à leurs proportions.
 
-Ouvre **Informations de la vidéo** sous le lecteur pour retrouver les onglets de Stash. Survole une vidéo similaire ou recommandée pour lancer son aperçu muet. La miniature reste visible si l’extrait manque ou si la réduction des animations est activée.
+Ouvre **Informations de la vidéo** sous le lecteur pour retrouver les onglets de Stash. Le panneau reste ouvert ou fermé d’une vidéo à l’autre dans le même onglet du navigateur, et les raccourcis d’onglets de Stash, comme `e` pour modifier, l’ouvrent. Survole une vidéo similaire ou recommandée pour lancer son aperçu muet. La miniature reste visible si l’extrait manque ou si la réduction des animations est activée.
 
 Sur mobile, Movie Splitter regroupe la reprise, le brouillon et l’export dans **Actions**. Le bouton **Retour aux films** suit la langue du lecteur.
 
@@ -103,7 +103,7 @@ Dans Paramètres → Plugins → Stash Ember, choisir les options souhaitées pu
 
 Sur une fiche studio ou artiste, ouvrir **Bannière**. Importer un JPEG, PNG, GIF ou WebP de 8 Mo maximum ou prévisualiser une URL HTTPS directe. Si Stash propose TPDB ou StashDB, cliquer sur la source pour rechercher les images disponibles. Seuls les résultats correspondants sont proposés. Un studio peut fournir uniquement son logo. Choisir **Enregistrer** ou revenir à **Mosaïque de scènes** pour afficher jusqu’à douze vignettes associées. Ce fond peut contenir des images explicites. Activer les en-têtes sobres pour le masquer.
 
-Les tags restent des tags dans Stash. Dans **Catégories**, ouvrir une fiche puis **Choisir la couverture** pour personnaliser son illustration graphique. La protection concerne les cartes et bannières de catégories, pas les scènes de la page. Les images sont partagées entre tous les utilisateurs de cette instance. Sauvegarder stash-ember-art.sqlite dans le dossier parent du plugin, accessible en écriture. Le navigateur copie l’image du lien sur le serveur. Utiliser un fichier local si le site n’autorise pas la copie (CORS) ou pour garder un GIF animé, car un GIF importé par lien devient une image fixe. Pour récupérer une image de la 0.5.0, ouvrir la fiche depuis le navigateur initial, choisir « Aperçu de l’ancienne image locale » puis « Enregistrer ». Cette option apparaît si la couverture serveur est vide. Une réinitialisation est partagée.
+Les tags restent des tags dans Stash. Dans **Catégories**, ouvrir une fiche puis **Choisir la couverture** pour personnaliser son illustration graphique. La protection concerne les cartes et bannières de catégories, pas les scènes de la page. Les images sont partagées entre tous les utilisateurs de cette instance. Sauvegarder stash-ember-art.sqlite dans le dossier parent du plugin, accessible en écriture. Le navigateur copie l’image du lien sur le serveur. Utiliser un fichier local si le site n’autorise pas la copie (CORS) ou pour garder un GIF animé, car un GIF importé par lien devient une image fixe. Pour récupérer une image de la 0.5.0, ouvrir la fiche depuis le navigateur initial, choisir « Aperçu de l’ancienne image locale » puis « Enregistrer ». Cette option apparaît si la couverture serveur est vide. Une réinitialisation est partagée : Ember demande donc confirmation avant de supprimer une image enregistrée. Un changement fait sur un autre appareil peut mettre une minute à apparaître.
 
 ## Découverte et lecture
 
