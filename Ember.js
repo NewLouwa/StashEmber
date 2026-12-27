@@ -300,7 +300,7 @@ function discoverySelection(scene) {
       const nav=host?.header.parentElement.querySelector('.nav-tabs');
       if(!nav)return;
       const active=()=>nav.querySelector('.nav-link.active')?.dataset.rbEventKey;
-      const keys={a:'scene-details-panel',e:'scene-edit-panel',k:'scene-markers-panel',i:'scene-file-info-panel',h:'scene-history-panel'};
+      const keys={a:'scene-details-panel',e:'scene-edit-panel',k:'scene-markers-panel',i:'scene-file-info-panel',h:'scene-history-panel',q:'scene-queue-panel'};
       let last=active();
       const observer=new MutationObserver(()=>{
         const now=active();
