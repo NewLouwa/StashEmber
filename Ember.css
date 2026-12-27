@@ -857,8 +857,11 @@ body :is(.dropdown-menu,.modal-content,.popover,.popover-body,.popover-header,.m
 body :is(.popover-header,.modal-header,.modal-body,.modal-footer,.dropdown-header) {background-color:#1b1b1b}
 body .modal-content .close {color:white;text-shadow:none}
 body .dropdown-menu .dropdown-item:not(.active):not(:disabled):not(.disabled) {color:#eee;background-color:transparent}
+body .dropdown-menu .dropdown-item.bg-secondary {background-color:transparent!important}
 body .dropdown-menu .dropdown-item:not(.active):not(:disabled):not(.disabled):is(:hover,:focus,:active),
 body .list-group-item-action:is(:hover,:focus) {background-color:#303030!important;color:var(--ember)}
+body #set-image-popover label.btn.minimal {background:none;border-color:transparent;color:#eee}
+body #set-image-popover .btn.minimal:is(:hover,:focus-visible,:focus-within) {background:#303030;color:var(--ember)}
 body .dropdown-menu .dropdown-item:is(.disabled,:disabled) {background:transparent;color:#888}
 body .dropdown-menu .dropdown-item.active,body .list-group-item.active {background:var(--ember)!important;color:#111!important;border-color:var(--ember)}
 body :is(.react-select__control,.react-select__menu,.react-select__menu-list,.react-select__multi-value,select.form-control option) {
