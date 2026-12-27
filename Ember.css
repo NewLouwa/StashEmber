@@ -12,6 +12,7 @@ body .text-primary {color:var(--ember)!important}
 body .btn-primary:not(.minimal):not(.preview-button *), body .btn-primary:not(.minimal):not(.preview-button *):not(:disabled):not(.disabled).active, body .btn-primary:not(.minimal):not(.preview-button *):hover, .page-item.active .page-link, body .badge-primary, body .bg-primary, .custom-control-input:checked ~ .custom-control-label:before, .dropdown-item.active { background:var(--ember)!important; border-color:var(--ember)!important; color:#111!important; }
 body .btn-primary:not(.minimal):not(.preview-button *):hover {filter:brightness(1.13)}
 body .btn-secondary, body .btn-dark, .page-link, .input-group-text, body .form-control, .custom-select, .btn-group .btn.minimal.active {background:#292929;border-color:#393939;color:#eee}
+body .btn-secondary:focus {background:#303030;border-color:#393939;box-shadow:none}
 body .form-control:focus, .dropdown-item:hover,.page-link:hover,body .btn-secondary:hover {background:#353535;border-color:var(--ember);color:white;box-shadow:none}
 body .btn.minimal:hover, body .btn.minimal.active {color:var(--ember)}
 body .nav-tabs {border-color:#333}
