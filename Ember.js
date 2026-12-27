@@ -900,7 +900,7 @@ function discoverySelection(scene) {
     const heading=node('h3','',tag?t('Category cover','Couverture de catégorie'):t('Banner','Bannière'));
     d.append(heading,info,preview,file,line,options,choices,footer);
     document.body.append(d);
-    let pending,attempt=0,importing=false,busy=false;
+    let pending,attempt=0,importing=false,busy=false,stored=true;
     function fail(){info.textContent=t('Image unavailable. Try a local file.','Image indisponible. Essaie un fichier local.')}
     async function select(src,old=false){
       importing=old;
@@ -948,11 +948,17 @@ function discoverySelection(scene) {
       }catch{info.textContent=t('Server save failed. For blocked links, try a local file (8 MB max).','Échec de l’enregistrement serveur. Si le lien est bloqué, essaie un fichier local (8 Mo max).')}finally{busy=false}
     }
     action(footer,t('Cancel','Annuler'),()=>d.close());
-    action(footer,tag?t('Graphic cover','Couverture graphique'):t('Scene mosaic','Mosaïque de scènes'),()=>commit(null));
+    action(footer,tag?t('Graphic cover','Couverture graphique'):t('Scene mosaic','Mosaïque de scènes'),()=>{
+      if(!stored||confirm(t('Delete the saved image for everyone on this server?','Supprimer l’image enregistrée pour tous les utilisateurs de ce serveur ?')))commit(null);
+    });
     const save=action(footer,t('Save','Enregistrer'),()=>commit(pending));
     save.className='btn btn-primary';save.disabled=true;
-    d.onclose=()=>d.remove();d.showModal();
+    // The browser's Back button changes the page under the dialog.
+    const leave=()=>d.close();
+    addEventListener('popstate',leave);
+    d.onclose=()=>{removeEventListener('popstate',leave);d.remove()};d.showModal();
     art(key,true).then(async src=>{
+      stored=!!src;
       if(src&&!attempt)return select(src);
       if(src)return;
       const old=await legacy(key).catch(()=>null);
@@ -1423,7 +1429,9 @@ function discoverySelection(scene) {
         }catch{status.textContent=t('Unable to apply this image.','Impossible d’appliquer cette image.');save.disabled=false}
       },'esm-primary');
       dlg.append(el('h3','',s.name),img,el('p','',p.name+' · '+source),el('p','',t('This copies the portrait to the studio in Stash for everyone.','Ce portrait sera copié sur la fiche du studio pour tous les utilisateurs de Stash.')),status,button(t('Cancel','Annuler'),()=>dlg.close()),save);
-      dlg.onclose=()=>{dlg.remove();opener.focus()};
+      const leave=()=>dlg.close();
+      addEventListener('popstate',leave);
+      dlg.onclose=()=>{removeEventListener('popstate',leave);dlg.remove();opener.focus()};
       document.body.append(dlg);dlg.showModal();
     }
     search.oninput=filters.onchange=()=>{offset=0;draw()};
