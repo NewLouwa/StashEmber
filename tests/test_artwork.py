@@ -78,6 +78,15 @@ class Artwork(Case):
     def test_old_gif_signature(self):
         self.assertTrue(self.op("save", key="tags/1", value=url(b"GIF87a..", "gif")))
 
+    def test_misleading_extension_is_stored_as_its_real_type(self):
+        for number, (mime, raw) in enumerate(SAMPLES.items(), 1):
+            for action, kind in (("save", "tags"), ("import", "studios")):
+                key = "%s/%d" % (kind, number)
+                self.assertIs(self.op(action, key=key, value=url(raw, "jpeg" if mime == "png" else "png")), True)
+                self.assertEqual(self.read(key), {key: url(raw, mime)})
+        for mime in ("svg+xml", "bmp", "PNG"):
+            self.refused("save", key="tags/1", value=url(SAMPLES["png"], mime))
+
     def test_save_replaces_import_does_not_reset_clears(self):
         first, second = url(SAMPLES["png"]), url(SAMPLES["jpeg"], "jpeg")
         self.assertIs(self.op("import", key="studios/1", value=first), True)
@@ -108,7 +117,7 @@ class Artwork(Case):
         body = good.split(",")[1]
         for value in (
                 url(b"<svg onload=alert(1)>", "svg+xml"), url(b"<script>"), url(b""), "", ",", "data:image/png;base64", body,
-                url(SAMPLES["png"], "jpeg"), url(SAMPLES["jpeg"]), url(b"RIFF\x10\x00\x00\x00WAVEdata", "webp"),
+                url(b"RIFF\x10\x00\x00\x00WAVEdata", "webp"),
                 "data:text/html;base64," + body, "data:image/png;charset=x;base64," + body, "DATA:image/png;base64," + body,
                 "https://example.test/a.png", "file:///etc/passwd", good + "\n", good + "!", good + "," + body, good[:-1],
                 None, 5, [good], {"a": good}):

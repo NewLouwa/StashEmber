@@ -66,7 +66,8 @@ def operation(args):
             raw = base64.b64decode(encoded, validate=True)
             signatures = {"jpeg": b"\xff\xd8\xff", "png": b"\x89PNG\r\n\x1a\n", "gif": (b"GIF87a", b"GIF89a"), "webp": b"RIFF"}
             mime = next(m for m, sig in signatures.items() if raw.startswith(sig))
-            if len(raw) > LIMIT or header != "data:image/" + mime + ";base64" or (mime == "webp" and raw[8:12] != b"WEBP"):
+            # Browsers name the type after the file extension, so only the signature decides what is stored.
+            if len(raw) > LIMIT or header not in ["data:image/" + m + ";base64" for m in signatures] or (mime == "webp" and raw[8:12] != b"WEBP"):
                 raise ValueError()
             sql = "INSERT OR IGNORE" if args["action"] == "import" else "INSERT OR REPLACE"
             if not db.execute(sql + " INTO art VALUES (?,?,?)", (key, mime, raw)).rowcount:
