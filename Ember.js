@@ -741,8 +741,11 @@ section(() => {
       }
     }
     const drawer=document.querySelector('.top-nav .navbar-collapse.show');
-    if(drawer&&!drawer.querySelector('.ember-tools')&&innerWidth<1200){
+    const listed=drawer?.querySelector('.ember-tools');
+    if(drawer&&innerWidth<1200&&listed?.dataset.fr!==String(fr)){
+      listed?.remove();
       const tools=el('div','ember-tools');
+      tools.dataset.fr=fr;
       tools.append(link('/tags',fr?'Catégories':'Categories'));
       if(has('discovery'))tools.append(link('/plugins/discovery?mixed=1',fr?'À la une':'Featured'));
       if(has('Insights'))tools.append(link('/stats?tab=library','Insights'));
@@ -848,11 +851,13 @@ section(() => {
     if (!timer) timer=requestAnimationFrame(()=>{timer=0;refresh()});
   }
   new MutationObserver(records=>{
+    // Stash translates its menu in place once the new language has loaded.
     if(records.some(r=>r.target===document.documentElement || r.target.closest?.('.top-nav,.detail-header') ||
+       r.type==='characterData'&&r.target.parentElement?.closest('.navbar-collapse') ||
        [...r.addedNodes,...r.removedNodes].some(n=>n.matches?.('.grid-card,.top-nav,.detail-container,.row,.LoadingIndicator,.paginationIndex') || n.querySelector?.('.detail-container,.grid-card,.top-nav,.LoadingIndicator,.paginationIndex')))) schedule();
     else if(location.pathname+location.search!==lastPath) schedule();
     lastPath=location.pathname+location.search;
-  }).observe(document.documentElement,{childList:true,subtree:true,attributeFilter:['data-ember-locale','aria-expanded','hidden']});
+  }).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributeFilter:['data-ember-locale','aria-expanded','hidden']});
   let lastPath=location.pathname+location.search;
   document.addEventListener('transitionend',e=>{if(e.target.matches?.('.navbar-collapse'))schedule()});
   addEventListener('resize',schedule,{passive:true});
