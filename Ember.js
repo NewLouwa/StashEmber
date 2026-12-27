@@ -280,11 +280,25 @@ function discoverySelection(scene) {
     const tags=scene.tags||[];
     const icon=path=>h('svg',{width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:path}));
     const studio=scene.studio;
+    React.useEffect(()=>{
+      if(!status)return;
+      const timer=setTimeout(()=>message(''),2500);
+      return ()=>clearTimeout(timer);
+    },[status]);
+    // Browsers only offer the clipboard API over HTTPS or on this machine.
+    const copy=text=>{
+      const box=document.createElement('textarea'),back=document.activeElement;
+      box.value=text;box.style.cssText='position:fixed;top:0;opacity:0';
+      document.body.append(box);box.select();
+      const done=document.execCommand('copy');
+      box.remove();back?.focus({preventScroll:true});
+      if(!done)throw Error('Copy');
+    };
     const share=async()=>{
       const url=new URL('/scenes/'+scene.id,location.origin).href;
       try{
         if(navigator.share)await navigator.share({title:scene.title,url});
-        else {await navigator.clipboard.writeText(url);message(fr?'Lien copié':'Link copied')}
+        else {await (navigator.clipboard?navigator.clipboard.writeText(url):copy(url));message(fr?'Lien copié':'Link copied')}
       }catch(e){if(e.name!=='AbortError')window.prompt(fr?'Copier le lien':'Copy link',url)}
     };
     return h(React.Fragment,null,h('div',{className:'ember-watch-actions','data-timeline':timeline},
@@ -299,6 +313,7 @@ function discoverySelection(scene) {
           onError:({currentTarget:img})=>{img.hidden=true}
         }),h('span',null,studio.name),h('b',null,fr?'Voir le studio ›':'Visit studio ›')),
       h('button',{type:'button',onClick:share},icon('M4 13v7h16v-7 M12 15V3 M6 9l6-6 6 6'),status||(fr?'Partager':'Share')),
+      h('span',{role:'status',className:'sr-only'},status),
       h('button',{type:'button',className:'ember-scrub','aria-pressed':timeline,onClick:()=>scrub(!timeline)},icon('M3 12h18 M6 8v8 M12 4v16 M18 9v6'),fr?'Chronologie':'Timeline')),
       tags.length>0&&h('div',{className:'ember-category-list'},
         (all?tags:tags.slice(0,5)).map(tag=>h('a',{href:api.utils?.NavUtils?.makeTagScenesUrl?.(tag)||'/tags/'+tag.id,key:tag.id},tag.name)),
