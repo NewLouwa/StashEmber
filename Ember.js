@@ -1349,6 +1349,8 @@ function discoverySelection(scene) {
     root.replaceChildren(header,intro,tools,info,grid,foot);
     let offset=0;
     const size=12;
+    // Redrawing removes the focused button: continue from the card now at the same place.
+    const land=(at,options)=>((grid.children[at]||grid.lastElementChild)?.querySelector('.esm-title')||search).focus(options);
     function draw(){
       const all=[...studios.values()].sort((a,b)=>Number(!!suggested(b))-Number(!!suggested(a))||a.name.localeCompare(b.name));
       const selected=Number(filters.value||0);
@@ -1360,7 +1362,7 @@ function discoverySelection(scene) {
       grid.replaceChildren();
       if(!rows.length)grid.append(el('p','',t('No matching studios.','Aucun studio correspondant.')));
       for(const s of rows.slice(offset,offset+size))card(s);
-      const move=step=>{offset+=step;draw();tools.scrollIntoView({block:'center'})};
+      const move=step=>{offset+=step;draw();tools.scrollIntoView({block:'center'});land(0,{preventScroll:true})};
       const prev=button('‹ '+t('Previous','Précédent'),()=>move(-size)),next=button(t('Next','Suivant')+' ›',()=>move(size));
       prev.disabled=!offset;next.disabled=offset+size>=rows.length;
       foot.replaceChildren(prev,el('span','',(rows.length?offset+1:0)+'–'+Math.min(offset+size,rows.length)+' / '+rows.length),next);
@@ -1377,16 +1379,18 @@ function discoverySelection(scene) {
           const value=!kept.has(s.id);
           if(!await server('reviewKeep',s.id,value))throw Error();
           if(value)kept.add(s.id);else kept.delete(s.id);
-          draw();
+          const at=[...grid.children].indexOf(article);
+          draw();land(at);
+          info.textContent=s.name+' · '+(!value?t('back to review','à réexaminer'):s.scene_count?t('preview kept','aperçu gardé'):t('icon kept','icône gardée'));
         }catch{keep.disabled=false;info.textContent=t('Could not save your choice.','Enregistrement impossible.')}
       });
       if(!review)keep.disabled=true;
       article.append(label,meta,preview,choices,input,results,keep);grid.append(article);
-      const seen=new Set();
+      const seen=new Map();
       function add(p,source){
         if(!p||seen.has(p.id))return;
-        seen.add(p.id);
         const b=button('',()=>confirmPhoto(s,p,source,b),'esm-person');
+        seen.set(p.id,b);
         const i=el('img');i.alt='';i.loading='lazy';i.src=p.src||'/performer/'+p.id+'/image';
         const text=el('span','',p.name);text.append(el('small','',source));
         b.append(i,text,el('span','','›'));choices.append(b);
@@ -1411,13 +1415,15 @@ function discoverySelection(scene) {
         results.replaceChildren();
         const q=norm(input.value);if(q.length<2)return;
         for(const p of people.filter(p=>p.keys.some(k=>k.includes(q))).slice(0,6)){
-          const b=button(p.name,()=>{add(p,t('Manual search','Recherche manuelle'));results.replaceChildren();input.value=''});
+          const b=button(p.name,()=>{add(p,t('Manual search','Recherche manuelle'));results.replaceChildren();input.value='';seen.get(p.id).focus()});
           results.append(b);
         }
       };
     }
     function confirmPhoto(s,p,source,opener){
       const dlg=el('dialog','esm-dialog'),img=el('img'),status=el('p');
+      const at=[...grid.children].indexOf(opener.closest('article'));
+      dlg.setAttribute('aria-label',s.name);status.setAttribute('role','status');
       img.alt=p.name;
       img.src=p.src||'/performer/'+p.id+'/image';
       const save=button(t('Use as studio logo','Utiliser comme logo du studio'),async()=>{
@@ -1440,7 +1446,7 @@ function discoverySelection(scene) {
       dlg.append(el('h3','',s.name),img,el('p','',p.name+' · '+source),el('p','',t('This copies the portrait to the studio in Stash for everyone.','Ce portrait sera copié sur la fiche du studio pour tous les utilisateurs de Stash.')),status,button(t('Cancel','Annuler'),()=>dlg.close()),save);
       const leave=()=>dlg.close();
       addEventListener('popstate',leave);
-      dlg.onclose=()=>{removeEventListener('popstate',leave);dlg.remove();opener.focus()};
+      dlg.onclose=()=>{removeEventListener('popstate',leave);dlg.remove();if(opener.isConnected)opener.focus();else land(at)};
       document.body.append(dlg);dlg.showModal();
     }
     search.oninput=filters.onchange=()=>{offset=0;draw()};
