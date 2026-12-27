@@ -182,7 +182,12 @@
           || !a.closest('.ember-shelf,.ember-watch-actions,.ember-category-list,.ember-history,.ember-browse,.ember-sections,.ember-films,.ember-film>header')
           || !/^\/($|(scenes|tags|studios|performers|groups|images|galleries)(\/|$))/.test(a.pathname)) return;
         e.preventDefault();
-        history[a.href === location.href ? 'replace' : 'push'](a.pathname + a.search + a.hash);
+        // Otherwise Stash's player shows the next video as already playing.
+        const from = location.href, player = document.querySelector('.VideoPlayer .video-js')?.player;
+        const playing = player && !player.paused();
+        if (playing) player.pause();
+        history[a.href === from ? 'replace' : 'push'](a.pathname + a.search + a.hash);
+        if (playing && a.href !== from && location.href === from) player.play()?.catch(() => {});
         // An unsaved form can keep the page where it is.
         if (a.href === location.href) scrollTo(0,0);
       };
