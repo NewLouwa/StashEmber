@@ -249,6 +249,7 @@ body :is(#performer-page,#studio-page,#tag-page) .detail-header:not(.edit,.colla
  font-size:clamp(24px,2.4vw,40px);font-weight:800;text-shadow:0 2px 6px #000a
 }
 body .detail-header .detail-header-image img {border-radius:6px}
+body .detail-header .alias-head {color:#ddd;text-shadow:0 1px 4px #000}
 html.ember-plain body :is(#performer-page,#studio-page,#tag-page) .detail-header {background:#151515}
 html.ember-plain body .detail-header .background-image-container {display:none}
 body .scene-tabs .scene-header {font-size:23px;letter-spacing:-.025em;line-height:1.2}
