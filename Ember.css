@@ -475,7 +475,7 @@ body .ember-fly:not([hidden]) {grid-template-columns:20% minmax(0,1fr);padding:2
 .ember-fly.ember-tags img {aspect-ratio:4/3;margin:0}
 .ember-fly:is(.ember-tags,.ember-galleries) .ember-preview>div:not(.ember-artwork) {position:absolute;inset:auto 0 0;padding:24px 9px 8px;background:linear-gradient(transparent,#000e);text-shadow:0 1px 3px #000}
 .ember-chips {display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1}
-.ember-fly .ember-chips a {border-radius:22px;background:#1a1a1a;padding:8px 14px}
+.ember-fly .ember-chips a {flex:none;border-radius:22px;background:#1a1a1a;padding:8px 14px}
 .ember-metrics {display:flex;gap:22px;align-items:center;margin-left:auto;justify-content:center;text-shadow:0 2px 6px black;text-align:center;flex-wrap:wrap;padding:16px}
 .ember-metrics strong {color:white;font-size:29px;display:block}
 .ember-metrics small {text-transform:uppercase;font-weight:bold;color:#eee}
