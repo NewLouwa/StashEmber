@@ -146,6 +146,24 @@
   if (!api?.GQL?.useConfigurationQuery || !api.patch?.before) return;
   const { React } = api;
   function Appearance() {
+    // Follow Ember's own links to Stash pages without reloading the application.
+    const history = api.libraries?.ReactRouterDOM?.useHistory?.();
+    React.useEffect(() => {
+      if (!history) return;
+      const go = e => {
+        if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        const a = e.target.closest?.('a[href]');
+        if (!a || a.target || a.origin !== location.origin
+          || !a.closest('.ember-shelf,.ember-watch-actions,.ember-category-list,.ember-history,.ember-browse,.ember-sections,.ember-films,.ember-film>header')
+          || !/^\/($|(scenes|tags|studios|performers|groups|images|galleries)(\/|$))/.test(a.pathname)) return;
+        e.preventDefault();
+        history[a.href === location.href ? 'replace' : 'push'](a.pathname + a.search + a.hash);
+        // An unsaved form can keep the page where it is.
+        if (a.href === location.href) scrollTo(0,0);
+      };
+      document.addEventListener('click', go);
+      return () => document.removeEventListener('click', go);
+    }, [history]);
     const { data } = api.GQL.useConfigurationQuery({fetchPolicy:'cache-only'});
     const opts = data?.configuration?.plugins?.['stash-ember'];
     const locale = data?.configuration?.interface?.language;
@@ -657,6 +675,8 @@ function discoverySelection(scene) {
       if(inside)a.focus();
     },{signal});
     document.addEventListener('pointerdown',e=>{if(!bar.contains(e.target))close()},{signal});
+    // The page changes without a reload: let the link work, then close.
+    bar.addEventListener('click',e=>{if(!(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey))setTimeout(close)},{signal});
     bar.onmouseleave=close;
     bar.addEventListener('focusout',e=>{if(e.relatedTarget&&!bar.contains(e.relatedTarget))close()},{signal});
     bar.addEventListener('focusin',e=>{if(active&&e.target!==active&&!panel.contains(e.target))close()},{signal});
@@ -767,8 +787,16 @@ function discoverySelection(scene) {
     if(has('discovery'))entries.push(['/plugins/discovery?mixed=1',fr?'À la une':'Featured']);
     if(has('Insights'))entries.push(['/stats','Insights']);
     if (entries.length===1) { bar?.emberMenu?.abort(); bar?.remove(); return; }
-    const key = JSON.stringify([entries,current]);
-    if (bar?.dataset.routes===key) return;
+    const key = JSON.stringify([fr,entries]);
+    const mark = () => {
+      for (const a of bar.querySelectorAll(':scope > a')) {
+        const route = a.getAttribute('href');
+        if (current===route.split('?')[0] || current.startsWith(route+'/')) a.setAttribute('aria-current','page');
+        else a.removeAttribute('aria-current');
+      }
+    };
+    // Rebuilding under the pointer would open the menu again.
+    if (bar?.dataset.routes===key) { mark(); return; }
     if (!bar) {
       bar = document.createElement('nav');
       bar.className = 'ember-sections';
@@ -780,10 +808,9 @@ function discoverySelection(scene) {
       const a = document.createElement('a');
       a.href=route;
       a.textContent=label;
-      if (current===route.split('?')[0] || current.startsWith(route+'/')) a.setAttribute('aria-current','page');
-
       return a;
     }));
+    mark();
     attachMenu(bar,fr);
   }
   function schedule() {
