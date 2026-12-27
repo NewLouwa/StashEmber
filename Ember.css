@@ -25,7 +25,9 @@ body .top-nav {padding-inline:3%;border-block:1px solid #252525;box-shadow:none}
 .ember-search input {width:100%;min-width:0;background:#333;color:#fff;border:0;border-radius:4px 0 0 4px;padding:8px 14px;font-size:15px}
 .ember-search input::placeholder {color:#bcbcbc}
 .ember-search button {background:var(--ember);border:0;border-radius:0 4px 4px 0;width:68px;color:#080808}
+html {scroll-padding-top:70px}
 @media(min-width:1200px){
+  html {scroll-padding-top:120px}
   body {padding-top:109px!important}
   body .top-nav {height:109px;flex-wrap:wrap;align-content:space-between;padding:15px 3% 0}
   .top-nav .navbar-collapse {order:4!important;flex-basis:100%!important;width:100%;background:#101010!important;overflow-x:auto;scrollbar-width:thin}
