@@ -893,6 +893,7 @@ body :is(.giffy,.sd-page,.sd-discovery,.btm,.ssb-panel) button.btn-secondary:dis
 .esm-parent{position:relative}
 body img.esm-original{opacity:0!important}
 body .ember-watch-actions img.esm-original{width:clamp(82px,24vw,136px)!important}
+@media(min-width:1000px) and (max-width:1199.98px){body .ember-watch-actions img.esm-original{width:88px!important}}
 body .esm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;overflow:hidden;background:#111;width:100%;height:100%;border-radius:5px;pointer-events:none}
 body .esm-grid[aria-hidden]{position:absolute}
 body .esm-grid[data-count="1"]{grid-template-columns:1fr}
