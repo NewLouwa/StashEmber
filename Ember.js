@@ -578,7 +578,7 @@ function discoverySelection(scene) {
     tags:['findTags','id name image_path scene_count',18,'scenes_count'],
     performers:['findPerformers','id name image_path scene_count',6,'scenes_count'],
     studios:['findStudios','id name image_path scene_count',6,'scenes_count'],
-    galleries:['findGalleries','id title image_count paths{cover}',8,'date']
+    galleries:['findGalleries','id title image_count files{basename} folder{basename} paths{cover}',8,'date']
   };
   const memo=new Map();
   function entries(kind){
@@ -596,7 +596,7 @@ function discoverySelection(scene) {
     const src=item.image_path||item.paths?.screenshot||item.paths?.cover;
     if(src){img.src=src;img.alt='';a.append(img)}
     const text=el('div');
-    text.append(el('strong',null,item.title||item.name||item.files?.[0]?.basename||'#'+item.id));
+    text.append(el('strong',null,item.title||item.name||item.files?.[0]?.basename||item.folder?.basename||'#'+item.id));
     const count=item.scene_count??item.image_count;
     if(count!=null)text.append(el('small',null,count+' '+(kind==='galleries'?'photo':fr?'vidéo':'video')+((fr?count>1:count!==1)?'s':'')));
     a.append(text);
