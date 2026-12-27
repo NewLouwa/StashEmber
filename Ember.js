@@ -90,7 +90,7 @@
     nav.append(form,phone);
   }
   document.addEventListener('keydown',e=>{
-    if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||!root.classList.contains('ember-scoped'))return;
+    if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.target.closest?.('input,textarea,select,[contenteditable="true"],.modal'))return;
     const input=document.querySelector('.ember-search input');
     if(shown(input)){e.preventDefault();input.focus()}
