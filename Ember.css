@@ -4,6 +4,8 @@ body, #root, #root .main { background:#080808; color:#eee; font-family:Arial,Hel
 body a, .btn-link, .page-link, .nav-tabs .nav-link { color:var(--ember); }
 body a:hover, .btn-link:hover { color:#ffc36a; text-decoration:none; }
 body :focus-visible { outline:2px solid var(--ember); outline-offset:2px; }
+body :is(.btn,.custom-select,.form-control,input[type=range]):focus-visible {outline:2px solid var(--ember)!important;outline-offset:2px;box-shadow:none!important}
+body .btn-primary:not(.minimal):focus-visible {outline-color:#fff!important}
 body .bg-dark, body .card, .modal-content, .popover, .dropdown-menu, .list-group-item, .toast, .navbar-collapse, .table-striped tbody tr:nth-of-type(odd) { background-color:var(--surface)!important; color:#eee; border-color:#333; }
 body .text-muted {color:var(--muted)!important}
 body .text-primary {color:var(--ember)!important}
