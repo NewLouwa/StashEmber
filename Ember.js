@@ -191,6 +191,10 @@ function discoverySelection(scene) {
   const api = window.PluginApi;
   if (!api?.GQL?.useFindScenesQuery || !api.patch?.after) return;
   const { React } = api, h = React.createElement;
+  const clock=seconds=>{
+    const n=Math.floor(seconds),pad=v=>String(v).padStart(2,'0');
+    return (n>=3600?Math.floor(n/3600)+':'+pad(Math.floor(n/60)%60):Math.floor(n/60))+':'+pad(n%60);
+  };
   function PreviewCard({s}) {
     const [active,setActive]=React.useState(false);
     const timer=React.useRef();
@@ -216,7 +220,7 @@ function discoverySelection(scene) {
         active&&h('video',{className:'ember-hover-preview',src:s.paths?.preview||'/scene/'+s.id+'/preview',
           muted:true,loop:true,playsInline:true,autoPlay:true,tabIndex:-1,'aria-hidden':true,
           onPlaying:e=>e.currentTarget.classList.add('playing'),onError:stop}),
-        seconds>0&&h('time',null,Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'))),
+        seconds>0&&h('time',null,clock(seconds))),
       h('small',null,[s.studio?.name,s.date].filter(Boolean).join(' · ')),
       h('span',null,s.title||s.files?.[0]?.basename||'#'+s.id));
   }
@@ -379,7 +383,6 @@ function discoverySelection(scene) {
       if(n)n.parentElement.scrollTop=Math.max(0,n.offsetTop-n.clientHeight);
     },[at,parts]);
     const data=new Map([...(q.items||[]),...parts].map(p=>[String(p.id),p]));
-    const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
     return h(React.Fragment,null,h(WatchTools,{scene,fr}),
       h('aside',{className:'ember-rail ember-film','data-ember-movie-queue':'','aria-label':fr?'Liste de lecture du film':'Film playlist'},
         h('header',null,h('a',{href:'/groups/'+q.gid},q.name||(fr?'Film':'Movie')),
