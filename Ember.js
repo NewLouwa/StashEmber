@@ -1347,6 +1347,10 @@ function discoverySelection(scene) {
       [t('All','Tous'),()=>true]];
     tools.append(search,filters);
     root.replaceChildren(header,intro,tools,info,grid,foot);
+    if(!review){
+      const alert=el('p','',t('Choices cannot be saved: the Ember script did not answer. Check that Python 3 is installed on the Stash server.','Les choix ne peuvent pas être enregistrés : le script d’Ember ne répond pas. Vérifie que Python 3 est installé sur le serveur Stash.'));
+      alert.setAttribute('role','alert');intro.after(alert);
+    }
     let offset=0;
     const size=12;
     // Redrawing removes the focused button: continue from the card now at the same place.
