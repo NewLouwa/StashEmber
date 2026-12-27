@@ -89,3 +89,15 @@ test('Compact grid shows five scenes per row instead of four', async (open, t) =
   assert.equal(await perRow({}), 4);
   assert.equal(await perRow({compactGrid:true}), 5);
 });
+
+test('a part of Ember that fails does not stop the others', async open => {
+  // Only the shared covers watch 400 px around the screen.
+  const page = await open({mock:history([film(1, 40)], []), init:() => {
+    const Observer = window.IntersectionObserver;
+    window.IntersectionObserver = function (run, options) {
+      if (options?.rootMargin === '400px') throw Error('simulated');
+      return new Observer(run, options);
+    };
+  }});
+  await page.locator(row('resume')).waitFor();
+});
