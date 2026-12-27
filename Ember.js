@@ -799,7 +799,18 @@ function discoverySelection(scene) {
     }
     reading=false;
   }
-  function art(key){
+  // Artwork stays in memory for this page: the oldest entries leave first.
+  const known=new Map();
+  function remember(key,value){
+    known.delete(key);known.set(key,value);
+    if(known.size>120)known.delete(known.keys().next().value);
+    value.catch(()=>{if(known.get(key)===value)known.delete(key)});
+    return value;
+  }
+  function art(key,fresh=false){
+    return !fresh&&known.get(key)||remember(key,load(key));
+  }
+  function load(key){
     if(!queue.has(key)){
       const item={};
       item.promise=new Promise((resolve,reject)=>Object.assign(item,{resolve,reject}));
@@ -927,10 +938,11 @@ function discoverySelection(scene) {
       try{
         if(busy)return;
         busy=true;
-        const result=await server(value===null?{action:'reset',key}:{action:importing?'import':'save',key,value:await bytes(value)});
+        const data=value===null?null:await bytes(value);
+        const result=await server(data===null?{action:'reset',key}:{action:importing?'import':'save',key,value:data});
         if(result!==true){info.textContent=t('Already saved on server. Reload.','Déjà enregistrée sur le serveur. Actualise la page.');return}
         await legacy(key,true).catch(()=>{});
-        await art(key).catch(()=>{});
+        remember(key,Promise.resolve(data));
         for(const n of document.querySelectorAll('[data-ember-art="'+key+'"]')){n.removeAttribute('data-ember-art');n.querySelector(':scope > .ember-artwork')?.remove()}
         d.close();schedule();
       }catch{info.textContent=t('Server save failed. For blocked links, try a local file (8 MB max).','Échec de l’enregistrement serveur. Si le lien est bloqué, essaie un fichier local (8 Mo max).')}finally{busy=false}
@@ -940,7 +952,7 @@ function discoverySelection(scene) {
     const save=action(footer,t('Save','Enregistrer'),()=>commit(pending));
     save.className='btn btn-primary';save.disabled=true;
     d.onclose=()=>d.remove();d.showModal();
-    art(key).then(async src=>{
+    art(key,true).then(async src=>{
       if(src&&!attempt)return select(src);
       if(src)return;
       const old=await legacy(key).catch(()=>null);
@@ -974,6 +986,18 @@ function discoverySelection(scene) {
       for(const path of pics)layer.append(image(path));
     }catch{}
   }
+  function tagOf(host){
+    const href=(host.matches('a')?host:host.closest('.tag-card')?.querySelector('a[href^="/tags/"]'))?.pathname;
+    return href?.match(/^\/tags\/(\d+)/)?.[1];
+  }
+  const near=new IntersectionObserver(entries=>{
+    for(const {isIntersecting,target} of entries){
+      if(!isIntersecting)continue;
+      near.unobserve(target);
+      const id=tagOf(target);
+      if(id)paint(target,'tags',id);
+    }
+  },{rootMargin:'400px'});
   function draw(){
     const match=location.pathname.match(/^\/(tags|performers|studios)\/(\d+)/);
     if(match){
@@ -994,9 +1018,8 @@ function discoverySelection(scene) {
       }
     }
     for(const host of document.querySelectorAll('.tag-card .thumbnail-section,.ember-preview[href^="/tags/"]')){
-      const href=(host.matches('a')?host:host.closest('.tag-card')?.querySelector('a[href^="/tags/"]'))?.pathname;
-      const id=href?.match(/^\/tags\/(\d+)/)?.[1];
-      if(id)paint(host,'tags',id);
+      const id=tagOf(host);
+      if(id&&host.dataset.emberArt!=='tags/'+id)near.observe(host);
     }
   }
   let frame=0;
