@@ -24,7 +24,8 @@ body .top-nav {padding-inline:3%;border-block:1px solid #252525;box-shadow:none}
 .top-nav .brand-link::after {content:"Ember";display:inline-block;background:var(--ember);color:black;padding:4px 6px;border-radius:4px;margin-left:3px}
 .ember-search {display:flex;flex:1;max-width:760px;margin:auto;padding-inline:4%;min-width:0}
 .ember-search input {width:100%;min-width:0;background:#333;color:#fff;border:0;border-radius:4px 0 0 4px;padding:8px 14px;font-size:15px}
-.ember-search input::placeholder {color:#bcbcbc}
+body :is(input,textarea)::placeholder, body .form-control::placeholder {color:#a3a3a3;opacity:1}
+body .ember-search input::placeholder {color:#bcbcbc}
 .ember-search button {background:var(--ember);border:0;border-radius:0 4px 4px 0;width:68px;color:#080808}
 html {scroll-padding-top:70px}
 body {--ember-bar:49px}
