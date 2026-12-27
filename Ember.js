@@ -901,7 +901,12 @@ function discoverySelection(scene) {
     d.append(heading,info,preview,file,line,options,choices,footer);
     document.body.append(d);
     let pending,attempt=0,importing=false,busy=false,stored=true;
-    function fail(){info.textContent=t('Image unavailable. Try a local file.','Image indisponible. Essaie un fichier local.')}
+    function fail(src){
+      info.textContent=!src?t('Paste an image link first.','Colle d’abord le lien d’une image.'):
+        /^data:/i.test(src)?t('Image unavailable: this file is not a readable JPEG, PNG, WebP or GIF.','Image indisponible : ce fichier n’est pas un JPEG, PNG, WebP ou GIF lisible.'):
+        !/^https:/i.test(src)?t('Image unavailable: the link must start with https://','Image indisponible : le lien doit commencer par https://'):
+        t('Image unavailable at this link. Try a local file.','Image indisponible à ce lien. Essaie un fichier local.');
+    }
     async function select(src,old=false){
       importing=old;
       const n=++attempt;save.disabled=true;
@@ -911,14 +916,15 @@ function discoverySelection(scene) {
         if(n!==attempt)return;
         preview.replaceChildren(img);pending=safe;save.disabled=false;
         info.textContent=t('Shared on this Stash server.','Partagée sur tous les appareils de ce serveur Stash.');
-      }catch{if(n===attempt)fail()}
+      }catch{if(n===attempt)fail(src)}
     }
     file.onchange=()=>{
       const f=file.files[0];if(!f)return;
       if(f.size>8*1024*1024){info.textContent=t('Maximum 8 MB','Maximum 8 Mo');save.disabled=true;return}
-      const r=new FileReader();r.onload=()=>select(r.result);r.onerror=fail;r.readAsDataURL(f);
+      const r=new FileReader();r.onload=()=>select(r.result);r.onerror=()=>fail('data:');r.readAsDataURL(f);
     };
     line.append(url);action(line,t('Preview','Aperçu'),()=>select(url.value.trim()));
+    url.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();select(url.value.trim())}};
     if(!tag)sources(kind,id,(name,load)=>{
       const b=action(options,name,async()=>{
         b.disabled=true;choices.replaceChildren();info.textContent=t('Searching…','Recherche…');
@@ -931,7 +937,7 @@ function discoverySelection(scene) {
             }catch{}
           }
           info.textContent=choices.children.length?t('Select an image','Choisis une image'):t('No matching cover','Aucune couverture correspondante');
-        }catch{fail()}finally{b.disabled=false}
+        }catch{info.textContent=name+t(' is unavailable. Try a link or a local file.',' est indisponible. Essaie un lien ou un fichier local.')}finally{b.disabled=false}
       });
     }).catch(()=>{});
     async function commit(value){
