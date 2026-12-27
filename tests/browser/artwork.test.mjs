@@ -153,3 +153,56 @@ test('the installed plugin answers artwork reads through Stash', async () => {
   assert.equal(errors, undefined);
   assert.deepEqual([data.runPluginOperation].map(r => typeof r === 'string' ? JSON.parse(r) : r), [{'tags/9223372036854775807':null}]);
 });
+
+/** Goes from the categories to the studios and back, without a reload. */
+async function away(page) {
+  await page.locator('.top-nav a[href="/studios"]:visible').first().click();
+  await page.locator('.studio-card').first().waitFor();
+  await page.goBack();
+  await page.locator('.tag-card .ember-artwork').first().waitFor({state:'attached'});
+  await page.waitForTimeout(400);
+}
+const fewTags = {EmberMenu:() => ({data:{findTags:{tags:[]}}}),
+  async FindTagsForList({real}) { const answer = await real({filter:{per_page:5}}); answer.data.findTags.count = answer.data.findTags.tags.length; return answer; }};
+
+test('a cover changed on another device comes back after a minute', async (open, t) => {
+  if (!await firstId('tags') || !await firstId('studios')) return t.skip('no category or studio in this library');
+  let cover = pixel;
+  const page = await open({path:'/tags', mock:fewTags, art:args => ({data:{runPluginOperation:JSON.stringify(Object.fromEntries(args.keys.map(k => [k, cover])))}})});
+  const custom = page.locator('.tag-card .ember-artwork.is-custom');
+  await custom.first().waitFor({state:'attached'});
+  cover = null;
+  await away(page);
+  assert.ok(await custom.count(), 'read again within the minute');
+  await page.evaluate(() => { const now = Date.now; Date.now = () => now() + 61000; });
+  await away(page);
+  await eventually(async () => assert.equal(await custom.count(), 0));
+});
+
+test('large covers do not all stay in memory', async (open, t) => {
+  if (!await firstId('studios')) return t.skip('no studio in this library');
+  // Five of them exceed the 48 MB that Ember keeps.
+  const large = 'data:image/png;base64,' + Buffer.concat([png.buffer, Buffer.alloc(8e6)]).toString('base64');
+  const page = await open({path:'/tags', mock:fewTags, art:args => ({data:{runPluginOperation:JSON.stringify(Object.fromEntries(args.keys.map(k => [k, large])))}})});
+  const cards = await page.locator('.tag-card').first().waitFor().then(() => page.locator('.tag-card').count());
+  if (cards < 5) return t.skip('fewer than 5 categories in this library');
+  await eventually(async () => assert.equal(await page.locator('.tag-card .ember-artwork.is-custom').count(), cards), 10000);
+  const before = coverReads(page).length;
+  await away(page);
+  const again = coverReads(page).length - before;
+  assert.ok(again > 0 && again < cards, again + ' of ' + cards + ' large covers read again');
+});
+
+test('a link that shows but cannot be copied says so', async (open, t) => {
+  const art = artworkServer(), sent = [];
+  const ui = await openEditor(open, t, {lang:'fr-FR', art:args => { sent.push(args.action); return art(args); }});
+  if (!ui) return;
+  // This host allows another site only: the preview works, the copy does not.
+  await ui.page.context().route('https://images.test/**', route => route.fulfill({contentType:'image/png', body:png.buffer, headers:{'Access-Control-Allow-Origin':'https://other.test'}}));
+  await ui.dialog.locator('input[type=url]').fill('https://images.test/a.png');
+  await ui.dialog.locator('button:has-text("Aperçu")').first().click();
+  await ui.dialog.locator('.ember-art-preview img').waitFor();
+  await ui.dialog.locator('button:has-text("Enregistrer")').click();
+  await eventually(async () => assert.match(await ui.info.textContent(), /n’a pas pu être copiée/));
+  assert.ok(!sent.includes('save'));
+});
