@@ -74,8 +74,25 @@
     nav.addEventListener('keydown',e=>{
       if(e.key!=='Escape')return;
       if(form.classList.contains('ember-open')){openSearch(false);phone.focus()}
-      else if(nav.querySelector('.navbar-collapse.show'))nav.querySelector('.nav-menu-toggle')?.click();
+      else if(nav.querySelector('.navbar-collapse.show')){
+        const toggle=nav.querySelector('.nav-menu-toggle');
+        toggle?.click();toggle?.focus();
+      }
     });
+    // Stash does not expose its menu state. The menu comes before its button, so a keyboard user starts inside it.
+    const menu=nav.querySelector('.navbar-collapse');
+    if(menu){
+      let open;
+      const tell=()=>{
+        const toggle=nav.querySelector('.nav-menu-toggle'),now=menu.classList.contains('show');
+        if(!toggle||now===open)return;
+        open=now;
+        toggle.setAttribute('aria-expanded',String(open));
+        if(open&&toggle.matches(':focus-visible'))menu.querySelector('a[href]')?.focus();
+      };
+      new MutationObserver(tell).observe(menu,{attributes:true,attributeFilter:['class']});
+      tell();
+    }
     input.addEventListener('input',()=>{
       const field=nativeList()?.field;
       if(!field)return;
@@ -83,7 +100,12 @@
       field.dispatchEvent(new Event('input',{bubbles:true}));
     });
     form.addEventListener('submit',e=>{
-      if(nativeList()){e.preventDefault();openSearch(false);input.blur();return}
+      if(nativeList()){
+        const small=form.classList.contains('ember-open');
+        e.preventDefault();openSearch(false);
+        if(small)phone.focus();else input.blur();
+        return;
+      }
       const path=listPath();
       form.action=names[path]?path:'/scenes';
     });
