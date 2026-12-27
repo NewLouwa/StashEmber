@@ -228,7 +228,8 @@ function discoverySelection(scene) {
 
   // Keep the native tabs mounted so plugin actions and edit state survive folding.
   function VideoInfo({fr}) {
-    const [open,setOpen]=React.useState(false);
+    const [open,setOpen]=React.useState(()=>{try{return sessionStorage.getItem('emberInfo')==='1'}catch{return false}});
+    React.useEffect(()=>{try{sessionStorage.setItem('emberInfo',open?'1':'0')}catch{}},[open]);
     const [host,setHost]=React.useState(null);
     const anchor=React.useRef(null);
     React.useLayoutEffect(()=>{
