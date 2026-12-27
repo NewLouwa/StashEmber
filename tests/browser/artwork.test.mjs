@@ -98,6 +98,44 @@ test('an HTTPS link that can be previewed can be saved', async (open, t) => {
   assert.match(JSON.parse((await art({action:'read', keys:[key]})).data.runPluginOperation)[key], /^data:image\/webp;base64,/);
 });
 
+const coverReads = page => page.calls.filter(c => c.variables.args?.action === 'read').flatMap(c => c.variables.args.keys);
+test('only the covers near the screen are read', async (open, t) => {
+  const page = await open({path:'/tags?perPage=40', height:600});
+  const cards = page.locator('.tag-card');
+  await cards.first().waitFor();
+  const total = await cards.count();
+  if (total < 40) return t.skip('fewer than 40 categories in this library');
+  await eventually(() => assert.ok(coverReads(page).length));
+  await page.waitForTimeout(300);
+  const read = coverReads(page).length;
+  assert.ok(read < total, read + ' covers read for ' + total + ' cards');
+});
+
+test('covers already read are kept from one page to the next', async (open, t) => {
+  if (!await firstId('tags') || !await firstId('studios')) return t.skip('no category or studio in this library');
+  const page = await open({path:'/tags', mock:{EmberMenu:() => ({data:{findTags:{tags:[]}}})}}), cards = page.locator('.tag-card');
+  await cards.first().locator('.ember-artwork').waitFor({state:'attached'});
+  await eventually(() => assert.ok(coverReads(page).length));
+  await page.locator('.top-nav a[href="/studios"]:visible').first().click();
+  await page.locator('.studio-card').first().waitFor();
+  await page.goBack();
+  await cards.first().locator('.ember-artwork').waitFor({state:'attached'});
+  await page.waitForTimeout(300);
+  const read = coverReads(page);
+  assert.equal(new Set(read).size, read.length, 'a cover was read twice');
+});
+
+test('Back closes the editor with its page', async (open, t) => {
+  if (!await firstId('performers')) return t.skip('no performer in this library');
+  const page = await open({path:'/performers'});
+  await page.locator('.performer-card a').first().click();
+  await page.locator('.ember-pick').click();
+  await editor(page).waitFor();
+  await page.goBack();
+  await page.waitForURL(url => url.pathname === '/performers');
+  await editor(page).waitFor({state:'detached', timeout:2000});
+});
+
 test('performer banners fall back to scene stills', async (open, t) => {
   const id = await firstId('performers');
   if (!id) return t.skip('no performer in this library');
