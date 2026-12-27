@@ -1080,14 +1080,15 @@ section(() => {
       try{
         if(busy)return;
         busy=true;
-        const data=value===null?null:await bytes(value);
+        const data=value===null?null:await bytes(value).catch(()=>{});
+        if(data===undefined){info.textContent=t('This image could not be copied. Try a local file (8 MB max).','Cette image n’a pas pu être copiée. Essaie un fichier local (8 Mo max).');return}
         const result=await server(data===null?{action:'reset',key}:{action:importing?'import':'save',key,value:data});
         if(result!==true){info.textContent=t('Already saved on server. Reload.','Déjà enregistrée sur le serveur. Actualise la page.');return}
         await legacy(key,true).catch(()=>{});
         remember(key,Promise.resolve(data));
         for(const n of document.querySelectorAll('[data-ember-art="'+key+'"]')){n.removeAttribute('data-ember-art');n.querySelector(':scope > .ember-artwork')?.remove()}
         d.close();schedule();
-      }catch{info.textContent=t('Server save failed. For blocked links, try a local file (8 MB max).','Échec de l’enregistrement serveur. Si le lien est bloqué, essaie un fichier local (8 Mo max).')}finally{busy=false}
+      }catch{info.textContent=t('Server save failed. Check that Python 3 is installed on the Stash server and that you are still signed in.','Échec de l’enregistrement serveur. Vérifie que Python 3 est installé sur le serveur Stash et que tu es toujours connecté.')}finally{busy=false}
     }
     action(footer,t('Cancel','Annuler'),()=>d.close());
     action(footer,tag?t('Graphic cover','Couverture graphique'):t('Scene mosaic','Mosaïque de scènes'),()=>{
