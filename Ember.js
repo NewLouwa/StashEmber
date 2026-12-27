@@ -792,8 +792,9 @@ function discoverySelection(scene) {
     if (!nav) return;
     const fr = document.documentElement.dataset.emberLocale?.startsWith('fr');
     profile(fr);
-    decorate(fr);
+    // Its message stands where the title goes: clear it first.
     noResults(fr);
+    decorate(fr);
     let bar = nav.querySelector('.ember-sections');
     if (!nav.classList.contains('scl-nav') || innerWidth < 1200) {
       bar?.emberMenu?.abort();
