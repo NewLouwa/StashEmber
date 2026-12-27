@@ -101,6 +101,7 @@ async function open({path = '/', width = 1440, height = 900, lang = 'en-US', set
   page.crashes = [];
   page.on('pageerror', e => page.crashes.push(e.message));
   art ??= artworkServer();
+  let ui;
   await context.route(url => url.origin !== base, route => route.abort());
   await context.route(url => url.pathname.startsWith('/plugin/'), route => {
     const [, id, type] = new URL(route.request().url()).pathname.match(/^\/plugin\/([^/]+)\/(\w+)/) || [];
@@ -118,6 +119,8 @@ async function open({path = '/', width = 1440, height = 900, lang = 'en-US', set
     const real = (changes = {}) => post(query, {...variables, ...changes}, operationName);
     let answer;
     if (mock[name]) answer = await mock[name]({variables, real});
+    // Stash's Home saves its default rows. Its cache keeps the answer: a dummy one would bring the release notes back over the page.
+    else if (name === 'ConfigureUI') answer = {data:{configureUI:ui = {...ui, ...variables.input, ...variables.partial}}};
     else if (mutation) answer = variables.args && query.includes('runPluginOperation') ? await art(variables.args)
       : {data:{[query.match(/\{\s*(\w+)/)[1]]:true}};
     else answer = await real();
@@ -126,7 +129,7 @@ async function open({path = '/', width = 1440, height = 900, lang = 'en-US', set
       config.interface.language = lang;
       if (menuItems) config.interface.menuItems = menuItems;
       config.plugins = {'stash-ember':settings};
-      config.ui = {...config.ui, lastNoteSeen:99999999};
+      config.ui = ui ??= {...config.ui, lastNoteSeen:99999999};
     }
     if (name === 'Plugins') {
       const own = answer.data.plugins.find(p => p.id === 'stash-ember' && p.enabled);
