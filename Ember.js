@@ -28,6 +28,8 @@
     if (list?.field) { if (input.value !== list.field.value) input.value = list.field.value; }
     else if (scoped && !list) input.value = '';
     scoped = !!list;
+    // Between phone and desktop widths, the search button only shows away from lists.
+    root.classList.toggle('ember-listing', scoped);
     // Keep the native field wherever the top bar itself is hidden.
     root.classList.toggle('ember-scoped', scoped && (shown(form) || shown(phone)));
     phone.classList.toggle('ember-active', scoped && !!input.value);
@@ -114,8 +116,9 @@
   document.addEventListener('keydown',e=>{
     if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.target.closest?.('input,textarea,select,[contenteditable="true"],.modal'))return;
-    const input=document.querySelector('.ember-search input');
+    const input=document.querySelector('.ember-search input'),phone=document.querySelector('.ember-phone-search');
     if(shown(input)){e.preventDefault();input.focus()}
+    else if(shown(phone)){e.preventDefault();phone.click()}
   });
   mount();
   queue();
