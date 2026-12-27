@@ -360,7 +360,6 @@ body .row:has(> .ember-rail)>.scene-divider {display:none!important}
  .ember-shelf a {font-size:15px}
 }
 
-@media(max-width:767.98px){html body .top-nav.navbar .navbar-collapse.show {bottom:100%;top:auto}}
 /* Start with the whole player on screen, below the bar and the page margins. */
 body .VideoPlayer {max-height:calc(100svh - var(--ember-bar) - var(--ember-gap,7px))}
 @media(min-width:576px){body .row:has(> .ember-rail) {--ember-gap:calc(20px + var(--ember-inset,7px))}}
