@@ -721,7 +721,7 @@ section(() => {
     if(grid&&!grid.previousElementSibling?.classList.contains('ember-browse')){
       const block=el('section','ember-browse');
       block.dataset.key=key;
-      const title=({scenes:fr?'Vidéos':'Videos',tags:fr?'Catégories':'Categories',performers:fr?'Artistes':'Performers',galleries:fr?'Albums photo':'Photo albums'})[type];
+      const title=({scenes:fr?'Vidéos':'Videos',tags:fr?'Catégories':'Categories',performers:fr?'Artistes':'Performers',galleries:fr?'Albums photo':'Galleries'})[type];
       const heading=el('h3',null,term?term+' · '+title:title);
       block.append(heading);
       grid.before(block);
