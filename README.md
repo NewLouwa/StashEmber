@@ -90,11 +90,11 @@ Discovery 0.9.4 ranks similar scenes and personal recommendations. Enable Both D
 
 ## Appearance
 
-Ember works on its own. It uses existing Stash images, filters and Home rows. It does not scan files, edit metadata or rank scenes.
+Ember works on its own. It uses existing Stash images, filters and Home rows. It does not scan files or rank scenes. It changes a studio only when you confirm a portrait in Studio review.
 
 Open Settings → Plugins → Stash Ember, choose your preferences and refresh the browser.
 
-- **Compact grid** shows five scenes per row at the default zoom from 1350 px.
+- **Compact grid** shows five scenes per row at the default zoom from 1350 px and two per row on phones.
 - **Plain headers** hides decorative backdrops.
 - **Hide extra search** keeps Stash's native search.
 - **Reduce motion** disables Ember hover transitions.
@@ -103,7 +103,7 @@ Open Settings → Plugins → Stash Ember, choose your preferences and refresh t
 
 Open **Banner** on a studio or performer page. Choose a JPEG, PNG, GIF or WebP file up to 8 MB or preview a direct HTTPS image URL. If TPDB or StashDB is configured in Stash, click a source to request matching artwork. A studio may provide just a logo. Choose **Save**, or **Scene mosaic** to return to up to twelve associated thumbnails. These may contain explicit images. Turn on plain headers to hide the backdrop.
 
-Stash tags keep their original metadata. Open a category and select **Choose cover** to replace its default graphic. This covers category tiles and headers only. Scenes on the page remain visible. All users of this instance share the artwork. Back up stash-ember-art.sqlite in the writable parent directory of the plugin. The browser uploads image bytes from links. Use a file if the host blocks copying. To import a 0.5.0 image, open the editor in the original browser, choose “Preview old browser image” and save. This option appears when the server has no cover. Reset applies to all devices.
+Stash tags keep their original metadata. Open a category and select **Choose cover** to replace its default graphic. This covers category tiles and headers only. Scenes on the page remain visible. All users of this instance share the artwork. Back up stash-ember-art.sqlite in the writable parent directory of the plugin. The browser copies linked images to the server. Use a file if the host does not allow copying (CORS) or to keep a GIF animated, since a linked GIF is saved as a still image. To import a 0.5.0 image, open the editor in the original browser, choose “Preview old browser image” and save. This option appears when the server has no cover. Reset applies to all devices.
 
 ## Discovery and playback
 

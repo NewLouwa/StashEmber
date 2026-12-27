@@ -90,11 +90,11 @@ Discovery 0.9.4 classe les scènes similaires et les recommandations du profil. 
 
 ## Apparence
 
-Ember fonctionne seul. Il réutilise les images, les filtres et les rangées d’accueil fournis par Stash. Il ne lance aucune analyse, ne modifie aucune fiche et ne calcule aucun classement.
+Ember fonctionne seul. Il réutilise les images, les filtres et les rangées d’accueil fournis par Stash. Il ne lance aucune analyse et ne calcule aucun classement. Une fiche studio n’est modifiée que si un portrait est confirmé dans la revue des studios.
 
 Dans Paramètres → Plugins → Stash Ember, choisir les options souhaitées puis actualiser la page.
 
-- **Grille compacte** affiche cinq scènes par ligne dès 1 350 px au zoom par défaut.
+- **Grille compacte** affiche cinq scènes par ligne dès 1 350 px au zoom par défaut et deux par ligne sur téléphone.
 - **En-têtes sobres** masque les bannières.
 - **Masquer la recherche supplémentaire** conserve la recherche native.
 - **Réduire les animations** désactive les transitions de survol ajoutées par Ember.
@@ -103,7 +103,7 @@ Dans Paramètres → Plugins → Stash Ember, choisir les options souhaitées pu
 
 Sur une fiche studio ou artiste, ouvrir **Bannière**. Importer un JPEG, PNG, GIF ou WebP de 8 Mo maximum ou prévisualiser une URL HTTPS directe. Si Stash propose TPDB ou StashDB, cliquer sur la source pour rechercher les images disponibles. Seuls les résultats correspondants sont proposés. Un studio peut fournir uniquement son logo. Choisir **Enregistrer** ou revenir à **Mosaïque de scènes** pour afficher jusqu’à douze vignettes associées. Ce fond peut contenir des images explicites. Activer les en-têtes sobres pour le masquer.
 
-Les tags restent des tags dans Stash. Dans **Catégories**, ouvrir une fiche puis **Choisir la couverture** pour personnaliser son illustration graphique. La protection concerne les cartes et bannières de catégories, pas les scènes de la page. Les images sont partagées entre tous les utilisateurs de cette instance. Sauvegarder stash-ember-art.sqlite dans le dossier parent du plugin, accessible en écriture. Le navigateur importe les octets du lien sur le serveur. Si le site bloque la copie, utiliser un fichier local. Pour récupérer une image de la 0.5.0, ouvrir la fiche depuis le navigateur initial, choisir « Aperçu de l’ancienne image locale » puis « Enregistrer ». Cette option apparaît si la couverture serveur est vide. Une réinitialisation est partagée.
+Les tags restent des tags dans Stash. Dans **Catégories**, ouvrir une fiche puis **Choisir la couverture** pour personnaliser son illustration graphique. La protection concerne les cartes et bannières de catégories, pas les scènes de la page. Les images sont partagées entre tous les utilisateurs de cette instance. Sauvegarder stash-ember-art.sqlite dans le dossier parent du plugin, accessible en écriture. Le navigateur copie l’image du lien sur le serveur. Utiliser un fichier local si le site n’autorise pas la copie (CORS) ou pour garder un GIF animé, car un GIF importé par lien devient une image fixe. Pour récupérer une image de la 0.5.0, ouvrir la fiche depuis le navigateur initial, choisir « Aperçu de l’ancienne image locale » puis « Enregistrer ». Cette option apparaît si la couverture serveur est vide. Une réinitialisation est partagée.
 
 ## Découverte et lecture
 
