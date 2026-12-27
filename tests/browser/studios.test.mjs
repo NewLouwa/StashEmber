@@ -98,3 +98,38 @@ test('studios without a logo show stills of their scenes', async (open, t) => {
   await page.locator('.esm-default:not(:has-text("Loading"))').waitFor();
   assert.equal(await page.locator('.esm-default .esm-cell').count(), 2);
 });
+
+test('a logo added in Stash replaces the stills', async (open, t) => {
+  const id = await firstId('scenes');
+  if (!id || !await firstId('studios')) return t.skip('no scene or studio in this library');
+  const {findScene} = await gql('query($id:ID!){findScene(id:$id){id paths{screenshot vtt sprite}}}', {id});
+  const page = await open({path:'/studios', mock:{
+    async FindStudios({real}) {
+      const answer = await real();
+      answer.data.findStudios.studios.splice(1);
+      Object.assign(answer.data.findStudios.studios[0], {id:'7001', scene_count:1, image_path:base + '/studio/7001/image?t=1&default=true'});
+      return answer;
+    },
+    EmberMissing:() => missing([studio(7001, 'With a scene', 1)]),
+    EmberStudioStill:() => ({data:{s7001:{scenes:[{...findScene, studio:{id:'7001'}, performers:[]}]}}})}});
+  const stills = page.locator('.studio-card .esm-grid'), logo = page.locator('img.studio-card-image');
+  await stills.waitFor({state:'attached'});
+  await logo.evaluate(n => { n.src = '/studio/7001/image?t=2'; });
+  await page.waitForTimeout(500);
+  assert.equal(await stills.count(), 0);
+  assert.ok(!await logo.evaluate(n => n.classList.contains('esm-original')));
+});
+
+test('the review keeps the keyboard focus and says what was done', async open => {
+  const page = await open({path, ready, mock:review});
+  const focused = () => page.evaluate(() => document.activeElement.textContent);
+  await card(page, 7003).locator('button:has-text("Keep icon")').press('Enter');
+  await page.locator('.esm-info[role=status]:has-text("No Portrait · icon kept")').waitFor();
+  assert.equal(await focused(), 'Other <i>', 'the focus goes to the card that took its place');
+  const portrait = card(page, 7001).locator('.esm-person');
+  await portrait.press('Enter');
+  await page.locator('dialog.esm-dialog').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('dialog.esm-dialog').waitFor({state:'detached'});
+  assert.ok(await portrait.evaluate(n => n === document.activeElement));
+});
