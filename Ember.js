@@ -1143,9 +1143,9 @@ function discoverySelection(scene) {
     const title=resume?(fr?'Reprendre la lecture':'Continue watching'):(fr?'À revoir':'Watch again');
     const label=resume?(fr?'Temps restant':'Time left'):(fr?'Revoir depuis le début':'Play from the start');
     function arrow(i){
-      return h('button',{type:'button',disabled:edges[i],
+      return h('button',{type:'button','aria-disabled':edges[i],
         'aria-label':title+' · '+(i?(fr?'Suivant':'Next'):(fr?'Précédent':'Previous')),
-        onClick:()=>ref.current.scrollBy({left:(i?1:-1)*ref.current.clientWidth})},i?'›':'‹');
+        onClick:()=>!edges[i]&&ref.current.scrollBy({left:(i?1:-1)*ref.current.clientWidth})},i?'›':'‹');
     }
     return h('section',{className:'ember-history','aria-label':title,'data-history':resume?'resume':'again'},
       h('header',null,h('h3',null,title),!resume&&h('small',null,fr?'★ 4/5 et plus':'★ 4/5 or higher'),
