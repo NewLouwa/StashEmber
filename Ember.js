@@ -1,5 +1,29 @@
-/* Each section below installs on its own: one that fails must not stop the next ones. */
+/* Helpers shared by the sections below, kept out of the global scope. */
 (() => {
+const isFrench = () => (document.documentElement.dataset.emberLocale || navigator.language).startsWith('fr');
+const t = (en, fr) => isFrench() ? fr : en;
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+};
+const clock = seconds => {
+  const n = Math.max(0, Math.floor(seconds)), pad = v => String(v).padStart(2, '0');
+  return (n >= 3600 ? Math.floor(n / 3600) + ':' + pad(Math.floor(n / 60) % 60) : Math.floor(n / 60)) + ':' + pad(n % 60);
+};
+async function gql(query, variables = {}, signal) {
+  const response = await fetch('/graphql', {method:'POST', signal, headers:{'Content-Type':'application/json'}, body:JSON.stringify({query, variables})});
+  const result = await response.json();
+  if (!response.ok || result.errors) throw Error('Stash');
+  return result.data;
+}
+// Ask artwork.py on the server.
+async function server(args) {
+  const {runPluginOperation:result} = await gql('mutation EmberArtwork($args:Map!){runPluginOperation(plugin_id:"stash-ember",args:$args)}', {args});
+  return typeof result === 'string' ? JSON.parse(result) : result;
+}
+// Each section installs on its own: one that fails must not stop the next ones.
 const section = install => {
   try { install(); } catch (e) { console.error('Stash Ember', e); }
 };
@@ -39,7 +63,7 @@ section(() => {
     // Keep the native field wherever the top bar itself is hidden.
     root.classList.toggle('ember-scoped', scoped && (shown(form) || shown(phone)));
     phone.classList.toggle('ember-active', scoped && !!input.value);
-    const fr = (root.dataset.emberLocale || navigator.language).startsWith('fr');
+    const fr = isFrench();
     const [en, french] = name || (list ? ['this page','dans cette page'] : names['/scenes']);
     const label = fr ? 'Rechercher ' + french : 'Search ' + en;
     if (input.placeholder === label) return;
@@ -247,10 +271,6 @@ function discoverySelection(scene) {
   const api = window.PluginApi;
   if (!api?.GQL?.useFindScenesQuery || !api.patch?.after) return;
   const { React } = api, h = React.createElement;
-  const clock=seconds=>{
-    const n=Math.floor(seconds),pad=v=>String(v).padStart(2,'0');
-    return (n>=3600?Math.floor(n/3600)+':'+pad(Math.floor(n/60)%60):Math.floor(n/60))+':'+pad(n%60);
-  };
   function PreviewCard({s}) {
     const [active,setActive]=React.useState(false);
     const timer=React.useRef();
@@ -403,12 +423,6 @@ function discoverySelection(scene) {
     },[id]);
     return React.useMemo(()=>raw?JSON.parse(raw):null,[raw]);
   }
-  async function filmQuery(query,variables,signal){
-    const r=await fetch('/graphql',{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables})});
-    const result=await r.json();
-    if(!r.ok||result.errors)throw Error('Film query');
-    return result.data;
-  }
   function filmFeatures(g){
     const scenes=g.scenes||[],ids=values=>new Set(values.filter(Boolean).map(x=>x.id));
     return {
@@ -435,7 +449,7 @@ function discoverySelection(scene) {
     add('tags',ref.tags);
     add('tags',ref.tags,true);
     if(!clauses.length)return [];
-    const result=await filmQuery('query EmberSimilarFilms('+defs.join(',')+'){'+clauses.join(' ')+'} fragment Film on Group{'+filmFields+' front_image_path scene_count scenes{'+sceneFields+'}}',vars,signal);
+    const result=await gql('query EmberSimilarFilms('+defs.join(',')+'){'+clauses.join(' ')+'} fragment Film on Group{'+filmFields+' front_image_path scene_count scenes{'+sceneFields+'}}',vars,signal);
     const matches=new Map();
     const common=(a,b)=>[...a].filter(id=>b.has(id)).length;
     for(const {groups} of Object.values(result))for(const g of groups){
@@ -459,7 +473,7 @@ function discoverySelection(scene) {
     React.useEffect(()=>{
       const c=new AbortController();
       fail(false);setParts([]);setFilms([]);
-      filmQuery('query EmberMovie($id:ID!){findGroup(id:$id){'+filmFields+' scenes{'+sceneFields+' title files{duration basename} paths{screenshot}}}}',{id:String(q.gid)},c.signal)
+      gql('query EmberMovie($id:ID!){findGroup(id:$id){'+filmFields+' scenes{'+sceneFields+' title files{duration basename} paths{screenshot}}}}',{id:String(q.gid)},c.signal)
         .then(async({findGroup:g})=>{
           if(c.signal.aborted)return;
           if(!g)throw Error('Missing group');
@@ -610,24 +624,10 @@ function discoverySelection(scene) {
 /* Display only. Never change plugin preferences or library metadata. */
 section(() => {
   const has=id=>!!document.querySelector('script[src*="/plugin/'+id+'/javascript"]');
-  const el=(tag,cls,label)=>{
-    const node=document.createElement(tag);
-    if(cls)node.className=cls;
-    if(label!=null)node.textContent=label;
-    return node;
-  };
   function link(path,label,cls){
     const node=el('a',cls,label);
     node.href=path;
     return node;
-  }
-  async function read(query,variables={}){
-    const response=await fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({query,variables})});
-    if(!response.ok)throw Error('Stash unavailable');
-    const result=await response.json();
-    if(result.errors)throw Error('Unavailable fields');
-    return result.data;
   }
   const sources={
     scenes:['findScenes','id title files{basename} paths{screenshot}',4,'date'],
@@ -641,7 +641,7 @@ section(() => {
     const [field,selection,n,sort]=sources[kind];
     const hit=memo.get(kind);
     if(hit && Date.now()-hit.time<60000)return hit.result;
-    const result=read('query EmberMenu { '+field+'(filter:{per_page:'+n+',sort:"'+sort+'",direction:DESC}){'+kind+'{'+selection+'}}}').then(data=>data[field][kind]);
+    const result=gql('query EmberMenu { '+field+'(filter:{per_page:'+n+',sort:"'+sort+'",direction:DESC}){'+kind+'{'+selection+'}}}').then(data=>data[field][kind]);
     memo.set(kind,{time:Date.now(),result});
     result.catch(()=>memo.delete(kind));
     return result;
@@ -788,7 +788,7 @@ section(() => {
     metrics.dataset.key=key;
     header.append(metrics);
     const field=kind==='studios'?'findStudio':'findPerformer';
-    read('query EmberProfile($id:ID!){'+field+'(id:$id){scene_count image_count gallery_count}}',{id}).then(data=>{
+    gql('query EmberProfile($id:ID!){'+field+'(id:$id){scene_count image_count gallery_count}}',{id}).then(data=>{
       if(!metrics.isConnected||!data[field])return;
       for(const [k,label] of [['scene_count',fr?'Vidéos':'Videos'],['image_count','Photos'],['gallery_count',fr?'Albums':'Galleries']]){
         const stat=el('div');
@@ -878,7 +878,7 @@ section(() => {
   function refresh(){
     scheduled=false;
     const home=document.querySelector('.sd-home');
-    const fr=(document.documentElement.dataset.emberLocale||navigator.language).startsWith('fr');
+    const fr=isFrench();
     const label=fr?'À la une':'Featured';
     const mixed=home?.querySelector('.sd-group[data-kind="mixed"] .scene-card');
     const title=home?.querySelector(':scope > .sd-line h3');
@@ -904,24 +904,6 @@ section(() => {
 });
 /* Shared server artwork, kept separate from library metadata. */
 section(() => {
-  const node=(tag,cls,text)=>{
-    const n=document.createElement(tag);
-    if(cls)n.className=cls;
-    if(text!=null)n.textContent=text;
-    return n;
-  };
-  const t=(en,fr)=>(document.documentElement.dataset.emberLocale||navigator.language).startsWith('fr')?fr:en;
-  async function query(query,variables={}){
-    const res=await fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables})});
-    const result=await res.json();
-    if(!res.ok||result.errors)throw Error('Stash');
-    return result.data;
-  }
-  async function server(args){
-    const data=await query('mutation EmberArtwork($args:Map!){runPluginOperation(plugin_id:"stash-ember",args:$args)}',{args});
-    const result=data.runPluginOperation;
-    return typeof result==='string'?JSON.parse(result):result;
-  }
   const queue=new Map();
   let reading=false;
   async function flush(){
@@ -977,9 +959,9 @@ section(() => {
     if(src.startsWith('data:'))return src;
     // Stash's policy blocks fetch() to other hosts, but lets a CORS image into a canvas.
     if(new URL(src).origin!==location.origin){
-      const i=node('img');i.crossOrigin='anonymous';i.referrerPolicy='no-referrer';i.src=src;
+      const i=el('img');i.crossOrigin='anonymous';i.referrerPolicy='no-referrer';i.src=src;
       await i.decode();
-      const c=node('canvas'),scale=Math.min(1,2560/Math.max(i.naturalWidth,i.naturalHeight));
+      const c=el('canvas'),scale=Math.min(1,2560/Math.max(i.naturalWidth,i.naturalHeight));
       c.width=Math.max(1,Math.round(i.naturalWidth*scale));c.height=Math.max(1,Math.round(i.naturalHeight*scale));
       c.getContext('2d').drawImage(i,0,0,c.width,c.height);
       return c.toDataURL('image/webp',.92);
@@ -1015,7 +997,7 @@ section(() => {
   }
 
   const image=src=>{
-    const i=node('img');i.alt='';i.referrerPolicy='no-referrer';i.src=src;return i;
+    const i=el('img');i.alt='';i.referrerPolicy='no-referrer';i.src=src;return i;
   };
   function valid(src){
     if(/^data:image\/(jpeg|png|webp|gif);base64,/i.test(src))return src;
@@ -1025,7 +1007,7 @@ section(() => {
   }
   async function sources(kind,id,display){
     const studio=kind==='studios',field=studio?'findStudio':'findPerformer';
-    const meta=await query('query Artwork($id:ID!){configuration{general{stashBoxes{endpoint}}} '+field+'(id:$id){name stash_ids{endpoint stash_id}}}',{id});
+    const meta=await gql('query Artwork($id:ID!){configuration{general{stashBoxes{endpoint}}} '+field+'(id:$id){name stash_ids{endpoint stash_id}}}',{id});
     const profile=meta[field];
     for(const {endpoint} of meta.configuration.general.stashBoxes){
       const host=new URL(endpoint).hostname;
@@ -1033,7 +1015,7 @@ section(() => {
       const match=profile.stash_ids.find(x=>x.endpoint===endpoint);
       const op=studio?'scrapeSingleStudio':'scrapeSinglePerformer';
       display(host.includes('stashdb')?'StashDB':'TPDB',async()=>{
-        const result=await query('query Suggestions($src:ScraperSourceInput!,$q:String!){'+op+'(source:$src,input:{query:$q}){name remote_site_id '+(studio?'image':'images')+'}}',
+        const result=await gql('query Suggestions($src:ScraperSourceInput!,$q:String!){'+op+'(source:$src,input:{query:$q}){name remote_site_id '+(studio?'image':'images')+'}}',
           {src:{stash_box_endpoint:endpoint},q:studio&&match?match.stash_id:profile.name});
         return result[op].filter(x=>match&&x.remote_site_id?x.remote_site_id===match.stash_id:x.name?.toLowerCase()===profile.name.toLowerCase())
           .flatMap(x=>studio?[x.image]:x.images||[]).filter(Boolean).slice(0,12);
@@ -1042,16 +1024,16 @@ section(() => {
   }
   function editor(kind,id){
     const key=kind+'/'+id,tag=kind==='tags';
-    const d=node('dialog','ember-art-editor');
-    const line=node('div','ember-art-row'),options=node('div','ember-art-row'),choices=node('div','ember-choices');
-    const preview=node('div','ember-art-preview'),info=node('p','',t('Shared on this Stash server.','Partagée sur tous les appareils de ce serveur Stash.'));
-    const file=node('input');file.type='file';file.accept='image/jpeg,image/png,image/webp,image/gif';
-    const url=node('input');url.type='url';url.placeholder=t('Direct HTTPS image URL','Lien HTTPS direct vers l’image');
+    const d=el('dialog','ember-art-editor');
+    const line=el('div','ember-art-row'),options=el('div','ember-art-row'),choices=el('div','ember-choices');
+    const preview=el('div','ember-art-preview'),info=el('p','',t('Shared on this Stash server.','Partagée sur tous les appareils de ce serveur Stash.'));
+    const file=el('input');file.type='file';file.accept='image/jpeg,image/png,image/webp,image/gif';
+    const url=el('input');url.type='url';url.placeholder=t('Direct HTTPS image URL','Lien HTTPS direct vers l’image');
     const action=(parent,text,fn)=>{
-      const b=node('button','btn btn-secondary',text);b.type='button';b.onclick=fn;parent.append(b);return b;
+      const b=el('button','btn btn-secondary',text);b.type='button';b.onclick=fn;parent.append(b);return b;
     };
-    const footer=node('div','ember-art-row');
-    const heading=node('h3','',tag?t('Category cover','Couverture de catégorie'):t('Banner','Bannière'));
+    const footer=el('div','ember-art-row');
+    const heading=el('h3','',tag?t('Category cover','Couverture de catégorie'):t('Banner','Bannière'));
     heading.id='ember-art-title';d.setAttribute('aria-labelledby',heading.id);
     info.setAttribute('role','status');
     file.setAttribute('aria-label',t('Image file','Fichier image'));url.setAttribute('aria-label',url.placeholder);
@@ -1133,7 +1115,7 @@ section(() => {
     if(host.dataset.emberArt===key)return;
     host.dataset.emberArt=key;
     host.querySelector(':scope > .ember-artwork')?.remove();
-    const layer=node('div','ember-artwork');
+    const layer=el('div','ember-artwork');
     layer.setAttribute('aria-hidden','true');
     host.prepend(layer);
     const tag=kind==='tags';
@@ -1147,7 +1129,7 @@ section(() => {
     }
     if(tag)return;
     try{
-      const data=await query('query BannerScenes($id:ID!){findScenes(filter:{per_page:12,sort:"date",direction:DESC},scene_filter:{'+kind+':{value:[$id],modifier:INCLUDES}}){scenes{paths{screenshot}}}}',{id});
+      const data=await gql('query BannerScenes($id:ID!){findScenes(filter:{per_page:12,sort:"date",direction:DESC},scene_filter:{'+kind+':{value:[$id],modifier:INCLUDES}}){scenes{paths{screenshot}}}}',{id});
       const pics=data.findScenes.scenes.map(s=>s.paths?.screenshot).filter(Boolean);
       if(!layer.isConnected||!pics.length)return;
       const cols=Math.min(6,Math.ceil(pics.length/2));
@@ -1178,7 +1160,7 @@ section(() => {
           paint(host,kind,id);
           let btn=host.querySelector('.ember-pick');
           if(!btn){
-            btn=node('button','ember-pick');btn.type='button';host.append(btn);
+            btn=el('button','ember-pick');btn.type='button';host.append(btn);
           }
           const label=kind==='tags'?t('Choose cover','Choisir la couverture'):t('Banner','Bannière');
           if(btn.textContent!==label)btn.textContent=label;
@@ -1207,21 +1189,13 @@ section(() => {
   const R=api.React,h=R.createElement;
   const duration=s=>Number(s.files?.[0]?.duration)||0;
   const continuing=s=>s.resume_time>0 && duration(s)>0 && s.resume_time<duration(s)*.95;
-  const time=seconds=>{
-    const n=Math.max(0,Math.floor(seconds)),pad=v=>String(v).padStart(2,'0');
-    return (n>=3600?Math.floor(n/3600)+':'+pad(Math.floor(n/60)%60):Math.floor(n/60))+':'+pad(n%60);
-  };
   async function load(resume,signal){
     const scenes=[];
     const filter=resume?{resume_time:{modifier:'GREATER_THAN',value:0}}:
       {play_count:{modifier:'GREATER_THAN',value:0},rating100:{modifier:'GREATER_THAN',value:79}};
     for(let page=1;page<=6 && scenes.length<12;page++){
-      const response=await fetch('/graphql',{method:'POST',signal,headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({query:'query EmberHistory($f:FindFilterType!,$s:SceneFilterType!){findScenes(filter:$f,scene_filter:$s){count scenes{id title rating100 play_count resume_time files{basename duration} paths{screenshot}}}}',
-          variables:{f:{page,per_page:60,sort:resume?'last_played_at':'rating',direction:'DESC'},s:filter}})});
-      if(!response.ok)throw Error('History');
-      const data=(await response.json()).data?.findScenes;
-      if(!data)throw Error('History');
+      const {findScenes:data}=await gql('query EmberHistory($f:FindFilterType!,$s:SceneFilterType!){findScenes(filter:$f,scene_filter:$s){count scenes{id title rating100 play_count resume_time files{basename duration} paths{screenshot}}}}',
+        {f:{page,per_page:60,sort:resume?'last_played_at':'rating',direction:'DESC'},s:filter},signal);
       for(const row of data.scenes){
         if(!duration(row)||continuing(row)!==resume||scenes.some(s=>s.id===row.id))continue;
         if(!resume&&!(row.play_count>0&&row.rating100>=80))continue;
@@ -1260,12 +1234,12 @@ section(() => {
       h('div',{className:'ember-history-track',ref,onScroll:check},rows.map(s=>{
         const start=resume?s.resume_time:0.01;
         const caption=s.title||s.files[0].basename||'#'+s.id;
-        return h('a',{href:'/scenes/'+s.id+'?t='+start,key:s.id,title:caption+' · '+(resume?time(start):label)},
+        return h('a',{href:'/scenes/'+s.id+'?t='+start,key:s.id,title:caption+' · '+(resume?clock(start):label)},
           h('div',null,h('img',{src:s.paths?.screenshot,loading:'lazy',alt:''}),
-            h('time',null,time(duration(s))),
+            h('time',null,clock(duration(s))),
             resume&&h('i',{'aria-hidden':true,style:{width:(100*s.resume_time/duration(s))+'%'}})),
           h('span',null,caption),
-          h('small',null,resume?label+' · '+time(duration(s)-start):'★ '+(s.rating100/20).toLocaleString(fr?'fr':'en')+'/5 · '+label));
+          h('small',null,resume?label+' · '+clock(duration(s)-start):'★ '+(s.rating100/20).toLocaleString(fr?'fr':'en')+'/5 · '+label));
       })));
   }
   function History(){
@@ -1290,23 +1264,9 @@ section(() => {
 section(() => {
   if (window.__emberStudios) return;
   window.__emberStudios = true;
-  const fr = () => (document.documentElement.dataset.emberLocale || navigator.language).startsWith('fr');
-  const t = (en, french) => fr() ? french : en;
-  const el = (tag, cls, text) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  };
-  async function query(query,variables={}) {
-    const r=await fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables})});
-    const v=await r.json();
-    if(!r.ok||v.errors)throw Error('Stash');
-    return v.data;
-  }
   let pending;
   function missing() {
-    if(!pending) pending=query('query EmberMissing {findStudios(studio_filter:{is_missing:"image"},filter:{per_page:-1,sort:"name"}){studios{id name scene_count}}}')
+    if(!pending) pending=gql('query EmberMissing {findStudios(studio_filter:{is_missing:"image"},filter:{per_page:-1,sort:"name"}){studios{id name scene_count}}}')
       .then(d=>new Map(d.findStudios.studios.map(s=>[s.id,s])))
       .catch(e=>{pending=null;throw e});
     return pending;
@@ -1319,7 +1279,7 @@ section(() => {
     while(queue.size){
       const ids=[...queue.keys()].slice(0,8);
       try {
-        const d=await query('query EmberStudioStill { '+ids.map(id=>'s'+id+':findScenes(scene_filter:{studios:{value:["'+id+'"],modifier:INCLUDES,depth:0}},filter:{per_page:4,sort:"date",direction:DESC}){scenes{id studio{id} paths{screenshot vtt sprite} performers{id name}}}').join(' ')+' }');
+        const d=await gql('query EmberStudioStill { '+ids.map(id=>'s'+id+':findScenes(scene_filter:{studios:{value:["'+id+'"],modifier:INCLUDES,depth:0}},filter:{per_page:4,sort:"date",direction:DESC}){scenes{id studio{id} paths{screenshot vtt sprite} performers{id name}}}').join(' ')+' }');
         for(const id of ids)queue.get(id)(d['s'+id].scenes.filter(s=>s.studio?.id===id));
       } catch {
         for(const id of ids){cache.delete(id);queue.get(id)([])}
@@ -1454,12 +1414,6 @@ section(() => {
     const entry=bar.querySelector('.stt-entry');
     if(entry)entry.before(link);else bar.append(link);
   }
-  async function server(action,id,value){
-    const args={action,id,value};
-    const data=await query('mutation EmberReview($args:Map!){runPluginOperation(plugin_id:"stash-ember",args:$args)}',{args});
-    const result=data.runPluginOperation;
-    return typeof result==='string'?JSON.parse(result):result;
-  }
   const clean=s=>s.normalize('NFKC').toLowerCase().replace(/^(fansdb|manyvids|hobbyporn|pornhub(?: premium)?):\s*/,'').replace(/\s*\((onlyfans|fansly|manyvids)\)$/,'').trim();
   const norm=s=>clean(s).replace(/[^\p{L}\p{N}]/gu,'');
   function button(text,run,cls=''){
@@ -1468,7 +1422,7 @@ section(() => {
   async function init(root){
     root.replaceChildren(el('p','',t('Loading studios…','Chargement des studios…')));
     pending=null;
-    const [studios,local,review]=await Promise.all([missing(),query('query EmberPortraits {findPerformers(filter:{per_page:-1}){performers{id name alias_list}} blank:findPerformers(performer_filter:{is_missing:"image"},filter:{per_page:-1}){performers{id}}}'),server('reviewList').catch(()=>null)]);
+    const [studios,local,review]=await Promise.all([missing(),gql('query EmberPortraits {findPerformers(filter:{per_page:-1}){performers{id name alias_list}} blank:findPerformers(performer_filter:{is_missing:"image"},filter:{per_page:-1}){performers{id}}}'),server({action:'reviewList'}).catch(()=>null)]);
     if(!root.isConnected)return;
     const absent=new Set(local.blank.performers.map(p=>p.id)),people=local.findPerformers.performers.filter(p=>!absent.has(p.id));
     const byId=new Map(),index=new Map();
@@ -1535,7 +1489,7 @@ section(() => {
         keep.disabled=true;
         try {
           const value=!kept.has(s.id);
-          if(!await server('reviewKeep',s.id,value))throw Error();
+          if(!await server({action:'reviewKeep',id:s.id,value}))throw Error();
           if(value)kept.add(s.id);else kept.delete(s.id);
           const at=[...grid.children].indexOf(article);
           draw();land(at);
@@ -1559,7 +1513,7 @@ section(() => {
         const link=el('a','esm-external',p.source+' · '+p.name+' ↗');
         link.href=p.link;link.target='_blank';link.rel='noopener noreferrer';
         choices.append(link);
-        if(p.photo)server('reviewPortrait',p.id).then(result=>{
+        if(p.photo)server({action:'reviewPortrait',id:p.id}).then(result=>{
           if(choices.isConnected&&/^data:image\/(?:jpeg|png|webp);base64,/.test(result.src))add({...p,src:result.src},p.source);
         }).catch(()=>{});
       }
@@ -1592,11 +1546,11 @@ section(() => {
           const blob=await r.blob();
           if(!/^image\/(png|jpeg|webp|gif)$/i.test(blob.type)||blob.size>8388608)throw Error();
           const image=await new Promise((ok,fail)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=fail;reader.readAsDataURL(blob)});
-          const fresh=await query('query EmberCheck {findStudios(studio_filter:{is_missing:"image"},filter:{per_page:-1}){studios{id name}}}');
+          const fresh=await gql('query EmberCheck {findStudios(studio_filter:{is_missing:"image"},filter:{per_page:-1}){studios{id name}}}');
           if(!fresh.findStudios.studios.some(x=>x.id===s.id&&x.name===s.name)){
             status.textContent=t('Studio changed. Reload first.','Fiche modifiée. Actualise la page.');return;
           }
-          await query('mutation EmberLogo($input:StudioUpdateInput!){studioUpdate(input:$input){id}}',{input:{id:s.id,image}});
+          await gql('mutation EmberLogo($input:StudioUpdateInput!){studioUpdate(input:$input){id}}',{input:{id:s.id,image}});
           studios.delete(s.id);pending=null;
           dlg.close();info.textContent=s.name+t(' · logo saved',' · logo enregistré');draw();
         }catch{status.textContent=t('Unable to apply this image.','Impossible d’appliquer cette image.');save.disabled=false}
