@@ -59,6 +59,41 @@ test('the fly-out opens on hover and with the keyboard', async open => {
   assert.equal(await scenes.evaluate(n => n === document.activeElement), true);
 });
 
+const flyOut = async open => {
+  const page = await open({plugins, mock, path:'/studios'});
+  const scenes = page.locator('.ember-sections > a[href="/scenes"]'), panel = page.locator('.ember-fly');
+  return {page, scenes, panel, show:async () => { await scenes.hover(); await panel.locator('.ember-chips a').first().waitFor(); }};
+};
+
+test('Escape closes a hovered fly-out', async open => {
+  const {page, panel, show} = await flyOut(open);
+  await show();
+  await page.keyboard.press('Escape');
+  assert.equal(await panel.count(), 0);
+});
+
+test('the fly-out closes when the focus leaves it', async open => {
+  const {page, scenes, panel} = await flyOut(open);
+  await scenes.press('ArrowDown');
+  await panel.locator('.ember-chips a').first().waitFor();
+  await page.locator('.ember-sections > a[href="/images"]').focus();
+  assert.equal(await panel.count(), 0, 'focus on another section');
+  await scenes.press('ArrowDown');
+  await panel.locator('.ember-chips a').first().waitFor();
+  await page.locator('.ember-search input').focus();
+  assert.equal(await panel.count(), 0, 'focus outside the bar');
+});
+
+test('a fly-out link opens its page without a reload and closes the panel', async open => {
+  const {page, panel, show} = await flyOut(open);
+  await page.evaluate(() => { window.sameApp = true; });
+  await show();
+  await panel.locator('a:has-text("Markers")').click();
+  await page.waitForURL('**/scenes/markers');
+  await panel.waitFor({state:'detached', timeout:2000});
+  assert.equal(await page.evaluate(() => window.sameApp), true, 'the page was reloaded');
+});
+
 test('popular categories head the category list', async open => {
   const page = await open({path:'/tags', mock});
   await page.locator('.ember-featured .ember-preview').first().waitFor();
