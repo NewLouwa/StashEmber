@@ -246,6 +246,25 @@ function discoverySelection(scene) {
         if(!old)panel.removeAttribute('id');
       };
     },[]);
+    // Stash's tab shortcuts must show the tab they pick, even the one already active.
+    React.useEffect(()=>{
+      const nav=host?.header.parentElement.querySelector('.nav-tabs');
+      if(!nav)return;
+      const active=()=>nav.querySelector('.nav-link.active')?.dataset.rbEventKey;
+      const keys={a:'scene-details-panel',e:'scene-edit-panel',k:'scene-markers-panel',i:'scene-file-info-panel',h:'scene-history-panel'};
+      let last=active();
+      const observer=new MutationObserver(()=>{
+        const now=active();
+        if(now&&now!==last){last=now;setOpen(true)}
+      });
+      observer.observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
+      const press=e=>{
+        if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.target.closest?.('input,textarea,select,[contenteditable="true"],.modal'))return;
+        if(keys[e.key]&&keys[e.key]===active())setOpen(true);
+      };
+      document.addEventListener('keydown',press);
+      return ()=>{observer.disconnect();document.removeEventListener('keydown',press)};
+    },[host]);
     return h(React.Fragment,null,h('i',{ref:anchor,hidden:true,'data-ember-info':open?'open':'closed'}),
       host&&api.ReactDOM.createPortal(h('button',{className:'ember-info-toggle',type:'button',
         'aria-expanded':open,'aria-controls':host.id,onClick:()=>setOpen(v=>!v)},
