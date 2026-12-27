@@ -935,16 +935,25 @@ function discoverySelection(scene) {
     }
     reading=false;
   }
-  // Artwork stays in memory for this page: the oldest entries leave first.
+  // Artwork stays in memory for a minute, up to about 48 MB: the oldest entries leave first.
   const known=new Map();
+  const recent=entry=>Date.now()-entry.time<60000;
   function remember(key,value){
-    known.delete(key);known.set(key,value);
-    if(known.size>120)known.delete(known.keys().next().value);
-    value.catch(()=>{if(known.get(key)===value)known.delete(key)});
+    const entry={value,time:Date.now(),size:0};
+    known.delete(key);known.set(key,entry);
+    value.then(src=>{
+      entry.size=src?.length||0;
+      let total=0;
+      for(const [k,e] of [...known].reverse()){
+        total+=e.size;
+        if(total>48e6||!recent(e))known.delete(k);
+      }
+    },()=>{if(known.get(key)===entry)known.delete(key)});
     return value;
   }
   function art(key,fresh=false){
-    return !fresh&&known.get(key)||remember(key,load(key));
+    const entry=known.get(key);
+    return !fresh&&entry&&recent(entry)?entry.value:remember(key,load(key));
   }
   function load(key){
     if(!queue.has(key)){
