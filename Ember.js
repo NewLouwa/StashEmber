@@ -515,14 +515,12 @@ function discoverySelection(scene) {
 
   function ConnectedShelf({scene}) {
     const {data}=api.GQL.useConfigurationQuery({fetchPolicy:'cache-only'});
-    if(data?.configuration?.plugins?.['stash-ember']?.nativeWatch)return null;
+    const options=data?.configuration?.plugins?.['stash-ember'];
+    if(options?.nativeWatch)return null;
     const fr=data?.configuration?.interface?.language?.startsWith('fr');
-    return h(React.Fragment,null,h(VideoInfo,{fr}),h(Recommendations,{scene}));
+    return h(React.Fragment,null,h(VideoInfo,{fr}),h(Recommendations,{scene,fr,stacked:options?.stackRecommendations}));
   }
-  function Recommendations({scene}) {
-    const { data: config }=api.GQL.useConfigurationQuery({fetchPolicy:'cache-only'});
-    const native=config?.configuration?.plugins?.['stash-ember']?.nativeWatch;
-    const fr=config?.configuration?.interface?.language?.startsWith('fr');
+  function Recommendations({scene,fr,stacked}) {
     const movie=useMovie(scene.id);
     const [service,setService]=React.useState(()=>window.StashDiscovery);
     const [result,setResult]=React.useState(null);
@@ -538,8 +536,7 @@ function discoverySelection(scene) {
         window.removeEventListener('stash-discovery:profile',sync);
       };
     },[]);
-    const stacked=config?.configuration?.plugins?.['stash-ember']?.stackRecommendations;
-    const enabled=!native&&service?.version===1;
+    const enabled=service?.version===1;
     React.useLayoutEffect(()=>{
       setResult(null);
       if(!enabled)return;
@@ -562,10 +559,9 @@ function discoverySelection(scene) {
       variables:{scene_ids:ids,filter:{per_page:ids.length||1}},
       skip:!!movie||!enabled||!ids.length,fetchPolicy:'cache-first'
     });
-    if(native)return null;
     if(movie)return h(MovieShelf,{scene,movie,fr});
-    if(!enabled||result===false)return h(Shelf,{scene});
-    if(error)return h(React.Fragment,null,h(Shelf,{scene}),h('button',{className:'btn btn-secondary order-last',onClick:refresh},fr?'Réessayer':'Retry'));
+    if(!enabled||result===false)return h(Shelf,{scene,fr});
+    if(error)return h(React.Fragment,null,h(Shelf,{scene,fr}),h('button',{className:'btn btn-secondary order-last',onClick:refresh},fr?'Réessayer':'Retry'));
     if(!choices||loading||!ids.length)return h(LoneTools,{scene,fr});
     const found=new Map((data?.findScenes?.scenes||[]).map(s=>[String(s.id),s]));
     const section=(key,title)=>{
@@ -580,10 +576,7 @@ function discoverySelection(scene) {
 
   // An empty rail keeps the single-column grid when nothing is recommended.
   const LoneTools=props=>h(React.Fragment,null,h(WatchTools,props),h('aside',{className:'ember-rail ember-below ember-empty',hidden:true}));
-  function Shelf({scene}) {
-    const { data: config } = api.GQL.useConfigurationQuery({fetchPolicy:'cache-only'});
-    const native = config?.configuration?.plugins?.['stash-ember']?.nativeWatch;
-    const fr = config?.configuration?.interface?.language?.startsWith('fr');
+  function Shelf({scene,fr}) {
     const [related,setRelated]=React.useState(false);
     React.useEffect(()=>{
       const check=()=>setRelated(!!document.querySelector('.sd-scene-related[data-scene="'+scene.id+'"]'));
@@ -594,7 +587,7 @@ function discoverySelection(scene) {
     },[scene.id]);
     // Stash refuses the whole list when one of its videos was deleted.
     const [stale,setStale]=React.useState(false);
-    const chosen=React.useMemo(()=>native||related||stale?[]:discoverySelection(scene),[scene.id,native,related,stale]);
+    const chosen=React.useMemo(()=>related||stale?[]:discoverySelection(scene),[scene.id,related,stale]);
     const studio = scene.studio?.id;
     const artist = scene.performers?.[0]?.id;
     const field = studio ? 'studios' : 'performers';
@@ -602,10 +595,9 @@ function discoverySelection(scene) {
     const {data,error} = api.GQL.useFindScenesQuery({
       variables:chosen.length?{scene_ids:chosen,filter:{per_page:chosen.length}}:{filter:{per_page:9,sort:'date',direction:'DESC'},
         scene_filter:{[field]:{value:[String(id)],modifier:'INCLUDES'}}},
-      skip:!!native || (!chosen.length && !id), fetchPolicy:'cache-first'
+      skip:!chosen.length && !id, fetchPolicy:'cache-first'
     });
     React.useEffect(()=>{if(error&&chosen.length)setStale(true)},[error,chosen]);
-    if (native) return null;
     const found=data?.findScenes?.scenes || [];
     const items = chosen.length ? chosen.map(id=>found.find(s=>Number(s.id)===id)).filter(Boolean) : data?.findScenes?.scenes?.filter(s=>s.id!==scene.id).slice(0,8);
     if (error || !items?.length) return h(LoneTools,{scene,fr});
