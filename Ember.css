@@ -355,6 +355,7 @@ body .row:has(> .ember-rail)>.scene-divider {display:none!important}
 body .row:has(> .ember-rail) .VideoPlayer:not(.portrait) {height:auto;max-height:none}
 body .row:has(> .ember-rail) .VideoPlayer:not(.portrait) .video-wrapper {height:auto;aspect-ratio:16/9;max-height:78vh}
 body .row:has(> .ember-rail) .video-js:not(.vjs-fullscreen) {width:100%;min-width:0;max-width:100%;height:100%}
+@media(min-width:1000px) and (max-width:1249.98px){body .row:has(> .ember-rail) .video-js:not(.vjs-fullscreen) .vjs-control-bar {font-size:12px}}
 @media(max-width:575px){
  body .row:has(> .ember-rail) {width:100%;margin-top:0}
  body .row:has(> .ember-rail) .video-js:not(.vjs-fullscreen) .vjs-control-bar {font-size:clamp(7px,2vw,10px)}
