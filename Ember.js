@@ -655,7 +655,7 @@ function discoverySelection(scene) {
     const type=location.pathname.match(/^\/(scenes|tags|performers|galleries)\/?$/)?.[1];
     const grid=type && document.querySelector('.row.justify-content-center:has(> .grid-card)');
     const term=new URLSearchParams(location.search).get('q')||'';
-    const previous=document.querySelector('.ember-browse');
+    const previous=document.querySelector('.ember-browse:not(.ember-no-results)');
     const key=[type,fr,term].join('|');
     if(previous&&(!grid||previous.nextElementSibling!==grid||previous.dataset.key!==key))previous.remove();
     if(grid&&!grid.previousElementSibling?.classList.contains('ember-browse')){
@@ -689,6 +689,25 @@ function discoverySelection(scene) {
       drawer.append(tools);
     }
   }
+  // Stash still shows the previous count while it loads, so wait for a settled zero.
+  let settle;
+  function noResults(fr,settled){
+    clearTimeout(settle);
+    const term=/^\/(scenes|groups|tags|performers|studios|images|galleries)\/?$/.test(location.pathname)&&new URLSearchParams(location.search).get('q');
+    const count=term&&!document.querySelector('.item-list-container :is(.LoadingIndicator,.grid-card)')&&
+      document.querySelector('.item-list-container .paginationIndex');
+    const text=count&&/^0-0\D/.test(count.textContent)?(fr?'Aucun résultat pour « '+term+' »':'No results for “'+term+'”'):'';
+    const old=document.querySelector('.ember-no-results');
+    if(old?.textContent===text)return;
+    old?.remove();
+    if(!count)return;
+    if(!settled){settle=setTimeout(noResults,200,fr,true);return}
+    if(!text)return;
+    const note=el('section','ember-browse ember-no-results');
+    note.setAttribute('role','status');
+    note.append(el('h3',null,text));
+    count.parentElement.after(note);
+  }
   function profile(fr){
     const match=location.pathname.match(/^\/(studios|performers)\/(\d+)/);
     const header=document.querySelector('#performer-page .detail-header:not(.edit,.collapsed) .detail-container,#studio-page .detail-header:not(.edit,.collapsed) .detail-container');
@@ -719,6 +738,7 @@ function discoverySelection(scene) {
     const fr = document.documentElement.dataset.emberLocale?.startsWith('fr');
     profile(fr);
     decorate(fr);
+    noResults(fr);
     let bar = nav.querySelector('.ember-sections');
     if (!nav.classList.contains('scl-nav') || innerWidth < 1200) {
       bar?.remove();
@@ -760,7 +780,7 @@ function discoverySelection(scene) {
   }
   new MutationObserver(records=>{
     if(records.some(r=>r.target===document.documentElement || r.target.closest?.('.top-nav,.detail-header') ||
-       [...r.addedNodes,...r.removedNodes].some(n=>n.matches?.('.grid-card,.top-nav,.detail-container,.row') || n.querySelector?.('.detail-container,.grid-card,.top-nav')))) schedule();
+       [...r.addedNodes,...r.removedNodes].some(n=>n.matches?.('.grid-card,.top-nav,.detail-container,.row,.LoadingIndicator') || n.querySelector?.('.detail-container,.grid-card,.top-nav')))) schedule();
     else if(location.pathname+location.search!==lastPath) schedule();
     lastPath=location.pathname+location.search;
   }).observe(document.documentElement,{childList:true,subtree:true,attributeFilter:['data-ember-locale','aria-expanded','hidden']});
