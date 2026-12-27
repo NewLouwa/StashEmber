@@ -10,7 +10,11 @@ Automated tests now live in the repository. [How to run them](tests/README.md).
 - `test_artwork.py`: every `artwork.py` operation, hostile input and simultaneous requests on a temporary database.
 - `browser/`: Home, menus, search, watch page, artwork editor and studio review in a disposable Stash 0.32.1. Companion plugins are simulated. These tests do not prove that the real ones work.
 
-Results for the release are not recorded yet.
+Results on 2026-12-27, theme files at commit 58ae63b, version number still 0.8.3: `check_repo.py` passed and `test_artwork.py` passed its 21 tests. The browser suite ran three times in a row on a disposable library with synthetic media, two test files at a time in headless Chromium on Linux: 96 of 96 passed each time, none skipped, in 102, 101 and 102 s. An earlier series had one failure in its third run: Stash's player took the focus while a test was typing. That test now waits for the player.
+
+The 19 tests added last were also run on the theme before those fixes (commit 6ec07a4), where all of them fail. A test stops at its first failure, so for those covering several sizes or languages only the first failing case is proven there.
+
+Not tested: the real companion plugins, Firefox, Safari, real phones and tablets, Windows, a Stash with a login or under a sub-path, and real StashDB or TPDB answers. The packaged ZIP was not tested either. Known limit: the tab title can keep the name of a video when leaving it on the very first visit, with an empty browser cache. Stash does the same with its own links.
 
 Also checked in the browser on Stash 0.32.1 with synthetic media: a PNG named `photo.jpg` is saved as a category cover, and an SVG named `.png` is refused. Compact grid shows two scenes per row at 320, 390 and 430 px and five at 1350 and 1440 px.
 
