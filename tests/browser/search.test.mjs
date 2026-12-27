@@ -103,6 +103,38 @@ test('the native field stays where the top bar is hidden', async open => {
   assert.ok(!await hidden.locator(top).isVisible());
 });
 
+test('tablets search from an icon away from lists', async (open, t) => {
+  const scene = await firstId('scenes');
+  for (const path of ['/', ...scene ? ['/scenes/' + scene] : []]) {
+    const page = await open({path, width:800});
+    const icon = page.locator('.ember-phone-search');
+    assert.ok(!await page.locator(top).isVisible());
+    await icon.click();
+    await page.locator(top).fill('zq');
+    await page.locator(top).press('Enter');
+    await page.waitForURL(url => url.pathname === '/scenes' && url.searchParams.get('q') === 'zq');
+    await page.locator(native).first().waitFor();
+    await eventually(async () => assert.ok(!await icon.isVisible(), 'the list has its own field'));
+  }
+});
+
+test('a search without result says so, until it finds something', async open => {
+  const page = await open({path:'/studios'});
+  await scoped(page);
+  const note = page.locator('.ember-no-results');
+  await page.locator('.studio-card').first().waitFor();
+  assert.equal(await note.count(), 0);
+  await page.locator(top).fill('zqzq');
+  await note.waitFor();
+  assert.equal(await note.textContent(), 'No results for “zqzq”');
+  assert.equal(await note.getAttribute('role'), 'status');
+  await page.locator(top).fill('');
+  await page.locator('.studio-card').first().waitFor();
+  await note.waitFor({state:'detached'});
+  const linked = await open({path:'/tags?q=zqzq', lang:'fr-FR'});
+  await linked.locator('.ember-no-results:has-text("Aucun résultat pour « zqzq »")').waitFor();
+});
+
 test('phones open the bar from its icon and close it with Escape', async open => {
   const page = await open({path:'/scenes', width:390, height:844, context:{hasTouch:true, isMobile:true}});
   const icon = page.locator('.ember-phone-search');
