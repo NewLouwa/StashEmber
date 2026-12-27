@@ -104,6 +104,7 @@ body .image-card .preview-button button.btn:is(:hover,:focus-visible) {backgroun
 @media(min-width:1200px){
  body .sticky.detail-header {top:109px}
  body .detail-body .sidebar-pane,body .detail-body .sidebar,body .detail-body .filtered-list-toolbar.has-selection {top:159px}
+ body .detail-body .sidebar-toggle-button-container .sidebar-toggle-button {top:167px}
 }
 
 /* Compact utility rail for installations with additional buttons */
@@ -141,7 +142,8 @@ body .top-nav .navbar-collapse .nav-link :is(a,button):focus-visible {outline:2p
   html.ember-library-menu body .sticky-top, html.ember-library-menu body .sticky.detail-header, html.ember-library-menu body .item-list-container .sidebar,
   html.ember-library-menu body .item-list-container .filtered-list-toolbar.has-selection {top:68px!important}
   html.ember-library-menu body .sidebar-toggle-button-container .sidebar-toggle-button {top:76px}
-  html.ember-library-menu body .detail-html.ember-library-menu body .sidebar-pane,html.ember-library-menu body .detail-html.ember-library-menu body .sidebar,html.ember-library-menu body .detail-html.ember-library-menu body .filtered-list-toolbar.has-selection {top:118px!important}
+  html.ember-library-menu body .detail-body :is(.sidebar-pane,.sidebar,.filtered-list-toolbar.has-selection) {top:118px!important}
+  html.ember-library-menu body .detail-body .sidebar-toggle-button-container .sidebar-toggle-button {top:126px}
   html.ember-library-menu body :where(.ember-info-layout) > .scene-tabs.order-xl-first {max-height:calc(100vh - 78px)}
 }
 @media(min-width:1800px){
@@ -166,6 +168,8 @@ body .scl-dialog .scl-row:has(input:checked) {background:#ff99000c}
 body .scl-dialog input {accent-color:var(--ember)}
 @media(min-width:1200px){
  body:has(.top-nav.scl-nav) :is(.sticky.detail-header,.item-list-container .sidebar,.filtered-list-toolbar.has-selection) {top:68px!important}
+ body:has(.top-nav.scl-nav) .detail-body :is(.sidebar-pane,.sidebar,.filtered-list-toolbar.has-selection) {top:118px!important}
+ body:has(.top-nav.scl-nav) .detail-body .sidebar-toggle-button-container .sidebar-toggle-button {top:126px}
  body .top-nav.scl-nav .navbar-buttons {max-width:65%;margin-left:0!important}
  body .top-nav.scl-nav .ember-search {padding-inline:2%}
 }
@@ -371,6 +375,8 @@ body .row:has(> .ember-rail) .video-js:not(.vjs-fullscreen) {width:100%;min-widt
  .ember-sections a {flex:1;max-width:210px;line-height:44px;text-align:center;text-transform:uppercase;font-size:14px;font-weight:bold;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:2px solid transparent}
  .ember-sections a:hover,.ember-sections a[aria-current] {border-color:var(--ember);background:#191919}
  html body:has(.top-nav.scl-nav .ember-sections) :is(.sticky.detail-header,.item-list-container .sidebar,.filtered-list-toolbar.has-selection) {top:114px!important}
+ html body:has(.top-nav.scl-nav .ember-sections) .detail-body :is(.sidebar-pane,.sidebar,.filtered-list-toolbar.has-selection) {top:164px!important}
+ html body:has(.top-nav.scl-nav .ember-sections) .detail-body .sidebar-toggle-button-container .sidebar-toggle-button {top:172px}
  html body .top-nav.scl-nav:has(.ember-sections) .navbar-collapse.show {max-height:calc(100dvh - 116px);background:#000!important}
 }
 @media(min-width:1200px){
