@@ -148,6 +148,7 @@ body .top-nav .navbar-collapse .nav-link :is(a,button):focus-visible {outline:2p
   html.ember-library-menu body .detail-body :is(.sidebar-pane,.sidebar,.filtered-list-toolbar.has-selection) {top:118px!important}
   html.ember-library-menu body .detail-body .sidebar-toggle-button-container .sidebar-toggle-button {top:126px}
   html.ember-library-menu body :where(.ember-info-layout) > .scene-tabs.order-xl-first {max-height:calc(100vh - 78px)}
+  html.ember-library-menu .esm-info:not(:empty) {top:76px}
 }
 @media(min-width:1800px){
   html.ember-library-menu body .top-nav .navbar-collapse > .navbar-nav:first-child {justify-content:flex-start;min-width:max-content}
@@ -381,6 +382,7 @@ body .row:has(> .ember-rail) .video-js:not(.vjs-fullscreen) {width:100%;min-widt
  html body:has(.top-nav.scl-nav .ember-sections) :is(.sticky.detail-header,.item-list-container .sidebar,.filtered-list-toolbar.has-selection) {top:114px!important}
  html body:has(.top-nav.scl-nav .ember-sections) .detail-body :is(.sidebar-pane,.sidebar,.filtered-list-toolbar.has-selection) {top:164px!important}
  html body:has(.top-nav.scl-nav .ember-sections) .detail-body .sidebar-toggle-button-container .sidebar-toggle-button {top:172px}
+ html body:has(.top-nav.scl-nav .ember-sections) .esm-info:not(:empty) {top:120px}
  html body .top-nav.scl-nav:has(.ember-sections) .navbar-collapse.show {max-height:calc(100dvh - 116px);background:#000!important}
 }
 @media(min-width:1200px){
@@ -897,6 +899,8 @@ body a.esm-launch{color:var(--ember);white-space:normal;line-height:1.15}
 .esm-review header,.esm-review footer,.esm-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
 .esm-review h1{font-size:clamp(24px,3vw,34px);font-weight:bold;margin:8px 0}
 .esm-review p,.esm-review small{color:#bbb}
+.esm-info:not(:empty){position:sticky;top:62px;z-index:4;background:#1d1d1d;padding:8px 12px;border-radius:7px}
+@media(min-width:1200px){.esm-info:not(:empty){top:120px}}
 .esm-review small{display:block;font-size:13px}
 .esm-review header strong,.esm-review p.esm-info{color:var(--ember)}
 .esm-tools{margin:20px 0;justify-content:flex-start}
