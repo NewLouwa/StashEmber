@@ -53,3 +53,11 @@ Not tested: the real companion plugins, Firefox, Safari, real phones and tablets
 Also checked in the browser on Stash 0.32.1 with synthetic media: a PNG named `photo.jpg` is saved as a category cover, and an SVG named `.png` is refused. Compact grid shows two scenes per row at 320, 390 and 430 px and five at 1350 and 1440 px.
 
 The release ZIP was installed with the Stash plugin manager over 0.8.3 on a disposable instance: 96 browser tests and 21 Python tests pass on it. Going back to 0.8.3 through the plugin manager works, and a saved cover is still there.
+
+## 0.9.1
+
+Performer page with the real Performers Toolkit 0.70.0, next to Ratings Toolkit, Slideshow, Insights, Studios, Galleries and Scenes Toolkit, on a disposable Stash 0.32.1 with synthetic media; Discovery was simulated. In 0.9.0 the Body card covered the middle column at 1440 and 1660 px, and the Banner button covered the card's link. Checked after the fix: 390, 768, 1000, 1300 and 1660 px, collapsed header at 1660 px. A new browser test covers it with a copy of the toolkit's layout rules.
+
+All 97 browser tests, the 21 Python tests and the repository check passed on 2026-12-28.
+
+With Movies, Markers, Tags, Collections and Quick Tools added, no button or link was covered at 390 and 1660 px on Home, a video, the lists of videos, galleries and performers, and the pages of a studio, a group and a category (first screen only).
