@@ -107,3 +107,56 @@ test('the keyboard focus stays bright on a history arrow at its end', async open
   const style = await previous.evaluate(n => { const s = getComputedStyle(n); return [s.opacity, s.outlineStyle]; });
   assert.deepEqual(style, ['1', 'solid']);
 });
+
+test('Performers Toolkit keeps its columns beside the Ember header', async (open, t) => {
+  const id = await firstId('performers');
+  if (!id) return t.skip('no performer in this library');
+  // The layout rules and markup of Performers Toolkit 0.70.0 that matter here.
+  const H = '#performer-page .detail-header[data-pt-side]:not(.edit)', box = H + ' > .detail-container';
+  const toolkit = `const css = document.createElement('style');
+    css.textContent = ${JSON.stringify(`
+      .pt-side {width:100%;min-height:300px}
+      @media (min-width:768px) {
+        ${box} {display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;align-items:start}
+        ${box} > .detail-header-image {grid-column:1;grid-row:1}
+        ${box} > .row {grid-column:2;grid-row:1;margin:0;min-width:0}
+        ${box} > .pt-side {grid-column:1/-1;grid-row:2;width:auto}
+        ${H} .performer-head {display:grid;grid-template-columns:minmax(0,max-content) minmax(min-content,1fr)}
+        ${H} .performer-head > * {grid-column:1/-1}
+        ${H} .performer-head > h2 {grid-column:1}
+        ${H} .performer-head > .quality-group {grid-column:2}
+        ${H} .alias-head {white-space:nowrap}
+      }
+      @media (min-width:1400px) {
+        ${box} {grid-template-columns:auto minmax(0,1fr) 500px}
+        ${box} > .pt-side {grid-column:3;grid-row:1}
+      }`)};
+    document.head.append(css);
+    setInterval(() => {
+      const row = document.querySelector('#performer-page .detail-container > .row');
+      if (!row || document.querySelector('.pt-side')) return;
+      const side = document.createElement('aside');
+      side.className = 'pt-side';
+      side.innerHTML = '<a href="#" style="float:right">More in Stats</a>';
+      row.before(side);
+      const aliases = document.createElement('div');
+      aliases.dataset.ptAliases = '';
+      aliases.innerHTML = '<span class="alias-head">' + 'A long alias, '.repeat(9) + '</span>';
+      row.querySelector('.performer-head h2').after(aliases);
+      row.closest('.detail-header').dataset.ptSide = 'full';
+    }, 50);`;
+  for (const [width, height] of [[1660, 950], [1440, 900], [1300, 900], [1000, 900], [390, 844]]) {
+    const page = await open({width, height, path:`/performers/${id}`, plugins:{discovery:'', Insights:'', PerformersToolkit:toolkit}});
+    await page.locator('.pt-side').waitFor();
+    await page.locator('.ember-metrics a').first().waitFor();
+    await eventually(async () => {
+      const boxes = await page.evaluate(() => Object.fromEntries(Object.entries({side:'.pt-side', row:'.detail-container > .row',
+        pick:'.ember-pick', name:'.performer-head h2', metrics:'.ember-metrics'}).map(([k, s]) => [k, document.querySelector(s).getBoundingClientRect().toJSON()])));
+      const meet = (a, b) => boxes[a].left < boxes[b].right - 1 && boxes[b].left < boxes[a].right - 1 && boxes[a].top < boxes[b].bottom - 1 && boxes[b].top < boxes[a].bottom - 1;
+      for (const [a, b] of [['side', 'row'], ['side', 'pick'], ['side', 'metrics'], ['row', 'metrics'], ['pick', 'name']]) assert.ok(!meet(a, b), `${width}: ${a} covers ${b}`);
+      if (width >= 1400) assert.equal(Math.round(boxes.side.width), 500, `${width}: the card keeps its width`);
+      if (width >= 768) assert.ok(boxes.name.width > 60, `${width}: the name is ${boxes.name.width} px wide`);
+    });
+    await page.context().close();
+  }
+});
