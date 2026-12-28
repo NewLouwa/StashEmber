@@ -2,22 +2,6 @@
 
 No report was recorded here for 0.7.2, 0.7.3, 0.8.0 and 0.8.1.
 
-## Unreleased
-
-Automated tests now live in the repository. [How to run them](tests/README.md).
-
-- `check_repo.py`: manifest, setting texts in both languages, JavaScript syntax and CSS braces.
-- `test_artwork.py`: every `artwork.py` operation, hostile input and simultaneous requests on a temporary database.
-- `browser/`: Home, menus, search, watch page, artwork editor and studio review in a disposable Stash 0.32.1. Companion plugins are simulated. These tests do not prove that the real ones work.
-
-Results on 2026-12-27, theme files at commit 58ae63b, version number still 0.8.3: `check_repo.py` passed and `test_artwork.py` passed its 21 tests. The browser suite ran three times in a row on a disposable library with synthetic media, two test files at a time in headless Chromium on Linux: 96 of 96 passed each time, none skipped, in 102, 101 and 102 s. An earlier series had one failure in its third run: Stash's player took the focus while a test was typing. That test now waits for the player.
-
-The 19 tests added last were also run on the theme before those fixes (commit 6ec07a4), where all of them fail. A test stops at its first failure, so for those covering several sizes or languages only the first failing case is proven there.
-
-Not tested: the real companion plugins, Firefox, Safari, real phones and tablets, Windows, a Stash with a login or under a sub-path, and real StashDB or TPDB answers. The packaged ZIP was not tested either. Known limit: the tab title can keep the name of a video when leaving it on the very first visit, with an empty browser cache. Stash does the same with its own links.
-
-Also checked in the browser on Stash 0.32.1 with synthetic media: a PNG named `photo.jpg` is saved as a category cover, and an SVG named `.png` is refused. Compact grid shows two scenes per row at 320, 390 and 430 px and five at 1350 and 1440 px.
-
 ## 0.5.0
 
 Stash 0.32.1 on Windows with a disposable library and synthetic images. Verified catalog install, upgrade from 0.4.0, removal, studio and performer mosaics, local file previews, persistence after reload and category graphics. Discovery and Insights integration checks used their browser interfaces. No media or settings from a real library are included.
@@ -51,3 +35,29 @@ Before and after comparison of four fixes: native player layout keeps the Stash 
 ## 0.8.3
 
 Stash 0.32.1 with synthetic media at 390, 800 and 1440 px, without other plugins, using the release ZIP. The Share, Timeline, studio and category row was checked on a video with recommendations, the only video of its studio, and a video without studio or performer. Checked link copying, Timeline toggling and the native player layout. Simulated Discovery answers covered similar videos only, both sections, no result and an error.
+
+## 0.9.0
+
+Automated tests now live in the repository. [How to run them](tests/README.md).
+
+- `check_repo.py`: manifest, setting texts in both languages, JavaScript syntax and CSS braces.
+- `test_artwork.py`: every `artwork.py` operation, hostile input and simultaneous requests on a temporary database.
+- `browser/`: Home, menus, search, watch page, artwork editor and studio review in a disposable Stash 0.32.1. Companion plugins are simulated. These tests do not prove that the real ones work.
+
+Results on 2026-12-27, theme files at commit 58ae63b, version number still 0.8.3: `check_repo.py` passed and `test_artwork.py` passed its 21 tests. The browser suite ran three times in a row on a disposable library with synthetic media, two test files at a time in headless Chromium on Linux: 96 of 96 passed each time, none skipped, in 102, 101 and 102 s. An earlier series had one failure in its third run: Stash's player took the focus while a test was typing. That test now waits for the player.
+
+The 19 tests added last were also run on the theme before those fixes (commit 6ec07a4), where all of them fail. A test stops at its first failure, so for those covering several sizes or languages only the first failing case is proven there.
+
+Not tested: the real companion plugins, Firefox, Safari, real phones and tablets, Windows, a Stash with a login or under a sub-path, and real StashDB or TPDB answers. Known limit: the tab title can keep the name of a video when leaving it on the very first visit, with an empty browser cache. Stash does the same with its own links.
+
+Also checked in the browser on Stash 0.32.1 with synthetic media: a PNG named `photo.jpg` is saved as a category cover, and an SVG named `.png` is refused. Compact grid shows two scenes per row at 320, 390 and 430 px and five at 1350 and 1440 px.
+
+The release ZIP was installed with the Stash plugin manager over 0.8.3 on a disposable instance: 96 browser tests and 21 Python tests pass on it. Going back to 0.8.3 through the plugin manager works, and a saved cover is still there.
+
+## 0.9.1
+
+Performer page with the real Performers Toolkit 0.70.0, next to Ratings Toolkit, Slideshow, Insights, Studios, Galleries and Scenes Toolkit, on a disposable Stash 0.32.1 with synthetic media; Discovery was simulated. In 0.9.0 the Body card covered the middle column at 1440 and 1660 px, and the Banner button covered the card's link. Checked after the fix: 390, 768, 1000, 1300 and 1660 px, collapsed header at 1660 px. A new browser test covers it with a copy of the toolkit's layout rules.
+
+All 97 browser tests, the 21 Python tests and the repository check passed on 2026-12-28.
+
+With Movies, Markers, Tags, Collections and Quick Tools added, no button or link was covered at 390 and 1660 px on Home, a video, the lists of videos, galleries and performers, and the pages of a studio, a group and a category (first screen only).
