@@ -67,3 +67,5 @@ With Movies, Markers, Tags, Collections and Quick Tools added, no button or link
 **Play all** on a performer page, on a disposable Stash 0.32.1 with synthetic media. Checked with real playback at 1440 px: next, previous, automatic advance at the end of a video, choosing a video in the list, and leaving the list without interrupting the video. At 390 px: start, next from the button below the video, and the layout. A performer with 51 videos was checked across the limit of 40 videos per page, with quotes, accents and symbols in the name. The performer page was also checked with the real Performers Toolkit at 390, 800, 1100 and 1440 px.
 
 Not tested: the real Movies Toolkit next to this list, Firefox, Safari and real phones.
+
+The repository check and the 21 Python tests passed on 2027-01-01. All 99 browser tests passed, over two runs: 93 in the full run, and the 6 others afterwards, because the test library was missing its previews and held extra videos without files.
