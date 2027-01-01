@@ -1,4 +1,4 @@
-# Stash Ember 0.9.1
+# Stash Ember 0.10.0
 
 [English](../README.md)
 
@@ -52,7 +52,7 @@ Selon votre bibliothèque, ajoutez **Giffy** pour les GIF et WebM, **Stash Audio
 
 ### Installation manuelle et prérequis
 
-- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.9.1.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
+- **ZIP de secours.** Extraire [le ZIP du plugin](../packages/stash-ember-0.10.0.zip) dans un sous-dossier stash-ember du répertoire des plugins de Stash. Le YAML, le CSS, artwork.py et le JavaScript doivent être côte à côte. Dans Paramètres → Plugins, recharger les plugins puis actualiser le navigateur.
 
 Sur l’accueil, la recherche ouvre `/scenes`. Sur une page de liste, la barre du haut cherche uniquement dans cette liste et remplace le champ de Stash. Sur une fiche artiste, studio ou catégorie, elle cherche dans l’onglet ouvert. Sur téléphone, la loupe ouvre la barre. Sur tablette, la loupe apparaît hors des listes et chaque liste garde le champ de Stash. La touche `/` donne accès à la recherche sur toute page où la barre ou sa loupe est visible. Ember suppose que Stash est servi à la racine du site. Les couvertures partagées nécessitent Python 3 avec SQLite sur le serveur Stash.
 
@@ -61,6 +61,10 @@ Sur l’accueil, la recherche ouvre `/scenes`. Sur une page de liste, la barre d
 Ouvre **Studios → Revue des studios**. Les studios sans logo affichent les captures de leurs scènes. Pour une seule scène, Ember essaie quatre images du survol vidéo. Sans capture exploitable, l’icône reste visible. Ces aperçus peuvent montrer du contenu explicite.
 
 Vérifie les propositions de noms et d’alias. Confirmer un portrait le copie comme logo du studio pour tous. Garder l’aperçu enregistre la décision sur le serveur sans modifier la fiche. Les suggestions externes nécessitent des données préparées séparément sur le serveur. Le thème ne recherche aucun nom en ligne.
+
+## Lire un artiste
+
+Choisis **Tout lire** sur la page d’un artiste. Ses vidéos s’enchaînent, de la plus récente à la plus ancienne. Utilise **Précédente** et **Suivante** sous la vidéo ou dans le lecteur, ou choisis une vidéo dans la liste à côté. **Quitter la liste** garde la vidéo en cours et rétablit les recommandations. La disposition native du lecteur masque la liste, mais suivant et précédent fonctionnent toujours.
 
 ## Mode film
 

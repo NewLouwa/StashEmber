@@ -209,7 +209,7 @@ section(() => {
         if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         const a = e.target.closest?.('a[href]');
         if (!a || a.target || a.origin !== location.origin
-          || !a.closest('.ember-shelf,.ember-watch-actions,.ember-category-list,.ember-history,.ember-browse,.ember-sections,.ember-films,.ember-film>header')
+          || !a.closest('.ember-shelf,.ember-watch-actions,.ember-category-list,.ember-history,.ember-browse,.ember-sections,.ember-films,.ember-film>header,.ember-metrics')
           || !/^\/($|(scenes|tags|studios|performers|groups|images|galleries)(\/|$))/.test(a.pathname)) return;
         e.preventDefault();
         // Otherwise Stash's player shows the next video as already playing.
@@ -349,7 +349,7 @@ function discoverySelection(scene) {
         h('span',{'aria-hidden':true},open?'−':'+')),host.header));
   }
 
-  function WatchTools({scene,fr}){
+  function WatchTools({scene,fr,skip}){
     const [timeline,scrub]=React.useState(false);
     const [status,message]=React.useState('');
     const [all,showAll]=React.useState(false);
@@ -388,6 +388,9 @@ function discoverySelection(scene) {
           },
           onError:({currentTarget:img})=>{img.hidden=true}
         }),h('span',null,studio.name),h('b',null,fr?'Voir le studio ›':'Visit studio ›')),
+      skip&&h(React.Fragment,null,
+        h('button',{type:'button',disabled:!skip.previous,onClick:skip.previous||undefined},icon('M18 5v14L8 12z M6 5v14'),fr?'Précédente':'Previous'),
+        h('button',{type:'button',disabled:!skip.next,onClick:skip.next||undefined},fr?'Suivante':'Next',icon('M6 5v14l10-7z M18 5v14'))),
       h('button',{type:'button',onClick:share},icon('M4 13v7h16v-7 M12 15V3 M6 9l6-6 6 6'),status||(fr?'Partager':'Share')),
       h('span',{role:'status',className:'sr-only'},status),
       h('button',{type:'button',className:'ember-scrub','aria-pressed':timeline,onClick:()=>scrub(!timeline)},icon('M3 12h18 M6 8v8 M12 4v16 M18 9v6'),fr?'Chronologie':'Timeline')),
@@ -461,12 +464,31 @@ function discoverySelection(scene) {
     }
     return [...matches.values()].sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name)).slice(0,12);
   }
+  // The numbered list of a movie or of a performer. Without play, its links work on their own.
+  function Parts({rows,at,first=1,word,href,play,before,after}){
+    const current=React.useRef(null);
+    React.useLayoutEffect(()=>{
+      const n=current.current;
+      if(n)n.parentElement.scrollTop=Math.max(0,n.offsetTop-n.clientHeight);
+    },[at,rows.length]);
+    return h('div',{className:'ember-parts'},before,rows.map(({id,part},i)=>{
+      const active=i===at,seconds=part?.files?.[0]?.duration||part?.duration;
+      return h('a',{key:id+'-'+i,href:href(id,i),'aria-current':active?'step':undefined,ref:active?current:null,
+        onClick:e=>{
+          if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+          if(active||play)e.preventDefault();
+          if(!active&&play)play(id,i);
+        }},
+        h('b',null,active?'▶':first+i),
+        h('div',null,part?.paths?.screenshot&&h('img',{src:part.paths.screenshot,alt:'',loading:'lazy'}),seconds>0&&h('time',null,clock(seconds))),
+        h('span',null,part?.title||part?.files?.[0]?.basename||word+(first+i)));
+    }),after);
+  }
   function MovieShelf({movie:q,scene,fr}){
     const [parts,setParts]=React.useState([]);
     const [films,setFilms]=React.useState([]);
     const [failed,fail]=React.useState(false);
     const [attempt,retry]=React.useReducer(n=>n+1,0);
-    const current=React.useRef(null);
     const ids=q.ids.map(String),at=ids.indexOf(String(scene.id));
     const modern=Array.isArray(q.items);
     const command=(action,id)=>window.dispatchEvent(new CustomEvent('movies:queue-command',{detail:{action,id}}));
@@ -483,29 +505,14 @@ function discoverySelection(scene) {
         }).catch(()=>{if(!c.signal.aborted)fail(true)});
       return ()=>c.abort();
     },[q,attempt]);
-    React.useLayoutEffect(()=>{
-      const n=current.current;
-      if(n)n.parentElement.scrollTop=Math.max(0,n.offsetTop-n.clientHeight);
-    },[at,parts]);
     const data=new Map([...(q.items||[]),...parts].map(p=>[String(p.id),p]));
     return h(React.Fragment,null,h(WatchTools,{scene,fr}),
       h('aside',{className:'ember-rail ember-film','data-ember-movie-queue':'','aria-label':fr?'Liste de lecture du film':'Film playlist'},
         h('header',null,h('a',{href:'/groups/'+q.gid},q.name||(fr?'Film':'Movie')),
           h('small',null,(fr?'Scène ':'Scene ')+(at+1)+' / '+ids.length),
           h('button',{type:'button',onClick:()=>{command('stop');if(!modern)document.querySelector('#mv-queue [data-a="stop"]')?.click()}},fr?'Quitter le film':'Exit movie')),
-        h('div',{className:'ember-parts'},ids.map((id,i)=>{
-          const part=data.get(id),active=i===at;
-          const seconds=part?.files?.[0]?.duration||part?.duration;
-          return h('a',{key:id+'-'+i,href:'/scenes/'+id,'aria-current':active?'step':undefined,ref:active?current:null,
-            onClick:e=>{
-              if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
-              if(active||modern)e.preventDefault();
-              if(!active&&modern)command('play',id);
-            }},
-            h('b',null,active?'▶':i+1),
-            h('div',null,part?.paths?.screenshot&&h('img',{src:part.paths.screenshot,alt:'',loading:'lazy'}),seconds>0&&h('time',null,clock(seconds))),
-            h('span',null,part?.title||part?.files?.[0]?.basename||(fr?'Scène ':'Scene ')+(i+1)));
-        }))),
+        h(Parts,{rows:ids.map(id=>({id,part:data.get(id)})),at,word:fr?'Scène ':'Scene ',href:id=>'/scenes/'+id,
+          play:modern&&(id=>command('play',id))})),
       failed&&h('button',{type:'button',className:'btn btn-secondary ember-films',onClick:retry},fr?'Réessayer les films similaires':'Retry similar movies'),
       films.length>0&&h('section',{className:'ember-films'},h('h3',null,fr?'Films similaires':'Similar movies'),
         h('div',null,films.map(g=>h('a',{key:g.id,href:'/groups/'+g.id},
@@ -513,11 +520,62 @@ function discoverySelection(scene) {
           h('strong',null,g.name),h('small',null,g.scene_count+(fr?' scène':' scene')+(g.scene_count>1?'s':'')))))));
   }
 
-  function ConnectedShelf({scene}) {
+  // Stash's own queue, when it holds every video of one performer and plays on.
+  // The address carries it, so it survives a reload and needs no storage.
+  function readPerformer(search){
+    try{
+      const p=new URLSearchParams(search),rules=p.getAll('qfc');
+      if(rules.length!==1||p.get('qfq'))return null;
+      // Stash writes ( ) for { } outside the texts.
+      const rule=JSON.parse(rules[0].replace(/"(?:\\.|[^"\\])*"|[()]/g,c=>c==='('?'{':c===')'?'}':c));
+      const [who,...others]=rule.value.items;
+      if(rule.type!=='performers'||!/^INCLUDES/.test(rule.modifier)||others.length||rule.value.excluded?.length||!/^\d+$/.test(who.id))return null;
+      return {id:String(who.id),name:String(who.label)};
+    }catch{return null}
+  }
+  const totals=new Map();
+  function PerformerQueue({scene,fr,who,queue}){
+    const {useHistory}=api.libraries.ReactRouterDOM,history=useHistory();
+    const [total,setTotal]=React.useState(totals.get(who.id));
+    React.useEffect(()=>{
+      const c=new AbortController();
+      gql('query EmberPerformerTotal($id:ID!){findPerformer(id:$id){scene_count}}',{id:who.id},c.signal)
+        .then(({findPerformer:p})=>{if(p&&!c.signal.aborted){totals.set(who.id,p.scene_count);setTotal(p.scene_count)}}).catch(()=>{});
+      return ()=>c.abort();
+    },[who.id]);
+    const scenes=queue.queueScenes||[],first=queue.queueStart||1;
+    const at=scenes.findIndex(s=>s.id===scene.id);
+    const href=(id,i)=>{
+      const p=new URLSearchParams(history.location.search);
+      // Stash reads its queue 40 videos at a time.
+      p.set('qfp',Math.floor((first-1+i)/40)+1);
+      p.set('autoplay','true');p.set('continue','true');p.delete('t');
+      return '/scenes/'+id+'?'+p;
+    };
+    const more=(label,load)=>h('button',{type:'button',onClick:()=>load()},label);
+    // The player's own buttons, too small on a phone. Stash loads the next 40 videos when needed.
+    // A video without a file has no player.
+    const press=name=>()=>(document.querySelector('.VideoPlayer .video-js')?.player?.skipButtons?.()[name]||queue[name.replace('on','onQueue')])?.();
+    const skip={previous:at>=0&&first+at>1&&press('onPrevious'),next:at>=0&&(at<scenes.length-1||queue.queueHasMoreScenes)&&press('onNext')};
+    return h(React.Fragment,null,h(WatchTools,{scene,fr,skip}),
+      h('aside',{className:'ember-rail ember-film','data-ember-performer-queue':'','aria-label':fr?'Liste de lecture':'Playlist'},
+        h('header',null,h('a',{href:'/performers/'+who.id},who.name),
+          h('small',null,at<0?'':(fr?'Vidéo ':'Video ')+(first+at)+(total?' / '+total:'')),
+          h('button',{type:'button',onClick:()=>{queue.setContinuePlaylist(false);history.replace('/scenes/'+scene.id)}},fr?'Quitter la liste':'Exit playlist')),
+        h(Parts,{rows:scenes.map(part=>({id:part.id,part})),at,first,word:fr?'Vidéo ':'Video ',href,
+          play:(id,i)=>history.replace(href(id,i)),
+          before:first>1&&more(fr?'Vidéos précédentes':'Previous videos',queue.onQueueLessScenes),
+          after:queue.queueHasMoreScenes&&more(fr?'Vidéos suivantes':'More videos',queue.onQueueMoreScenes)})));
+  }
+
+  function ConnectedShelf({scene,queue}) {
     const {data}=api.GQL.useConfigurationQuery({fetchPolicy:'cache-only'});
+    const search=api.libraries?.ReactRouterDOM?.useLocation?.().search||'';
     const options=data?.configuration?.plugins?.['stash-ember'];
     if(options?.nativeWatch)return null;
     const fr=data?.configuration?.interface?.language?.startsWith('fr');
+    const who=queue.continuePlaylist?readPerformer(search):null;
+    if(who)return h(React.Fragment,null,h(VideoInfo,{fr}),h(PerformerQueue,{scene,fr,who,queue}));
     return h(React.Fragment,null,h(VideoInfo,{fr}),h(Recommendations,{scene,fr,stacked:options?.stackRecommendations}));
   }
   function Recommendations({scene,fr,stacked}) {
@@ -607,7 +665,7 @@ function discoverySelection(scene) {
       !related && items.length>2 && h('section',{className:'ember-shelf ember-more'},h('h5',null,chosen.length?h('a',{href:'/plugins/discovery'},fr?'Explorer Discovery ›':'Explore Discovery ›'):heading),items.slice(2).map(card)));
   }
   api.patch.after('ScenePage',(props,...rest)=>props.scene && !props.collapsed
-    ? h(React.Fragment,null,rest.at(-1),h(ConnectedShelf,{scene:props.scene,key:props.scene.id})) : rest.at(-1));
+    ? h(React.Fragment,null,rest.at(-1),h(ConnectedShelf,{scene:props.scene,queue:props,key:props.scene.id})) : rest.at(-1));
 })();
 
 
@@ -771,6 +829,21 @@ section(() => {
     note.append(el('h3',null,text));
     count.parentElement.after(note);
   }
+  // Stash's own queue does the work: next and previous in its player, then the next video on its own.
+  function playAll(id,name,first,fr){
+    const url=first&&window.PluginApi?.utils?.NavUtils?.makePerformerScenesUrl?.({id,name});
+    const rule=url&&new URL(url,location.origin).searchParams.get('c');
+    if(!rule)return null;
+    const a=link('/scenes/'+first+'?'+new URLSearchParams({qsort:'date',qsortd:'desc',qfc:rule,qfp:1,autoplay:true,continue:true}),fr?'▶ Tout lire':'▶ Play all');
+    a.className='ember-play-all';
+    a.addEventListener('click',()=>{
+      // A movie still queued by Movies Toolkit would take over at the end of a shared video.
+      if(!sessionStorage.getItem('moviesQueue'))return;
+      dispatchEvent(new CustomEvent('movies:queue-command',{detail:{action:'stop'}}));
+      sessionStorage.removeItem('moviesQueue');
+    });
+    return a;
+  }
   function profile(fr){
     const match=location.pathname.match(/^\/(studios|performers)\/(\d+)/);
     const header=document.querySelector('#performer-page .detail-header:not(.edit,.collapsed) .detail-container,#studio-page .detail-header:not(.edit,.collapsed) .detail-container');
@@ -783,8 +856,13 @@ section(() => {
     metrics.dataset.key=key;
     header.append(metrics);
     const field=kind==='studios'?'findStudio':'findPerformer';
-    gql('query EmberProfile($id:ID!){'+field+'(id:$id){scene_count image_count gallery_count}}',{id}).then(data=>{
+    const performer=kind==='performers';
+    gql('query EmberProfile($id:ID!'+(performer?',$of:SceneFilterType':'')+'){'+field+'(id:$id){name scene_count image_count gallery_count}'+
+      (performer?'findScenes(scene_filter:$of,filter:{per_page:1,sort:"date",direction:DESC}){scenes{id}}':'')+'}',
+      performer?{id,of:{performers:{value:[id],modifier:'INCLUDES_ALL'},file_count:{value:0,modifier:'GREATER_THAN'}}}:{id}).then(data=>{
       if(!metrics.isConnected||!data[field])return;
+      const play=playAll(id,data[field].name,data.findScenes?.scenes[0]?.id,fr);
+      if(play)metrics.append(play);
       for(const [k,label] of [['scene_count',fr?'Vidéos':'Videos'],['image_count','Photos'],['gallery_count',fr?'Albums':'Galleries']]){
         const stat=el('div');
         stat.append(el('strong',null,data[field][k].toLocaleString()),el('small',null,label));
