@@ -329,3 +329,58 @@ watchTest('a vertical video opens with its top and its controls on screen', asyn
     assert.ok(controls.bottom <= height + 1, `${at}: the controls end at ${controls.bottom}`);
   }
 });
+
+test('Play all on a performer page plays every video, with next and previous', async (open, t) => {
+  const {findPerformers:{performers:[who]}} = await gql('{findPerformers(filter:{per_page:1,sort:"scenes_count",direction:DESC}){performers{id name scene_count}}}');
+  if (!(who?.scene_count > 2)) return t.skip('no performer with three videos in this library');
+  const {findScenes:{scenes}} = await gql('query($f:SceneFilterType){findScenes(scene_filter:$f,filter:{per_page:3,sort:"date",direction:DESC}){scenes{id}}}',
+    {f:{performers:{value:[who.id], modifier:'INCLUDES_ALL'}}});
+  const page = await open({path:'/performers/' + who.id, init:() => {
+    sessionStorage.setItem('moviesQueue', JSON.stringify({gid:'1', name:'Old movie', ids:['1']}));
+  }});
+  await page.locator('.ember-play-all').click();
+  const current = page.locator('.ember-parts [aria-current]'), header = page.locator('.ember-film header'), player = page.locator('.VideoPlayer .video-js');
+  const at = async n => {
+    await page.waitForURL(url => url.pathname === '/scenes/' + scenes[n - 1].id);
+    await eventually(async () => assert.equal(await header.locator('small').textContent(), `Video ${n} / ${who.scene_count}`));
+    assert.equal(await current.count(), 1);
+  };
+  await at(1);
+  assert.equal(await header.locator('a').textContent(), who.name);
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('moviesQueue')), null);
+  const press = name => page.locator(`.vjs-control-bar .vjs-icon-${name}-item`).evaluate(n => n.click());
+  const button = name => page.locator(actions + ' button', {hasText:name});
+  assert.ok(await button('Previous').isDisabled());
+  await press('next');
+  await at(2);
+  await button('Previous').click();
+  await at(1);
+  await button('Next').click();
+  await at(2);
+  await player.evaluate(n => n.player.trigger('ended'));
+  await at(3);
+  await press('previous');
+  await at(2);
+  await page.reload();
+  await at(2);
+  await page.locator('.ember-parts a').first().click();
+  await at(1);
+  await header.locator('button').click();
+  await header.waitFor({state:'detached'});
+  assert.equal(new URL(page.url()).search, '');
+  await player.evaluate(n => n.player.trigger('ended'));
+  await page.waitForTimeout(500);
+  assert.equal(new URL(page.url()).pathname, '/scenes/' + scenes[0].id);
+});
+
+test('Play all only shows for a performer with a video file', async open => {
+  const {findPerformers:{performers:[who]}} = await gql('{findPerformers(filter:{per_page:1}){performers{id}}}');
+  if (!who) return;
+  const page = await open({path:'/performers/' + who.id, mock:{EmberProfile:async ({real}) => {
+    const answer = await real();
+    answer.data.findScenes.scenes = [];
+    return answer;
+  }}});
+  await page.locator('.ember-metrics strong').first().waitFor();
+  assert.equal(await page.locator('.ember-play-all').count(), 0);
+});

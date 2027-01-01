@@ -61,3 +61,9 @@ Performer page with the real Performers Toolkit 0.70.0, next to Ratings Toolkit,
 All 97 browser tests, the 21 Python tests and the repository check passed on 2026-12-28.
 
 With Movies, Markers, Tags, Collections and Quick Tools added, no button or link was covered at 390 and 1660 px on Home, a video, the lists of videos, galleries and performers, and the pages of a studio, a group and a category (first screen only).
+
+## 0.10.0
+
+**Play all** on a performer page, on a disposable Stash 0.32.1 with synthetic media. Checked with real playback at 1440 px: next, previous, automatic advance at the end of a video, choosing a video in the list, and leaving the list without interrupting the video. At 390 px: start, next from the button below the video, and the layout. A performer with 51 videos was checked across the limit of 40 videos per page, with quotes, accents and symbols in the name. The performer page was also checked with the real Performers Toolkit at 390, 800, 1100 and 1440 px.
+
+Not tested: the real Movies Toolkit next to this list, Firefox, Safari and real phones.

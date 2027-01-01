@@ -1,4 +1,4 @@
-# Stash Ember 0.9.1
+# Stash Ember 0.10.0
 
 [Français](fr/README.md)
 
@@ -52,7 +52,7 @@ Add **Giffy** for GIFs and WebM, **Stash Audio** for music, **Storage Bar** for 
 
 ### Manual installation and requirements
 
-- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.9.1.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
+- **Manual fallback.** Extract [the plugin ZIP](packages/stash-ember-0.10.0.zip) into a dedicated stash-ember folder inside your Stash plugins directory. The YAML, CSS, artwork.py and JS files belong side by side. Reload plugins in Settings → Plugins, then refresh your browser.
 
 On Home, search opens `/scenes`. On a list page, the top bar searches only that list and replaces the Stash search field. On a performer, studio or category page, it searches the open tab. On phones, the magnifier opens the bar. On tablets, the magnifier shows away from lists and each list keeps the Stash field. Press `/` to reach the search from any page where the bar or its magnifier shows. Ember expects Stash at the site root. Shared artwork requires Python 3 with SQLite on the Stash server.
 
@@ -61,6 +61,10 @@ On Home, search opens `/scenes`. On a list page, the top bar searches only that 
 Open **Studios → Review studios**. Studios without a logo show a mosaic of scene stills. With one scene, Ember tries four video preview frames. Without usable stills the icon stays visible. Previews may show explicit content.
 
 Check name and alias suggestions before confirming a portrait. This copies it to the studio for everyone. Keeping the preview records a shared decision without changing the studio. External suggestions require separately prepared server data. The theme never searches names online.
+
+## Play a performer
+
+Choose **Play all** on a performer page. Their videos play one after the other, newest first. Use **Previous** and **Next** below the video or in the player, or pick a video in the list beside it. **Exit playlist** keeps the current video and restores normal recommendations. Native player layout hides the list, but next and previous still work.
 
 ## Movie mode
 
